@@ -1,0 +1,152 @@
+---
+// Two request paths side by side: a router that silently falls back to another
+// model, and an isolated driver that retries or fails loudly.
+interface Props {
+  number: number;
+}
+
+const { number } = Astro.props;
+
+const panels = [
+  {
+    title: 'Router with fallback',
+    tone: 'bad',
+    steps: [
+      { head: 'Benchmark runner', text: 'Asks model A to answer an item' },
+      { head: 'Router', text: 'Model A is rate-limited, so the request goes to model B' },
+      { head: 'Model B answers', text: 'No error is raised' },
+      { head: 'Leaderboard', text: 'The answer is scored as model A', mark: 'Contaminated' },
+    ],
+  },
+  {
+    title: 'Isolated driver',
+    tone: 'good',
+    steps: [
+      { head: 'Benchmark runner', text: 'Asks model A to answer an item' },
+      { head: 'Driver for model A', text: 'No fallback; retries with exponential backoff and logs each retry' },
+      { head: 'Model A answers', text: 'Or the request fails loudly' },
+      { head: 'Leaderboard', text: 'Only model A’s answers are scored as model A', mark: 'Clean' },
+    ],
+  },
+];
+---
+
+<figure class="fig">
+  <div class="fig-frame failover">
+    {
+      panels.map((panel) => (
+        <div class={`fo-panel fo-${panel.tone}`}>
+          <p class="fo-title">{panel.title}</p>
+          <ol class="fo-steps">
+            {panel.steps.map((step) => (
+              <li>
+                <span class="fo-head">{step.head}</span>
+                <span class="fo-text">{step.text}</span>
+                {step.mark && <span class="fo-mark">{step.mark}</span>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+  </div>
+  <figcaption><b>Fig. {number}</b><slot /></figcaption>
+</figure>
+
+<style>
+  .failover {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .fo-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 0.75rem;
+  }
+
+  .fo-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.6rem;
+  }
+
+  .fo-steps li {
+    position: relative;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 8px;
+    background: var(--paper);
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  /* Arrow to the next step */
+  .fo-steps li + li::before {
+    content: '';
+    position: absolute;
+    left: 1.25rem;
+    top: -1.55rem;
+    height: 1.5rem;
+    border-left: 1.5px solid var(--rule-strong);
+  }
+
+  .fo-steps li + li::after {
+    content: '';
+    position: absolute;
+    left: calc(1.25rem - 4px);
+    top: -0.45rem;
+    border: 4.5px solid transparent;
+    border-top-color: var(--rule-strong);
+  }
+
+  .fo-head {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .fo-text {
+    color: var(--ink-2);
+  }
+
+  .fo-mark {
+    display: block;
+    width: fit-content;
+    margin-top: 0.4rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .fo-bad .fo-steps li:nth-child(2),
+  .fo-bad .fo-steps li:nth-child(3) {
+    border-color: color-mix(in srgb, var(--warn) 55%, var(--rule));
+  }
+
+  .fo-bad .fo-mark {
+    color: var(--danger);
+    border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent);
+  }
+
+  .fo-good .fo-mark {
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+
+  @media (max-width: 620px) {
+    .failover {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+</style>

@@ -1,0 +1,313 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { categoryLabels, formatDate, getPosts, getProjects, type Project } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, prev: projects[i - 1], next: projects[i + 1] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  prev?: Project;
+  next?: Project;
+}
+
+const { project, prev, next } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const related = (await getPosts()).filter((p) => p.data.related.includes(project.id));
+---
+
+<Base title={`${d.title}: ${d.subtitle}`} description={d.summary} type="article">
+  <article>
+    <header class="page-intro">
+      <div class="wrap">
+        <p class="crumbs">
+          <a href="/work/">Work</a><span aria-hidden="true">/</span><span>{categoryLabels[d.category]}</span>
+          {d.caseStudy && (<><span aria-hidden="true">/</span><span>Case study</span></>)}
+        </p>
+        <h1>{d.title}</h1>
+        <p class="lede">{d.subtitle}</p>
+      </div>
+    </header>
+
+    <div class="wrap case">
+      <aside class="facts" aria-label="Project details">
+        <dl>
+          {
+            d.role && (
+              <div>
+                <dt>Role</dt>
+                <dd>{d.role}</dd>
+              </div>
+            )
+          }
+          {
+            d.period && (
+              <div>
+                <dt>When</dt>
+                <dd>{d.period}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Status</dt>
+            <dd>{d.status}</dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>
+              <ul class="tags">{d.stack.map((s) => <li class="tag">{s}</li>)}</ul>
+            </dd>
+          </div>
+          {
+            d.links.length > 0 && (
+              <div>
+                <dt>Links</dt>
+                <dd>
+                  <ul class="fact-links">
+                    {d.links.map((l) => (
+                      <li>
+                        <a href={l.href} target="_blank" rel="noopener noreferrer">
+                          {l.label}
+                          <span aria-hidden="true"> ↗</span>
+                        </a>
+                        {l.kind === 'profile' && <span class="fact-note">Direct repository link coming soon</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </aside>
+
+      <div class="case-body">
+        <p class="case-summary">{d.summary}</p>
+        {d.result && (<p class="case-result"><span>Result</span>{d.result}</p>)}
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          related.length > 0 && (
+            <section class="related" aria-labelledby="related-title">
+              <h2 id="related-title">Related writing</h2>
+              <ul>
+                {related.map((post) => (
+                  <li>
+                    <a href={`/writing/${post.id}/`}>{post.data.title}</a>
+                    <span>{formatDate(post.data.date)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="wrap">
+    <nav class="pager" aria-label="More projects">
+      {
+        prev ? (
+          <a class="pager-link" href={`/work/${prev.id}/`} rel="prev">
+            <span class="pager-dir">← Previous</span>
+            <span class="pager-title">{prev.data.title}</span>
+          </a>
+        ) : (
+          <a class="pager-link" href="/work/">
+            <span class="pager-dir">← Back to</span>
+            <span class="pager-title">All work</span>
+          </a>
+        )
+      }
+      {
+        next ? (
+          <a class="pager-link pager-next" href={`/work/${next.id}/`} rel="next">
+            <span class="pager-dir">Next →</span>
+            <span class="pager-title">{next.data.title}</span>
+          </a>
+        ) : (
+          <a class="pager-link pager-next" href="/work/">
+            <span class="pager-dir">Back to →</span>
+            <span class="pager-title">All work</span>
+          </a>
+        )
+      }
+    </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .case {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+    grid-template-areas: 'body facts';
+    gap: 2rem clamp(2.5rem, 6vw, 5rem);
+    padding-block: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .facts {
+    grid-area: facts;
+  }
+
+  .facts dl {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    margin: 0;
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+
+  .fact-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .fact-note {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .case-body {
+    grid-area: body;
+    min-width: 0;
+  }
+
+  .case-summary {
+    font-size: 1.2rem;
+    line-height: 1.55;
+    color: var(--ink);
+    max-width: var(--read);
+  }
+
+  .case-result {
+    max-width: var(--read);
+    padding: 0.9rem 1.1rem;
+    border-left: 2px solid var(--accent);
+    background: var(--paper-2);
+    color: var(--ink);
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  .case-result span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+  }
+
+  .related {
+    max-width: var(--read);
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .related h2 {
+    font-size: 1.5rem;
+  }
+
+  .related ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .related li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-block: 0.5rem;
+  }
+
+  .related li span {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding-block: 2rem 3rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .pager-link {
+    display: grid;
+    gap: 0.2rem;
+    text-decoration: none;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+
+  .pager-link:hover {
+    border-color: var(--accent);
+  }
+
+  .pager-next {
+    text-align: right;
+  }
+
+  .pager-dir {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pager-title {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    color: var(--ink);
+  }
+
+  @media (max-width: 900px) {
+    .case {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'facts' 'body';
+    }
+
+    .facts dl {
+      position: static;
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--rule);
+    }
+  }
+</style>

@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import { categoryLabels, getProjects, type Category } from '../../lib/content';
+
+const projects = await getProjects();
+const categories = Object.keys(categoryLabels) as Category[];
+const count = (c: Category) => projects.filter((p) => p.data.category === c).length;
+---
+
+<Base
+  title="Work"
+  description="Projects by Nissan Dutta in statistical LLM evaluation, LLM infrastructure, computational biology and particle physics."
+>
+  <header class="page-intro">
+    <div class="wrap">
+      <p class="kicker">Work</p>
+      <h1>Projects and research</h1>
+      <p class="lede">
+        Statistical tooling for evaluating models, infrastructure for running them, and the physics and biology where
+        they meet the real world. Case studies go deeper into four of them.
+      </p>
+    </div>
+  </header>
+
+  <section class="section work-section" aria-label="All projects">
+    <div class="wrap">
+      <div class="filters" data-filters hidden>
+        <div class="filter-group" role="group" aria-label="Filter projects by area">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">
+            All <span class="count">{projects.length}</span>
+          </button>
+          {
+            categories.map((c) => (
+              <button type="button" class="chip" data-filter={c} aria-pressed="false">
+                {categoryLabels[c]} <span class="count">{count(c)}</span>
+              </button>
+            ))
+          }
+        </div>
+        <p class="filter-status" role="status" data-filter-status>Showing all {projects.length} projects</p>
+      </div>
+
+      <ProjectList projects={projects} headingLevel="h2" />
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { categoryLabels } from '../../lib/labels';
+
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-proj-list] > li')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+
+  function apply(filter: string, updateUrl: boolean): void {
+    const known = filter === 'all' || filter in categoryLabels;
+    const active = known ? filter : 'all';
+    let shown = 0;
+    for (const row of rows) {
+      const match = active === 'all' || row.dataset.category === active;
+      row.hidden = !match;
+      if (match) shown += 1;
+    }
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === active));
+    if (status) {
+      status.textContent =
+        active === 'all'
+          ? `Showing all ${rows.length} projects`
+          : `Showing ${shown} of ${rows.length} projects: ${categoryLabels[active as keyof typeof categoryLabels]}`;
+    }
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      if (active === 'all') url.searchParams.delete('area');
+      else url.searchParams.set('area', active);
+      history.replaceState(null, '', url);
+    }
+  }
+
+  if (bar) {
+    bar.hidden = false;
+    for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.filter ?? 'all', true));
+    apply(new URLSearchParams(window.location.search).get('area') ?? 'all', false);
+  }
+</script>
+
+<style>
+  .work-section {
+    padding-top: clamp(2rem, 5vw, 3rem);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .filters[hidden] {
+    display: none;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter-status {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+</style>

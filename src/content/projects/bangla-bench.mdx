@@ -1,0 +1,40 @@
+---
+title: bangla-bench
+subtitle: Multi-provider Bangla LLM benchmark and failover auditor
+category: eval
+status: Public repository
+summary: Ran Bangla multiple-choice benchmarks across NVIDIA NIM, DeepSeek and Perplexity, with each model isolated on its own leaderboard driver and retries handled by exponential backoff.
+result: Detected and prevented silent failover contamination across multi-provider Bangla evaluations.
+stack: [Python, LiteLLM, NVIDIA NIM, DeepSeek, Perplexity]
+links:
+  - label: Repository
+    href: https://github.com/Nissan-Dutta/bangla-bench
+    kind: code
+featured: true
+caseStudy: true
+order: 4
+---
+
+import FailoverFigure from '../../components/figures/FailoverFigure.astro';
+
+## The problem
+
+Production API routers can be configured to fail over: when the requested model is rate-limited, the request silently goes to a fallback model. For an application that is the right behavior. For a benchmark it corrupts the accuracy numbers. The run completes, the score is reported under the requested model's name, and part of it was earned by a different model. Nothing alerts the researcher.
+
+## Approach
+
+<FailoverFigure number={1}>
+  Why silent failover contaminates a leaderboard, and the isolated driver that prevents it. Schematic.
+</FailoverFigure>
+
+- **Strict per-provider isolation.** Each model runs on its own leaderboard driver with no cross-provider fallback. A request reaches the intended model or fails loudly.
+- **Retry, don't reroute.** Rate limits are handled with exponential backoff, and every retry is logged, so the telemetry shows what happened during a run.
+- **Script verification.** Automated checks that Bengali and Arabic text renders correctly, because broken Unicode shaping fails just as silently as a router.
+
+## Results
+
+bangla-bench showed that silent API failover corrupts benchmark accuracy unless each provider is isolated on a separate leaderboard driver, and its drivers prevent that contamination across the multi-provider Bangla evaluations.
+
+## What's next
+
+Deterministic failover auditing, Indic and Bengali tokenization, and visual verification of Unicode rendering in live apps. More in the note [Silent failover is a benchmark bug](/writing/silent-failover/).

@@ -1,0 +1,23 @@
+---
+// A static figure of the simulator's plot for fixed inputs, computed at build time.
+import CiPlot from '../CiPlot.astro';
+import { compare } from '../../scripts/sim/stats';
+
+interface Props {
+  n: number;
+  pA: number;
+  pB: number;
+  rho: number;
+  number: number;
+}
+
+const { n, pA, pB, rho, number } = Astro.props;
+const result = compare({ n, pA, pB, rho });
+---
+
+<figure class="fig">
+  <div class="fig-frame">
+    <CiPlot result={result} />
+  </div>
+  <figcaption><b>Fig. {number}</b><slot /></figcaption>
+</figure>

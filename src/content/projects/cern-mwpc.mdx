@@ -1,0 +1,43 @@
+---
+title: CERN Beamline for Schools
+subtitle: A multi-wire proportional chamber and its safety interlocks
+category: sciml
+status: Netherlands winner · 2023
+role: Team lead and researcher
+period: Sep 2023 – May 2024
+summary: Designed a multi-wire proportional chamber (MWPC) for particle detection and led a six-person international team to one of the two Netherlands places in CERN's global Beamline for Schools competition.
+result: One of two teams selected from the Netherlands; a 20-page experiment proposal and safety validation protocols.
+stack: [Particle physics, Detector design, Hardware interlocks, Safety engineering]
+links:
+  - label: CERN & systems engineering résumé (PDF)
+    href: https://drive.google.com/file/d/1RUd28SI9FJsYcEmJIG4rb7dK6k0EICcY/view?usp=sharing
+    kind: doc
+featured: true
+caseStudy: true
+order: 5
+---
+
+import MwpcFigure from '../../components/figures/MwpcFigure.astro';
+
+## The problem
+
+Beamline for Schools is CERN's competition in which high-school teams propose an experiment for a real particle beamline. A detector designed by students and operated in an accelerator beamline needs strict engineering around its gas system, high voltage and fail-safe interlocks. The proposal has to convince physicists that the experiment is sound and that it is safe.
+
+## Approach
+
+- **The detector.** I designed a multi-wire proportional chamber, a gas detector that locates charged particles by which of its wires fire (Fig. 1).
+- **The proposal.** I wrote the team's 20-page physics experiment proposal.
+- **Safety.** I wrote the safety validation protocols: the interlocks and fail-safes that have to hold when gas flow stops or a high-voltage supply trips.
+- **The team.** I led a six-person team spanning the Netherlands, India, Egypt and Uganda from UWC Maastricht, coordinating the hardware and software work across four countries.
+
+<MwpcFigure number={1}>
+  How a multi-wire proportional chamber locates a charged particle. Schematic cross-section, not to scale: it shows the operating principle, not the team's exact design.
+</MwpcFigure>
+
+## Results
+
+The team won one of only two Netherlands places in CERN's global Beamline for Schools competition.
+
+## What I took from it
+
+Detector work is mostly about failure: what happens when something stops, trips or drifts, and how the system fails safe. That habit carries over to physical AI, where models meet hardware. More in the note [Where neural networks meet physical laws](/writing/physics-and-learning/).

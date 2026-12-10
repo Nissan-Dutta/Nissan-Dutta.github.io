@@ -1,0 +1,174 @@
+---
+// Projects as an editorial index: number, area, title, summary, result, stack.
+// The whole row is clickable through the title link's stretched hit area.
+import { categoryLabels, pad, type Project } from '../lib/content';
+
+interface Props {
+  projects: Project[];
+  /** Show the one-line result (home page) or the summary (work page). */
+  detail?: 'result' | 'summary';
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { projects, detail = 'summary', headingLevel: Heading = 'h3' } = Astro.props;
+---
+
+<ol class="proj-list" data-proj-list>
+  {
+    projects.map((p) => (
+      <li class="proj" data-category={p.data.category}>
+        <span class="proj-num" aria-hidden="true">
+          {pad(p.data.order)}
+        </span>
+        <div class="proj-body">
+          <p class="proj-meta">
+            <span>{categoryLabels[p.data.category]}</span>
+            <span>{p.data.status}</span>
+          </p>
+          <Heading class="proj-title">
+            <a href={`/work/${p.id}/`}>{p.data.title}</a>
+          </Heading>
+          <p class="proj-sub">{p.data.subtitle}</p>
+          <p class="proj-text">{detail === 'result' && p.data.result ? p.data.result : p.data.summary}</p>
+          <ul class="tags" aria-label="Stack">
+            {p.data.stack.slice(0, 5).map((s) => (
+              <li class="tag">{s}</li>
+            ))}
+          </ul>
+        </div>
+        <span class="proj-go" aria-hidden="true">
+          {p.data.caseStudy ? 'Case study' : 'Project'} <span class="arrow">→</span>
+        </span>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .proj-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .proj {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    gap: 0 1.5rem;
+    padding: 1.75rem 1rem 1.75rem 0.5rem;
+    border-bottom: 1px solid var(--rule);
+    transition: background 0.2s;
+  }
+
+  .proj:hover {
+    background: var(--paper-2);
+  }
+
+  .proj[hidden] {
+    display: none;
+  }
+
+  .proj-num {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding-top: 0.2rem;
+  }
+
+  .proj-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0 0 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .proj-meta span:first-child {
+    color: var(--accent);
+  }
+
+  .proj-title {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    margin: 0;
+  }
+
+  .proj-title a {
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  /* Stretch the title link over the whole row. */
+  .proj-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .proj-title a:focus-visible {
+    outline: none;
+  }
+
+  .proj:has(.proj-title a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+
+  .proj:hover .proj-title a {
+    color: var(--accent);
+  }
+
+  .proj-sub {
+    margin: 0.2rem 0 0.6rem;
+    color: var(--ink);
+    font-size: 1.02rem;
+  }
+
+  .proj-text {
+    margin: 0 0 0.9rem;
+    max-width: 70ch;
+    font-size: 0.97rem;
+  }
+
+  .proj-go {
+    align-self: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .arrow {
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+
+  .proj:hover .proj-go {
+    color: var(--accent);
+  }
+
+  .proj:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 720px) {
+    .proj {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      padding: 1.5rem 0.25rem;
+    }
+
+    .proj-go {
+      grid-column: 2;
+      margin-top: 0.2rem;
+      justify-self: start;
+    }
+  }
+</style>

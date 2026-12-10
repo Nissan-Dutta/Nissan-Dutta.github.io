@@ -1,0 +1,206 @@
+---
+// Schematic cross-section of a multi-wire proportional chamber (MWPC).
+// Illustrates the operating principle only; not to scale.
+interface Props {
+  number: number;
+}
+
+const { number } = Astro.props;
+
+const top = 48;
+const bottom = 232;
+const plane = 140;
+const wires = Array.from({ length: 10 }, (_, i) => 64 + i * 48);
+
+// Field lines: parallel near the cathodes, converging radially onto each wire.
+const field = wires
+  .flatMap((x) =>
+    [-16, 0, 16].flatMap((dx) => [
+      `M${x + dx} ${top} C${x + dx} ${top + 52} ${x + dx * 0.3} ${plane - 30} ${x} ${plane - 5}`,
+      `M${x + dx} ${bottom} C${x + dx} ${bottom - 52} ${x + dx * 0.3} ${plane + 30} ${x} ${plane + 5}`,
+    ]),
+  )
+  .join(' ');
+
+// The particle track, and the ionization electrons freed along it.
+const track = { x1: 150, y1: 14, x2: 318.6, y2: 250 };
+const along = (y: number) => track.x1 + ((y - track.y1) / (track.y2 - track.y1)) * (track.x2 - track.x1);
+const nearest = (x: number) => wires.reduce((best, w) => (Math.abs(w - x) < Math.abs(best - x) ? w : best));
+const electrons = [64, 84, 104, 124, 156, 176, 196, 216].map((y) => {
+  const x = along(y);
+  return { x, y, wire: nearest(x) };
+});
+const hits = [...new Set(electrons.map((e) => e.wire))].map((x) => ({
+  x,
+  charge: electrons.filter((e) => e.wire === x).length,
+}));
+
+const callouts = [
+  { n: 1, x: 538, y: top },
+  { n: 2, x: 538, y: plane },
+  { n: 3, x: 128, y: 26 },
+  { n: 4, x: 296, y: 174 },
+  { n: 5, x: 334, y: 116 },
+];
+---
+
+<figure class="fig">
+  <div class="fig-frame">
+    <svg
+      class="mwpc"
+      viewBox="0 0 560 286"
+      role="img"
+      aria-labelledby={`mwpc-title-${number}`}
+    >
+      <title id={`mwpc-title-${number}`}>
+        Cross-section of a multi-wire proportional chamber: a row of anode wires between two cathode planes. A charged
+        particle crosses diagonally; electrons from its track drift to the three nearest wires, which give signals.
+      </title>
+      <defs>
+        <marker id="mwpc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path class="mwpc-arrowhead" d="M0 0 L10 5 L0 10 Z"></path>
+        </marker>
+      </defs>
+
+      <rect class="mwpc-gas" x="40" y={top} width="480" height={bottom - top}></rect>
+      <path class="mwpc-field" d={field}></path>
+      <line class="mwpc-cathode" x1="40" x2="520" y1={top} y2={top}></line>
+      <line class="mwpc-cathode" x1="40" x2="520" y1={bottom} y2={bottom}></line>
+
+      {hits.map((h) => <circle class="mwpc-avalanche" cx={h.x} cy={plane} r={7 + h.charge * 1.5} />)}
+      {
+        electrons.map((e) => (
+          <g>
+            <line class="mwpc-drift" x1={e.x} y1={e.y} x2={e.wire} y2={plane + (e.y < plane ? -6 : 6)} />
+            <circle class="mwpc-electron" cx={e.x} cy={e.y} r="3" />
+          </g>
+        ))
+      }
+      {wires.map((x) => <circle class="mwpc-wire" cx={x} cy={plane} r="3.5" />)}
+      <line
+        class="mwpc-track"
+        x1={track.x1}
+        y1={track.y1}
+        x2={track.x2}
+        y2={track.y2}
+        marker-end="url(#mwpc-arrow)"
+      ></line>
+
+      <line class="mwpc-baseline" x1="40" x2="520" y1="276" y2="276"></line>
+      {hits.map((h) => <rect class="mwpc-signal" x={h.x - 6} y={276 - h.charge * 6} width="12" height={h.charge * 6} />)}
+
+      {
+        callouts.map((c) => (
+          <g class="mwpc-callout">
+            <circle cx={c.x} cy={c.y} r="11" />
+            <text x={c.x} y={c.y + 4.5} text-anchor="middle">
+              {c.n}
+            </text>
+          </g>
+        ))
+      }
+    </svg>
+    <ol class="mwpc-key">
+      <li>Cathode planes on either side of a gas volume.</li>
+      <li>A plane of thin anode wires held at high voltage.</li>
+      <li>A charged particle crosses the chamber and ionizes the gas along its track.</li>
+      <li>The freed electrons drift along the field lines to the nearest wire.</li>
+      <li>
+        Near the wire the field is strong enough to start an avalanche, which gives a measurable signal. Which wires
+        fire tells you where the particle passed.
+      </li>
+    </ol>
+  </div>
+  <figcaption><b>Fig. {number}</b><slot /></figcaption>
+</figure>
+
+<style>
+  .mwpc {
+    display: block;
+    width: 100%;
+    max-width: 620px;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .mwpc-gas {
+    fill: var(--paper-3);
+  }
+
+  .mwpc-field {
+    fill: none;
+    stroke: var(--rule-strong);
+    stroke-width: 0.9;
+  }
+
+  .mwpc-cathode {
+    stroke: var(--ink-2);
+    stroke-width: 3;
+  }
+
+  .mwpc-wire {
+    fill: var(--ink);
+  }
+
+  .mwpc-track {
+    stroke: var(--accent);
+    stroke-width: 2.25;
+  }
+
+  .mwpc-arrowhead {
+    fill: var(--accent);
+  }
+
+  .mwpc-electron {
+    fill: var(--warn);
+  }
+
+  .mwpc-drift {
+    stroke: var(--warn);
+    stroke-width: 1.1;
+    stroke-dasharray: 3 3;
+  }
+
+  .mwpc-avalanche {
+    fill: color-mix(in srgb, var(--warn) 22%, transparent);
+    stroke: var(--warn);
+    stroke-width: 1;
+  }
+
+  .mwpc-baseline {
+    stroke: var(--rule-strong);
+  }
+
+  .mwpc-signal {
+    fill: var(--ink-2);
+  }
+
+  .mwpc-callout circle {
+    fill: var(--ink);
+  }
+
+  .mwpc-callout text {
+    fill: var(--paper);
+    font: 600 12px var(--font-mono);
+  }
+
+  .mwpc-key {
+    margin: 1.25rem 0 0;
+    padding-left: 1.4em;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    columns: 2 18rem;
+    column-gap: 2rem;
+  }
+
+  .mwpc-key li {
+    break-inside: avoid;
+    margin-bottom: 0.35rem;
+  }
+
+  .mwpc-key li::marker {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--ink);
+  }
+</style>

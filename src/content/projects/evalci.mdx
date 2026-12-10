@@ -1,0 +1,46 @@
+---
+title: EvalCI
+subtitle: A statistical significance layer for LLM evaluations
+category: eval
+status: Co-founder · active
+role: Co-founder and infrastructure lead
+period: 2026 – present
+summary: Attaches bootstrap confidence intervals, paired McNemar tests and cluster-robust standard errors to LLM evaluation pipelines, so ship decisions rest on statistical significance rather than single-run noise.
+result: Fails the CI check, and halts the release, when a reported gain is not significant at α = 0.05.
+stack: [Python, Bootstrap CIs, McNemar tests, Cluster-robust SEs, GitHub Actions]
+featured: true
+caseStudy: true
+order: 1
+---
+
+import PairedCiFigure from '../../components/figures/PairedCiFigure.astro';
+
+## The problem
+
+Teams routinely compare two model checkpoints on 200–300 test items and ship a gain of a point or two that is indistinguishable from random variation. On 250 items at 76% accuracy, the standard error of a single accuracy is about 2.7 points. Treat the two runs as independent samples and the 95% interval around their difference is roughly ±7.4 points.
+
+The single number also hides how the comparison was made. Both models answered the same items, the items come in correlated clusters (turns of one conversation, variants of one template), and the evaluation was often run once, with one seed.
+
+## Approach
+
+EvalCI sits in the evaluation pipeline and answers one question for every comparison: is this difference larger than the noise?
+
+- **Pair the comparison at the item level.** Both models answer the same items, so EvalCI builds the item-level contingency table and tests the discordant pairs, the items one model gets right and the other gets wrong (McNemar's test). Pairing removes the difficulty both models share from the variance. Fig. 1 shows how much that can matter.
+- **Bootstrap confidence intervals.** Resampling items gives an interval for the difference without leaning on normal approximations at small sizes.
+- **Cluster-robust standard errors.** Correlated items are grouped, so their variance is not understated.
+- **A gate in CI.** In GitHub Actions, the check fails and the release halts when a reported capability gain does not clear α = 0.05.
+
+<PairedCiFigure n={600} pA={0.76} pB={0.79} rho={0.8} number={1}>
+  The same 3-point gain on 600 items (76% to 79%) with item-level correlation ρ = 0.8. Treated as two independent samples, the 95% interval crosses zero; analyzed as a paired comparison, it does not. Computed with the normal approximation used in the [simulator](/#simulator); illustrative inputs, not a benchmark result.
+</PairedCiFigure>
+
+I am building EvalCI with Bhone Myint Myat, a pure mathematics researcher at the University of Chicago. I co-develop the statistical verification engine and lead its integration into CI.
+
+## Results
+
+- In GitHub Actions, the significance gate halts a release when a reported gain fails the threshold, so noisy single-seed results stop before they ship.
+- The [simulator on the home page](/#simulator) runs the same paired test in the browser, so you can see where a given benchmark size stops being able to detect a change.
+
+## What's next
+
+The aim is that model releases and scientific benchmarks are gated by paired hypothesis tests rather than single-seed luck. Next: reanalyzing published benchmark comparisons with these tests, and carrying the method to biological leaderboards through [genesis](/work/genesis/).
