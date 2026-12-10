@@ -1,4 +1,4 @@
-# nissandutta.com
+# nissan-dutta.github.io
 
 The personal site of Nissan Dutta: research on statistical evaluation of LLMs, inference systems and physical AI. It is a static [Astro](https://astro.build) site, deployed to GitHub Pages by GitHub Actions.
 
@@ -70,10 +70,12 @@ Astro needs Node 22.23.4 or newer.
 
 `.github/workflows/deploy.yml` runs on every push to `main`. It installs dependencies, runs the tests and the type check, builds the site, and deploys `dist/` with the official Pages actions. Pull requests get the same checks and build, without the deploy.
 
-One-time setup in the repository's **Settings → Pages**:
+One-time setup:
 
-1. Set **Source** to **GitHub Actions**.
-2. Set **Custom domain** to `nissandutta.com` and tick **Enforce HTTPS**. The domain is also in `public/CNAME`.
+1. The repository must be named `Nissan-Dutta.github.io`, so GitHub serves it at the root of https://nissan-dutta.github.io/. Under any other name it is served under a sub-path, where the site's styles, scripts and links (which all start at `/`) don't load.
+2. In **Settings → Pages**, set **Source** to **GitHub Actions** and leave **Custom domain** empty.
+
+To use a custom domain later, buy it and point its DNS at GitHub Pages first. Then set it in **Settings → Pages → Custom domain**, tick **Enforce HTTPS**, and change `site` in `astro.config.mjs`, `url` in `src/config.ts` and the sitemap line in `public/robots.txt` to the new address. Setting a domain you don't own makes the site unreachable.
 
 ## Security and accessibility
 

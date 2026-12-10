@@ -4,7 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://nissandutta.com',
+  site: 'https://nissan-dutta.github.io',
   // Pages are built as folders (work/index.html), so every internal link ends in a slash;
   // GitHub Pages would otherwise answer each one with a redirect.
   trailingSlash: 'always',

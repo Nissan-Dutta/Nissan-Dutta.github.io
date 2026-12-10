@@ -3,7 +3,7 @@
 
 export const site = {
   name: 'Nissan Dutta',
-  url: 'https://nissandutta.com',
+  url: 'https://nissan-dutta.github.io',
   title: 'Nissan Dutta · Statistical LLM evaluation & physical AI',
   description:
     'Nissan Dutta builds statistical infrastructure for AI evaluation, studies LLM inference systems, and works where machine learning meets physics.',
