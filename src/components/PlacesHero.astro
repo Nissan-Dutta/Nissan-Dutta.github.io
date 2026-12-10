@@ -1,0 +1,106 @@
+---
+// Home-page hero: a living scene of places Nissan has lived in or visited,
+// each drawn as a skyline with its real local time and live weather.
+// The slot holds the introduction card.
+import { createHash } from 'node:crypto';
+import { places } from '../data/places';
+import { skylineMarkup, skylinePayload } from './skylines';
+import { VIEWBOX } from './skylines/kit';
+import '../styles/hero.css';
+
+const first = places[0];
+// Only the first skyline is in the page; the others load from this file (versioned by content).
+const skylinesVersion = createHash('sha256').update(skylinePayload()).digest('hex').slice(0, 12);
+const skylinesSrc = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}skylines.json?v=${skylinesVersion}`;
+const placesJson = JSON.stringify(places.map(({ id, name, country, lat, lon, tz, note }) => ({ id, name, country, lat, lon, tz, note })));
+---
+
+<section class="hero" data-places-hero data-skylines-src={skylinesSrc} aria-label="Introduction">
+  <div class="scene" data-scene data-phase="day" aria-hidden="true">
+    <div class="sky">
+      <div class="sky-layer sky-day"></div>
+      <div class="sky-layer sky-dawn"></div>
+      <div class="sky-layer sky-dusk"></div>
+      <div class="sky-layer sky-night"></div>
+      <canvas class="stars" data-stars></canvas>
+      <div class="sun"></div>
+      <div class="moon">
+        <svg viewBox="-1.15 -1.15 2.3 2.3">
+          <circle class="moon-dark" r="1"></circle>
+          <path class="moon-lit" data-moon-lit d="M0 -1A1 1 0 0 1 0 1A1 1 0 0 1 0 -1Z"></path>
+        </svg>
+      </div>
+      <div class="sky-veil"></div>
+    </div>
+    <canvas class="clouds" data-clouds></canvas>
+    <div class="skylines" data-skylines>
+      {
+        places.map((p, i) => (
+          <svg
+            class:list={['skyline', { 'is-active': i === 0 }]}
+            data-skyline={p.id}
+            data-phase="day"
+            viewBox={VIEWBOX}
+            preserveAspectRatio="xMidYMax slice"
+            set:html={i === 0 ? skylineMarkup(p.skyline) : ''}
+          />
+        ))
+      }
+    </div>
+    <div class="fog"><span></span><span></span></div>
+    <canvas class="fx" data-fx></canvas>
+    <div class="flash"></div>
+  </div>
+
+  <div class="wrap hero-inner">
+    <div class="hero-card">
+      <slot />
+    </div>
+
+    <aside class="postcard" data-postcard data-playing="true" data-paused="false" aria-roledescription="carousel" aria-label="Places I have lived in and visited">
+      <div class="pc-main">
+        <span class="pc-icon" data-pc-icon aria-hidden="true"></span>
+        <div class="pc-text">
+          <p class="pc-kicker">Places I've been · <span data-pc-count>1 / {places.length}</span></p>
+          <p class="pc-place">
+            <span data-pc-name>{first.name}</span><span class="pc-country" data-pc-country>{first.country}</span>
+          </p>
+          <p class="pc-meta"><span data-pc-weather>Loading weather…</span><span data-pc-time>&nbsp;</span></p>
+          <p class="pc-note" data-pc-note hidden={!first.note}>{first.note}</p>
+        </div>
+      </div>
+      <div class="pc-controls">
+        <button type="button" class="pc-btn" data-pc-prev aria-label="Previous place">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+        <button type="button" class="pc-btn" data-pc-toggle aria-label="Pause the rotation of places">
+          <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+          <svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8.5 6.5v11l9-5.5z" fill="currentColor"></path></svg>
+        </button>
+        <button type="button" class="pc-btn" data-pc-next aria-label="Next place">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+        <div class="pc-dots" role="group" aria-label="Choose a place">
+          {
+            places.map((p, i) => (
+              <button type="button" class="pc-dot" data-dot aria-label={`Show ${p.name}`} aria-current={i === 0 ? 'true' : 'false'}>
+                <span />
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="pc-progress" aria-hidden="true"><span data-pc-bar></span></div>
+      <p class="sr-only" data-pc-live aria-live="off" aria-atomic="true"></p>
+    </aside>
+  </div>
+
+  <script is:inline type="application/json" data-places-json set:html={placesJson} />
+</section>
+
+<script>
+  import { initPlacesHero } from '../scripts/places/hero';
+
+  const root = document.querySelector<HTMLElement>('[data-places-hero]');
+  if (root) initPlacesHero(root);
+</script>

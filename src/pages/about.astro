@@ -1,0 +1,404 @@
+---
+import Base from '../layouts/Base.astro';
+import { cv, links, site } from '../config';
+import { education, experience, honors, skills } from '../data/cv';
+---
+
+<Base
+  title="About"
+  description="About Nissan Dutta: experience, education, honors and skills in statistical LLM evaluation, inference systems and physics."
+>
+  <header class="page-intro">
+    <div class="wrap about-intro">
+      <div>
+        <p class="kicker">About</p>
+        <h1>Nissan Dutta</h1>
+        <p class="lede">
+          I’m an engineer and applied physics researcher building statistical infrastructure for AI evaluation,
+          inference engines and physical AI. I co-founded <a href="/work/evalci/">EvalCI</a>, led a
+          <a href="/work/cern-mwpc/">CERN Beamline for Schools</a> team, and am a Davis-UWC Scholar at Goucher College.
+        </p>
+      </div>
+      <dl class="about-facts">
+        <div>
+          <dt>Based in</dt>
+          <dd>{site.location}</dd>
+        </div>
+        <div>
+          <dt>Focus</dt>
+          <dd>Statistical LLM evaluation · Inference systems · Physical AI</dd>
+        </div>
+        <div>
+          <dt>Contact</dt>
+          <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+        </div>
+      </dl>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="bio-title">
+    <div class="wrap about-cols">
+      <h2 id="bio-title" class="col-label">In short</h2>
+      <div class="prose">
+        <p>
+          I build statistical tooling for LLM evaluation. With Bhone Myint Myat, a mathematician at the University of
+          Chicago, I’m co-developing EvalCI, a significance-testing layer for evaluation results, and I built an
+          open-source <a href="/work/agent-eval-harness/">harness</a> that fails CI builds on evaluation regressions.
+          The thread through my work is one question: is a measured difference larger than the noise?
+        </p>
+        <p>
+          Before that, I worked in experimental physics. At UWC Maastricht I led a six-person international team in
+          CERN’s Beamline for Schools competition, designed the team’s multi-wire proportional chamber, and wrote its
+          proposal and safety protocols. I also study how LLM inference engines work, from the source.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="exp-title">
+    <div class="wrap about-cols">
+      <h2 id="exp-title" class="col-label">Experience</h2>
+      <ol class="timeline">
+        {
+          experience.map((job) => (
+            <li>
+              <p class="tl-when">{job.period}</p>
+              <div>
+                <h3 class="tl-role">
+                  {job.role} · {job.link ? <a href={job.link}>{job.org}</a> : job.org}
+                </h3>
+                <p class="tl-place">{job.place}</p>
+                <ul>
+                  {job.points.map((point) => (
+                    <li>{point}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="edu-title">
+    <div class="wrap about-cols">
+      <h2 id="edu-title" class="col-label">Education</h2>
+      <ul class="entries">
+        {
+          education.map((school) => (
+            <li>
+              <h3>{school.name}</h3>
+              <p class="entry-sub">
+                {school.award}
+                {school.period && <span> · {school.period}</span>}
+              </p>
+              <p class="entry-place">{school.place}</p>
+              {school.detail && <p class="entry-detail">{school.detail}</p>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="honors-title">
+    <div class="wrap about-cols">
+      <h2 id="honors-title" class="col-label">Honors</h2>
+      <ul class="honors">
+        {
+          honors.map((h) => (
+            <li>
+              <strong>{h.title}</strong>
+              <span>{h.detail}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="skills-title">
+    <div class="wrap about-cols">
+      <h2 id="skills-title" class="col-label">Skills</h2>
+      <div class="skills">
+        {
+          skills.map((group) => (
+            <div>
+              <h3>{group.area}</h3>
+              <ul class="tags">
+                {group.items.map((item) => (
+                  <li class="tag">{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section cv-section" id="cv" aria-labelledby="cv-title">
+    <div class="wrap about-cols">
+      <h2 id="cv-title" class="col-label">CV</h2>
+      <div>
+        <p class="cv-lead">
+          My CV lives in Google Drive, so these links always open the latest version.
+        </p>
+        <div class="cv-primary">
+          <a class="btn" href={cv.primary.view} target="_blank" rel="noopener noreferrer">
+            Read the CV <span aria-hidden="true">↗</span>
+          </a>
+          <a class="btn btn-ghost" href={cv.primary.pdf} target="_blank" rel="noopener noreferrer">
+            Download PDF <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+        <p class="cv-label">{cv.primary.label}</p>
+        <ul class="cv-others">
+          {
+            cv.others.map((doc) => (
+              <li>
+                <span>{doc.label}</span>
+                <a href={doc.view} target="_blank" rel="noopener noreferrer">
+                  View<span aria-hidden="true"> ↗</span>
+                </a>
+                <a href={doc.pdf} target="_blank" rel="noopener noreferrer">
+                  PDF<span aria-hidden="true"> ↓</span>
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <span>Every version, in one Drive folder</span>
+            <a href={cv.folder} target="_blank" rel="noopener noreferrer">
+              Open folder<span aria-hidden="true"> ↗</span>
+            </a>
+          </li>
+        </ul>
+        <ul class="elsewhere">
+          <li><a href={links.github} target="_blank" rel="noopener noreferrer">GitHub @Nissan-Dutta</a></li>
+          <li><a href={links.githubAlt} target="_blank" rel="noopener noreferrer">GitHub @nissandutta31-maker</a></li>
+          <li><a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Denser than the home page: six short sections in a row. */
+  .section {
+    padding-block: clamp(2.5rem, 5vw, 3.75rem);
+  }
+
+  .about-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+    align-items: end;
+  }
+
+  .about-facts {
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .about-facts dt,
+  .col-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .about-facts dd {
+    margin: 0.2rem 0 0;
+    color: var(--ink);
+  }
+
+  .about-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 1rem clamp(2rem, 6vw, 5rem);
+  }
+
+  .col-label {
+    margin: 0.45rem 0 0;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .timeline > li {
+    display: grid;
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+    gap: 0.25rem 2rem;
+    padding-block: 1.4rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .timeline > li:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .tl-when {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .tl-role {
+    font-size: 1.45rem;
+    margin: 0 0 0.15rem;
+  }
+
+  .tl-place {
+    margin: 0 0 0.6rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .timeline ul {
+    margin: 0;
+    padding-left: 1.1em;
+  }
+
+  .timeline ul li + li {
+    margin-top: 0.4rem;
+  }
+
+  .entries {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .entries h3 {
+    font-size: 1.45rem;
+    margin: 0 0 0.15rem;
+  }
+
+  .entry-sub {
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .entry-place {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .entry-detail {
+    margin: 0.5rem 0 0;
+    max-width: 65ch;
+  }
+
+  .honors {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem 2rem;
+  }
+
+  .honors li {
+    display: grid;
+    gap: 0.15rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .honors span {
+    font-size: 0.93rem;
+    color: var(--muted);
+  }
+
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 1.75rem 2.5rem;
+  }
+
+  .skills h3 {
+    font-size: 1.3rem;
+    margin: 0 0 0.7rem;
+  }
+
+  .cv-section {
+    background: var(--paper-2);
+  }
+
+  .cv-lead {
+    margin: 0 0 1.1rem;
+  }
+
+  .cv-primary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .cv-label {
+    margin: 0.6rem 0 1.75rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .cv-others {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.75rem;
+    max-width: 44rem;
+  }
+
+  .cv-others li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.1rem;
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .cv-others li span {
+    flex: 1 1 16rem;
+    color: var(--ink);
+  }
+
+  .elsewhere {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+  }
+
+  @media (max-width: 860px) {
+    .about-intro,
+    .about-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .timeline > li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

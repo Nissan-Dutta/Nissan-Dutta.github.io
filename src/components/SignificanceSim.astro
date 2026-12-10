@@ -1,0 +1,399 @@
+---
+// Interactive version of the paired test EvalCI runs in CI. The first frame is
+// rendered here at build time, so the section reads correctly without JavaScript.
+import CiPlot from './CiPlot.astro';
+import { compare, formatP, points, presets } from '../scripts/sim/stats';
+import { discordance, narrative, range, verdictLabels } from '../scripts/sim/view';
+
+const start = presets[0];
+const r = compare(start);
+const pct = (p: number) => `${(p * 100).toFixed(1)}%`;
+
+const fields = [
+  { key: 'n', id: 'sim-n', label: 'Benchmark items (n)', min: 50, max: 2500, step: 25, value: start.n, shown: start.n.toLocaleString('en-US') },
+  { key: 'pA', id: 'sim-pa', label: 'Baseline accuracy', min: 40, max: 95, step: 0.5, value: start.pA * 100, shown: pct(start.pA) },
+  { key: 'pB', id: 'sim-pb', label: 'Candidate accuracy', min: 40, max: 98, step: 0.5, value: start.pB * 100, shown: pct(start.pB) },
+  { key: 'rho', id: 'sim-rho', label: 'Item-level correlation (ρ)', min: 0, max: 0.95, step: 0.05, value: start.rho, shown: start.rho.toFixed(2) },
+];
+---
+
+<section class="section sim-section" id="simulator" aria-labelledby="sim-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Interactive · EvalCI</p>
+        <h2 id="sim-title">Is that gain real?</h2>
+      </div>
+      <p class="lede sim-lede">
+        A new checkpoint scores 78.0% on 250 benchmark items, up from 76.0%. Improvement or noise? Move the sliders to
+        see what a paired significance test says.
+      </p>
+    </div>
+
+    <div class="sim card" data-sim>
+      <div class="sim-presets" role="group" aria-label="Example scenarios">
+        <span class="sim-presets-label">Scenarios</span>
+        {
+          presets.map((p) => (
+            <button type="button" class="chip" data-preset={p.id} aria-pressed={p.id === start.id ? 'true' : 'false'}>
+              {p.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="sim-grid">
+        <div class="sim-controls">
+          {
+            fields.map((f) => (
+              <div class="field">
+                <div class="field-row">
+                  <label for={f.id}>{f.label}</label>
+                  <output for={f.id} data-out={f.key}>
+                    {f.shown}
+                  </output>
+                </div>
+                <input id={f.id} type="range" min={f.min} max={f.max} step={f.step} value={f.value} data-in={f.key} />
+              </div>
+            ))
+          }
+          <p class="field-note">
+            How often the two models get the same items right. Higher ρ narrows the paired interval.
+            <span data-out="cap" hidden></span>
+          </p>
+        </div>
+
+        <div class="sim-output">
+          <dl class="sim-stats">
+            <div>
+              <dt>Difference</dt>
+              <dd data-out="delta">{points(r.delta)} pts</dd>
+            </div>
+            <div>
+              <dt>95% paired interval</dt>
+              <dd data-out="ci">{range(r.ciPaired)}</dd>
+            </div>
+            <div>
+              <dt>Paired test</dt>
+              <dd data-out="p">{formatP(r.p)}</dd>
+            </div>
+            <div>
+              <dt>Release gate</dt>
+              <dd class="verdict" data-out="verdict" data-verdict={r.verdict}>{verdictLabels[r.verdict]}</dd>
+            </div>
+          </dl>
+
+          <figure class="sim-figure">
+            <CiPlot result={r} />
+            <figcaption>
+              95% confidence intervals for the difference in accuracy, in percentage points. The dashed line marks
+              no difference.
+            </figcaption>
+          </figure>
+
+          <p class="sim-narrative" data-out="narrative">{narrative(r, start.n)}</p>
+          <p class="sim-discordance" data-out="discordance">{discordance(r)}</p>
+          <p class="sr-only" aria-live="polite" data-out="live"></p>
+        </div>
+
+        <p class="sim-method">
+          Method: a normal-approximation paired test, the large-sample form of McNemar's test, with Wald intervals.
+          Power is for a two-sided test at α&nbsp;=&nbsp;0.05. EvalCI adds bootstrap intervals and cluster-robust
+          standard errors for correlated items.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  import { compare, formatP, points, presets, type Comparison } from '../scripts/sim/stats';
+  import { discordance, geometry, narrative, range, verdictLabels } from '../scripts/sim/view';
+
+  type Key = keyof Comparison;
+  const keys: Key[] = ['n', 'pA', 'pB', 'rho'];
+
+  function must<T extends Element>(root: ParentNode, selector: string): T {
+    const el = root.querySelector<T>(selector);
+    if (!el) throw new Error(`Simulator markup is missing ${selector}`);
+    return el;
+  }
+
+  function init(root: HTMLElement): void {
+    const inputs = Object.fromEntries(keys.map((k) => [k, must<HTMLInputElement>(root, `[data-in="${k}"]`)])) as Record<
+      Key,
+      HTMLInputElement
+    >;
+    const out = (name: string) => must<HTMLElement>(root, `[data-out="${name}"]`);
+    const svg = must<SVGSVGElement>(root, '.ci-plot');
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-preset]')];
+    let announce = 0;
+
+    const read = (): Comparison => ({
+      n: Number(inputs.n.value),
+      pA: Number(inputs.pA.value) / 100,
+      pB: Number(inputs.pB.value) / 100,
+      rho: Number(inputs.rho.value),
+    });
+
+    function render(): void {
+      const c = read();
+      const r = compare(c);
+      const pct = (p: number) => `${(p * 100).toFixed(1)}%`;
+
+      out('n').textContent = c.n.toLocaleString('en-US');
+      out('pA').textContent = pct(c.pA);
+      out('pB').textContent = pct(c.pB);
+      out('rho').textContent = c.rho.toFixed(2);
+      inputs.n.setAttribute('aria-valuetext', `${c.n} items`);
+      inputs.pA.setAttribute('aria-valuetext', pct(c.pA));
+      inputs.pB.setAttribute('aria-valuetext', pct(c.pB));
+
+      const cap = out('cap');
+      cap.hidden = !r.rhoCapped;
+      cap.textContent = r.rhoCapped
+        ? `Capped at ${r.rhoMax.toFixed(2)}: models scoring ${pct(c.pA)} and ${pct(c.pB)} cannot be more correlated than that.`
+        : '';
+
+      out('delta').textContent = `${points(r.delta)} pts`;
+      out('ci').textContent = range(r.ciPaired);
+      out('p').textContent = formatP(r.p);
+      const verdict = out('verdict');
+      verdict.textContent = verdictLabels[r.verdict];
+      verdict.dataset.verdict = r.verdict;
+      out('narrative').textContent = narrative(r, c.n);
+      out('discordance').textContent = discordance(r);
+
+      const g = geometry(r);
+      svg.dataset.verdict = r.verdict;
+      g.labels.forEach((label, i) => {
+        const tick = svg.querySelector(`[data-ci-tick="${i}"]`);
+        if (tick) tick.textContent = label;
+      });
+      for (const key of ['unpaired', 'paired'] as const) {
+        const bar = svg.querySelector(`[data-ci-bar="${key}"]`);
+        const dot = svg.querySelector(`[data-ci-dot="${key}"]`);
+        const text = svg.querySelector(`[data-ci-range="${key}"]`);
+        bar?.setAttribute('x1', String(g[key].x1));
+        bar?.setAttribute('x2', String(g[key].x2));
+        dot?.setAttribute('cx', String(g[key].cx));
+        if (text) text.textContent = range(key === 'paired' ? r.ciPaired : r.ciUnpaired);
+      }
+
+      // Tell screen readers the outcome once the slider settles, not on every step.
+      window.clearTimeout(announce);
+      announce = window.setTimeout(() => {
+        out('live').textContent = `${verdictLabels[r.verdict]}. Difference ${points(r.delta)} points, 95% paired interval ${range(r.ciPaired)} points, ${formatP(r.p)}.`;
+      }, 700);
+    }
+
+    for (const key of keys) {
+      inputs[key].addEventListener('input', () => {
+        chips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
+        render();
+      });
+    }
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        const preset = presets.find((p) => p.id === chip.dataset.preset);
+        if (!preset) return;
+        inputs.n.value = String(preset.n);
+        inputs.pA.value = String(preset.pA * 100);
+        inputs.pB.value = String(preset.pB * 100);
+        inputs.rho.value = String(preset.rho);
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        render();
+      });
+    }
+
+    render();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-sim]').forEach(init);
+</script>
+
+<style>
+  .sim-lede {
+    margin: 0;
+    max-width: 46ch;
+  }
+
+  .sim {
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  .sim-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .sim-presets-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 0.35rem;
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'controls output'
+      'method output';
+    gap: 0 clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  .sim-controls {
+    grid-area: controls;
+  }
+
+  .sim-output {
+    grid-area: output;
+  }
+
+  .field + .field {
+    margin-top: 1.1rem;
+  }
+
+  .field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .field label {
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+
+  .field output {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .field input[type='range'] {
+    width: 100%;
+    margin: 0;
+    height: 28px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .field-note {
+    margin: 0.6rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .field-note span {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--warn);
+  }
+
+  .sim-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .sim-stats div {
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--paper);
+  }
+
+  .sim-stats dt {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .sim-stats dd {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sim-stats dd.verdict {
+    color: var(--warn);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.92rem;
+    line-height: 1.3;
+  }
+
+  .sim-stats dd.verdict[data-verdict='pass'] {
+    color: var(--accent);
+  }
+
+  .sim-stats dd.verdict[data-verdict='fail'] {
+    color: var(--danger);
+  }
+
+  .sim-figure {
+    margin: 0;
+    padding: 1rem 1rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--paper);
+  }
+
+  .sim-figure figcaption {
+    margin-top: 0.5rem;
+  }
+
+  .sim-narrative {
+    margin: 1rem 0 0.4rem;
+    color: var(--ink);
+  }
+
+  .sim-discordance {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .sim-method {
+    grid-area: method;
+    margin: 1.75rem 0 0;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .sim-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas: 'controls' 'output' 'method';
+      gap: 1.75rem;
+    }
+
+    .sim-method {
+      margin-top: 0;
+    }
+  }
+</style>

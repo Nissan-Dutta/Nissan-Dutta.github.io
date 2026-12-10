@@ -1,0 +1,53 @@
+---
+// Two confidence intervals for the same accuracy difference: analyzed as
+// independent samples (unpaired) and as a paired comparison. The simulator
+// updates this drawing in place through its data-ci-* hooks.
+import type { ComparisonResult } from '../scripts/sim/stats';
+import { PLOT, geometry, range, tickXs } from '../scripts/sim/view';
+
+interface Props {
+  result: ComparisonResult;
+}
+
+const { result: r } = Astro.props;
+const g = geometry(r);
+const rows = [
+  { key: 'unpaired', label: 'Unpaired', y: PLOT.unpairedY, bar: g.unpaired, ci: r.ciUnpaired },
+  { key: 'paired', label: 'Paired', y: PLOT.pairedY, bar: g.paired, ci: r.ciPaired },
+] as const;
+---
+
+<svg
+  class="ci-plot"
+  viewBox={`0 0 ${PLOT.width} ${PLOT.height}`}
+  data-verdict={r.verdict}
+  aria-hidden="true"
+  focusable="false"
+>
+  <line class="ci-axis" x1={PLOT.left} x2={PLOT.width - PLOT.right} y1={PLOT.axisY} y2={PLOT.axisY}></line>
+  {
+    tickXs.map((x, i) => (
+      <g class="ci-tick">
+        <line x1={x} x2={x} y1={PLOT.axisY} y2={PLOT.axisY + 5} />
+        <text x={x} y={PLOT.axisY + 19} text-anchor="middle" data-ci-tick={i}>
+          {g.labels[i]}
+        </text>
+      </g>
+    ))
+  }
+  <line class="ci-zero" x1={tickXs[2]} x2={tickXs[2]} y1="6" y2={PLOT.axisY}></line>
+  {
+    rows.map((row) => (
+      <g class={`ci-row ci-${row.key}`}>
+        <text class="ci-row-label" x="0" y={row.y - 3}>
+          {row.label}
+        </text>
+        <text class="ci-row-range" x="0" y={row.y + 13} data-ci-range={row.key}>
+          {range(row.ci)}
+        </text>
+        <line class="ci-bar" x1={row.bar.x1} x2={row.bar.x2} y1={row.y} y2={row.y} data-ci-bar={row.key} />
+        <circle class="ci-dot" cx={row.bar.cx} cy={row.y} r="5" data-ci-dot={row.key} />
+      </g>
+    ))
+  }
+</svg>

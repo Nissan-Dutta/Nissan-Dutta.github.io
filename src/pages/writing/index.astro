@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import { formatDate, getPosts, readingTime } from '../../lib/content';
+
+const posts = await getPosts();
+---
+
+<Base
+  title="Writing"
+  description="Research notes by Nissan Dutta on statistical evaluation of LLMs, inference systems, physical AI and multilingual benchmarks."
+>
+  <header class="page-intro">
+    <div class="wrap">
+      <p class="kicker">Writing</p>
+      <h1>Research notes</h1>
+      <p class="lede">
+        Working notes on the questions behind my projects: when a benchmark result is real, how inference engines
+        work, and where machine learning meets physics.
+      </p>
+    </div>
+  </header>
+
+  <section class="section posts-section" aria-label="All posts">
+    <div class="wrap">
+      <ol class="posts">
+        {
+          posts.map((post) => (
+            <li>
+              <article class="post-row">
+                <p class="post-meta">
+                  <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
+                  <span>{readingTime(post.body)} min read</span>
+                </p>
+                <div>
+                  <h2>
+                    <a href={`/writing/${post.id}/`}>{post.data.title}</a>
+                  </h2>
+                  <p>{post.data.description}</p>
+                  {post.data.tags.length > 0 && (
+                    <ul class="tags" aria-label="Topics">
+                      {post.data.tags.map((t) => (
+                        <li class="tag">{t}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </article>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .posts-section {
+    padding-top: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .posts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .posts > li + li {
+    border-top: 1px solid var(--rule);
+  }
+
+  .post-row {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    gap: 0.5rem 2.5rem;
+    padding-block: 2rem;
+  }
+
+  .post-meta {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    margin: 0.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .post-row h2 {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    margin: 0 0 0.5rem;
+  }
+
+  .post-row h2 a {
+    text-decoration: none;
+  }
+
+  .post-row h2 a:hover {
+    color: var(--accent);
+  }
+
+  .post-row p {
+    max-width: 65ch;
+  }
+
+  @media (max-width: 720px) {
+    .post-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .post-meta {
+      display: flex;
+      gap: 1rem;
+      margin: 0;
+    }
+  }
+</style>
