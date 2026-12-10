@@ -7,8 +7,8 @@ summary: Maps Andrej Karpathy's nanochat LLM pipeline, from source, into an arti
 result: 11 end-to-end modification recipes and a full artifact-invalidation dependency graph.
 stack: [PyTorch internals, Muon / NorMuon, Sliding-window attention, FlashAttention-3]
 links:
-  - label: GitHub (@nissandutta31-maker)
-    href: https://github.com/nissandutta31-maker
+  - label: GitHub (Nissan-Dutta/nissan.github.io)
+    href: https://github.com/Nissan-Dutta/nissan.github.io
     kind: profile
 order: 6
 ---

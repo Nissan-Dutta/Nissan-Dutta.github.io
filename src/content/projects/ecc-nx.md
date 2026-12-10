@@ -7,8 +7,8 @@ summary: Distilled a 249-skill, 63-agent, 79-command distribution into a 43-skil
 result: 82% fewer skills, while still covering eval harnesses, MCP servers, TDD and security review.
 stack: [Claude Code, Cursor, Agent skills]
 links:
-  - label: GitHub (@nissandutta31-maker)
-    href: https://github.com/nissandutta31-maker
+  - label: GitHub (Nissan-Dutta/nissan.github.io)
+    href: https://github.com/Nissan-Dutta/nissan.github.io
     kind: profile
 order: 8
 ---

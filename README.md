@@ -31,7 +31,7 @@ Everything below is plain text. Push to `main` and the site rebuilds itself.
 - `featured: true`: shows the project on the home page.
 - `caseStudy: true`: labels its page as a case study.
 - `result`: a one-line outcome, shown on the home page.
-- `links`: each has a `label`, an `href` and a `kind` of `code`, `doc` or `profile`. Use `profile` for a link that goes to a GitHub profile rather than the repository itself; the page then says a direct link is coming.
+- `links`: each has a `label`, an `href` and a `kind` of `code`, `doc` or `profile`. Use `profile` for a link that isn't the project's own repository, such as a GitHub profile or this site's repository; the page then says a direct link is coming.
 
 **Posts.** Each post needs a `title`, `description` and `date`, plus optional `tags`. Use `related` to list project slugs, and set `draft: true` to keep a post out of the production build.
 

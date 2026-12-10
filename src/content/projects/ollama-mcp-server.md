@@ -7,8 +7,8 @@ summary: Exposes local and cloud Ollama models as five standard MCP tools (chat,
 result: Switches between a local Ollama daemon and Ollama Cloud with no code changes.
 stack: [Python, TypeScript, FastMCP, Ollama]
 links:
-  - label: GitHub (@nissandutta31-maker)
-    href: https://github.com/nissandutta31-maker
+  - label: GitHub (Nissan-Dutta/nissan.github.io)
+    href: https://github.com/Nissan-Dutta/nissan.github.io
     kind: profile
 order: 7
 ---

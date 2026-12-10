@@ -7,8 +7,8 @@ summary: An open-source harness for evaluating multi-step AI agents, with k-samp
 result: Ships as an installable Claude Code plugin (v0.2.0) and runs fully offline, with no API keys required, for deterministic CI.
 stack: [Python, pass@k, LLM-as-judge, Trajectory grading, GitHub Actions]
 links:
-  - label: GitHub (@nissandutta31-maker)
-    href: https://github.com/nissandutta31-maker
+  - label: GitHub (Nissan-Dutta/nissan.github.io)
+    href: https://github.com/Nissan-Dutta/nissan.github.io
     kind: profile
 featured: true
 order: 2
