@@ -68,7 +68,7 @@ Astro needs Node 22.23.4 or newer.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs on every push to `main`. It installs dependencies, runs the tests and the type check, builds the site, and deploys `dist/` with the official Pages actions.
+`.github/workflows/deploy.yml` runs on every push to `main`. It installs dependencies, runs the tests and the type check, builds the site, and deploys `dist/` with the official Pages actions. Pull requests get the same checks and build, without the deploy.
 
 One-time setup in the repository's **Settings → Pages**:
 
