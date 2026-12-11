@@ -30,11 +30,19 @@ const person = {
 <Base>
   <PlacesHero>
     <p class="kicker">Evaluation · Inference · Physical AI</p>
-    <h1 class="hero-name">Nissan Dutta</h1>
+    <div class="hero-id">
+      <picture>
+        <source srcset="/nissan.webp" type="image/webp" />
+        <img class="hero-photo" src="/nissan.jpg" alt="Portrait of Nissan Dutta" width="460" height="460" fetchpriority="high" />
+      </picture>
+      <h1 class="hero-name">Nissan Dutta</h1>
+    </div>
     <p class="hero-thesis">Distinguishing genuine capability gains from <em>stochastic noise</em>.</p>
     <p class="hero-bio">
-      I build statistical infrastructure for AI evaluation and work where machine learning meets physics.
-      Co-founder of <strong>EvalCI</strong>; previously led a <strong>CERN Beamline for Schools</strong> team.
+      I build tools that check whether an AI result is real, by measuring the noise before trusting the gain.
+      Co-founder of <strong>EvalCI</strong>, which fails a release in CI when a gain is not statistically
+      significant. Before that, I led a <strong>CERN Beamline for Schools</strong> team that designed a particle
+      detector.
     </p>
     <div class="hero-actions">
       <a class="btn" href={cv.primary.view} target="_blank" rel="noopener noreferrer">Read my CV <span aria-hidden="true">↗</span></a>
@@ -46,6 +54,41 @@ const person = {
       <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
     </ul>
   </PlacesHero>
+
+  <section class="section manifesto" id="principles" aria-labelledby="principles-title">
+    <div class="wrap manifesto-grid">
+      <div class="manifesto-head">
+        <p class="kicker">How I work</p>
+        <h2 id="principles-title">Against slop: claims you can check</h2>
+        <p class="manifesto-lede">
+          A lot of AI work now looks finished and isn’t: confident numbers, no error bars, no code. These are the
+          rules I hold my own work to.
+        </p>
+      </div>
+      <ol class="rules">
+        <li>
+          <h3>Report the noise.</h3>
+          <p>A score without an interval is a guess, so I report the interval and the test behind a comparison, not just the number.</p>
+        </li>
+        <li>
+          <h3>Check that the gain is bigger than the noise.</h3>
+          <p>On a 250-item benchmark, a two-point jump is often chance. I test it before I call it progress. <a href="/writing/two-point-gain/">The worked example</a>.</p>
+        </li>
+        <li>
+          <h3>Treat silent failures as failures.</h3>
+          <p>If an API router quietly swaps in another model, the benchmark measures the wrong thing. <a href="/writing/silent-failover/">What I found</a>.</p>
+        </li>
+        <li>
+          <h3>Read the source.</h3>
+          <p>I learn how inference engines work from their code, not from summaries of it. <a href="/writing/inference-from-source/">My notes</a>.</p>
+        </li>
+        <li>
+          <h3>Link it or label it.</h3>
+          <p>Every project here says where its code or document lives, or says plainly that it isn’t public yet. If something on this site doesn’t hold up, <a href={`mailto:${site.email}`}>email me</a> and I’ll fix it or take it down.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
 
   <section class="section now" aria-labelledby="now-title">
     <div class="wrap now-grid">
@@ -132,10 +175,27 @@ const person = {
 </Base>
 
 <style>
+  .hero-id {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.9rem, 2vw, 1.25rem);
+    margin: 0 0 0.6rem;
+  }
+
+  .hero-photo {
+    width: clamp(4.25rem, 7vw, 5.5rem);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid var(--rule-strong);
+    box-shadow: var(--card-shadow);
+  }
+
   .hero-name {
     font-size: clamp(2.9rem, 5.4vw, 4.3rem);
     line-height: 0.98;
-    margin: 0 0 0.5rem;
+    margin: 0;
   }
 
   .hero-thesis {
@@ -342,7 +402,61 @@ const person = {
     gap: 0.6rem;
   }
 
+  /* Principles */
+  .manifesto-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+  }
+
+  .manifesto-head h2 {
+    margin-bottom: 0.8rem;
+  }
+
+  .manifesto-lede {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .rules {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: rule;
+  }
+
+  .rules li {
+    counter-increment: rule;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    padding-block: 1.05rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .rules li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .rules li::before {
+    content: counter(rule, decimal-leading-zero);
+    grid-row: span 2;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    padding-top: 0.35rem;
+  }
+
+  .rules h3 {
+    font-size: 1.45rem;
+    margin: 0 0 0.2rem;
+  }
+
+  .rules p {
+    margin: 0;
+  }
+
   @media (max-width: 860px) {
+    .manifesto-grid,
     .now-grid,
     .notes {
       grid-template-columns: minmax(0, 1fr);

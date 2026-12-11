@@ -11,6 +11,14 @@ interface Props {
 }
 
 const { projects, detail = 'summary', headingLevel: Heading = 'h3' } = Astro.props;
+
+// Say plainly how a reader can check each project: public code, a public document, or nothing yet.
+const proof = (p: Project) => {
+  const kinds = p.data.links.map((l) => l.kind);
+  if (kinds.includes('code')) return { label: 'Code public', open: true };
+  if (kinds.includes('doc')) return { label: 'Document public', open: true };
+  return { label: 'Code not public yet', open: false };
+};
 ---
 
 <ol class="proj-list" data-proj-list>
@@ -24,6 +32,7 @@ const { projects, detail = 'summary', headingLevel: Heading = 'h3' } = Astro.pro
           <p class="proj-meta">
             <span>{categoryLabels[p.data.category]}</span>
             <span>{p.data.status}</span>
+            <span class="proj-proof" data-open={proof(p).open ? 'true' : 'false'}>{proof(p).label}</span>
           </p>
           <Heading class="proj-title">
             <a href={`/work/${p.id}/`}>{p.data.title}</a>
@@ -91,6 +100,25 @@ const { projects, detail = 'summary', headingLevel: Heading = 'h3' } = Astro.pro
 
   .proj-meta span:first-child {
     color: var(--accent);
+  }
+
+  .proj-proof {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .proj-proof::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+  }
+
+  .proj-proof[data-open='true']::before {
+    background: var(--accent);
+    border-color: var(--accent);
   }
 
   .proj-title {
