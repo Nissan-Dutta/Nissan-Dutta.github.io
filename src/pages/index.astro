@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import PlacesHero from '../components/PlacesHero.astro';
 import SignificanceSim from '../components/SignificanceSim.astro';
 import { links, site } from '../config';
 import { formatDate, getPosts, getProjects, type Project } from '../lib/content';
@@ -45,27 +46,32 @@ const news = [
 const projectLinks = (p: Project) => {
   const out = p.data.links
     .filter((l) => l.kind !== 'profile')
-    .map((l) => ({ label: l.kind === 'code' ? 'code' : l.label.toLowerCase(), href: l.href, external: true }));
+    .map((l) => ({ label: l.kind === 'code' ? 'code' : l.label, href: l.href, external: true }));
   out.push({ label: p.data.caseStudy ? 'case study' : 'notes', href: `/work/${p.id}/`, external: false });
   return out;
 };
-const hasCode = (p: Project) => p.data.links.some((l) => l.kind === 'code');
+// A project with a public document (a hardware build, say) isn't missing its code.
+const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'code' || l.kind === 'doc');
 ---
 
 <Base>
+  <PlacesHero />
+
   <div class="home">
     <header class="intro" aria-labelledby="intro-name">
+      <picture class="intro-photo">
+        <source srcset="/nissan.webp" type="image/webp" />
+        <img src="/nissan.jpg" alt="Portrait of Nissan Dutta" width="600" height="600" fetchpriority="high" />
+      </picture>
       <div class="intro-text">
-        <h1 id="intro-name">Nissan Dutta</h1>
         <p class="intro-role">Evaluation · Inference · Physical AI</p>
+        <h1 id="intro-name">Nissan Dutta</h1>
+        <p class="intro-thesis">Distinguishing genuine capability gains from <em>stochastic noise</em>.</p>
         <p>
           I build tools that check whether an AI result is real, by measuring the noise before trusting the gain. I
           co-founded <a href="/work/evalci/">EvalCI</a>, which fails a release in CI when a gain is not statistically
-          significant.
-        </p>
-        <p>
-          Before that, I led a <a href="/work/cern-mwpc/">CERN Beamline for Schools</a> team at UWC Maastricht that
-          designed a particle detector. I’m from Bangladesh and a Davis-UWC Scholar.
+          significant. Before that, I led a <a href="/work/cern-mwpc/">CERN Beamline for Schools</a> team at UWC
+          Maastricht that designed a particle detector. I’m from Bangladesh and a Davis-UWC Scholar.
         </p>
         <p class="contact-line">
           <a href={`mailto:${site.email}`}>Email</a> <span aria-hidden="true">/</span>
@@ -74,11 +80,45 @@ const hasCode = (p: Project) => p.data.links.some((l) => l.kind === 'code');
           <a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </p>
       </div>
-      <picture class="intro-photo">
-        <source srcset="/nissan.webp" type="image/webp" />
-        <img src="/nissan.jpg" alt="Portrait of Nissan Dutta" width="600" height="600" fetchpriority="high" />
-      </picture>
     </header>
+
+
+    <section class="block" id="work" aria-labelledby="work-title">
+      <h2 id="work-title">Selected work</h2>
+      <ol class="works">
+        {
+          selected.map((p) => (
+            <li>
+              <h3>
+                <a href={`/work/${p.id}/`}>{p.data.title}</a>
+              </h3>
+              <p class="work-sub">{p.data.subtitle}</p>
+              {p.data.result && <p class="work-result">{p.data.result}</p>}
+              <ul class="work-stack" aria-label="Stack">
+                {p.data.stack.slice(0, 4).map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+              <p class="work-status">{p.data.status}</p>
+              <p class="work-links">
+                {projectLinks(p).map((l, i) => (
+                  <>
+                    {i > 0 && <span aria-hidden="true"> | </span>}
+                    {l.external ? (
+                      <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
+                    ) : (
+                      <a href={l.href}>{l.label}</a>
+                    )}
+                  </>
+                ))}
+                {!hasPublicSource(p) && <span class="work-private"> · code not public yet</span>}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="more"><a href="/work/">All {projects.length} projects →</a></p>
+    </section>
 
     <section class="block" aria-labelledby="interests-title">
       <h2 id="interests-title">Research interests</h2>
@@ -117,37 +157,6 @@ const hasCode = (p: Project) => p.data.links.some((l) => l.kind === 'code');
       </ul>
     </section>
 
-    <section class="block" id="work" aria-labelledby="work-title">
-      <h2 id="work-title">Selected work</h2>
-      <ol class="works">
-        {
-          selected.map((p) => (
-            <li>
-              <h3>
-                <a href={`/work/${p.id}/`}>{p.data.title}</a>
-              </h3>
-              <p class="work-sub">{p.data.subtitle}</p>
-              {p.data.result && <p class="work-result">{p.data.result}</p>}
-              <p class="work-links">
-                {projectLinks(p).map((l, i) => (
-                  <>
-                    {i > 0 && <span aria-hidden="true"> | </span>}
-                    {l.external ? (
-                      <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-                    ) : (
-                      <a href={l.href}>{l.label}</a>
-                    )}
-                  </>
-                ))}
-                {!hasCode(p) && <span class="work-private"> · code not public yet</span>}
-              </p>
-              <p class="work-status">{p.data.status}</p>
-            </li>
-          ))
-        }
-      </ol>
-      <p class="more"><a href="/work/">All {projects.length} projects →</a></p>
-    </section>
 
     <section class="block" id="principles" aria-labelledby="principles-title">
       <h2 id="principles-title">How I work</h2>
@@ -192,17 +201,30 @@ const hasCode = (p: Project) => p.data.links.some((l) => l.kind === 'code');
     padding: clamp(2.5rem, 6vw, 4.5rem) var(--gutter) clamp(2rem, 5vw, 3rem);
   }
 
+  /* Photo first, then name and thesis: the first thing a visitor sees under the scene. */
   .intro {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1.5rem clamp(1.5rem, 4vw, 2.75rem);
-    align-items: start;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.5rem clamp(1.5rem, 4vw, 2.5rem);
+    align-items: center;
+  }
+
+  .intro-thesis {
+    font-family: var(--font-serif);
+    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+    line-height: 1.2;
+    color: var(--ink);
+    margin: 0 0 0.8rem;
+  }
+
+  .intro-thesis em {
+    color: var(--accent);
   }
 
   .intro h1 {
     font-size: clamp(2.6rem, 6vw, 3.6rem);
     line-height: 1;
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.45rem;
   }
 
   .intro-role {
@@ -211,11 +233,11 @@ const hasCode = (p: Project) => p.data.links.some((l) => l.kind === 'code');
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--accent);
-    margin: 0 0 1.25rem;
+    margin: 0 0 0.5rem;
   }
 
   .intro-photo img {
-    width: clamp(8.5rem, 18vw, 11.5rem);
+    width: clamp(9rem, 22vw, 14rem);
     height: auto;
     aspect-ratio: 1;
     object-fit: cover;
@@ -282,18 +304,30 @@ const hasCode = (p: Project) => p.data.links.some((l) => l.kind === 'code');
     padding-top: 0.2rem;
   }
 
+  /* Work as blocks: one card each, readable at a glance. */
   .works {
     list-style: none;
     padding: 0;
     margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
   }
 
-  .works li {
-    padding-block: 0.9rem;
+  .works > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.1rem 1.2rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    transition: border-color 0.2s, transform 0.2s;
   }
 
-  .works li + li {
-    border-top: 1px dashed var(--rule);
+  .works > li:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
   }
 
   .works h3 {
@@ -308,19 +342,39 @@ const hasCode = (p: Project) => p.data.links.some((l) => l.kind === 'code');
   }
 
   .work-sub {
-    margin: 0.1rem 0 0;
+    margin: 0;
     color: var(--ink);
-  }
-
-  .work-result {
-    margin: 0.2rem 0 0;
     font-size: 0.95rem;
   }
 
-  .work-links {
-    margin: 0.3rem 0 0;
+  .work-result {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .work-stack {
+    list-style: none;
+    padding: 0;
+    margin: 0.2rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .work-stack li {
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
     font-family: var(--font-mono);
-    font-size: 0.82rem;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .work-links {
+    margin: auto 0 0;
+    padding-top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
   }
 
   .work-private {
@@ -328,8 +382,8 @@ const hasCode = (p: Project) => p.data.links.some((l) => l.kind === 'code');
   }
 
   .work-status {
-    margin: 0.15rem 0 0;
-    font-size: 0.9rem;
+    margin: 0;
+    font-size: 0.82rem;
     font-style: italic;
     color: var(--muted);
   }
@@ -344,8 +398,12 @@ const hasCode = (p: Project) => p.data.links.some((l) => l.kind === 'code');
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .intro-photo {
-      grid-row: 1;
+    .intro-photo img {
+      width: 9rem;
+    }
+
+    .works {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .news li,

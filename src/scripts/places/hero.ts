@@ -11,7 +11,8 @@ import { localTime, temperatureLabel } from './format';
 import { iconSvg } from './icons';
 import { Scene } from './scene';
 
-const ROTATE_MS = 15_000;
+// Each place shows for 11.25 s (a quarter less than the original 15 s).
+const ROTATE_MS = 11_250;
 const REFRESH_MS = 15 * 60_000;
 
 type Status = 'loading' | 'ok' | 'failed';
