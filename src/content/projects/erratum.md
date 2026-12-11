@@ -12,7 +12,7 @@ links:
   - label: Live verifier
     href: https://erratum-nine.vercel.app
     kind: doc
-featured: false
+featured: true
 order: 10
 ---
 

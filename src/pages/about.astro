@@ -150,14 +150,12 @@ import { education, experience, honors, skills } from '../data/cv';
       <h2 id="cv-title" class="col-label">CV</h2>
       <div>
         <p class="cv-lead">
-          My CV lives in Google Drive, so these links always open the latest version.
+          The CV page is built from the same data as this page, and prints to a PDF.
         </p>
         <div class="cv-primary">
-          <a class="btn" href={cv.primary.view} target="_blank" rel="noopener noreferrer">
-            Read the CV <span aria-hidden="true">↗</span>
-          </a>
+          <a class="btn" href="/cv/">Read the CV</a>
           <a class="btn btn-ghost" href={cv.primary.pdf} target="_blank" rel="noopener noreferrer">
-            Download PDF <span aria-hidden="true">↓</span>
+            Older résumé PDF <span aria-hidden="true">↓</span>
           </a>
         </div>
         <p class="cv-label">{cv.primary.label}</p>
