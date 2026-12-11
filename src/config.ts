@@ -13,31 +13,37 @@ export const site = {
 
 export const links = {
   github: 'https://github.com/Nissan-Dutta',
-  githubAlt: 'https://github.com/nissandutta31-maker',
   linkedin: 'https://www.linkedin.com/in/nissan-dutta',
 };
 
 // CVs live in Google Drive. The file IDs never change when you edit the Doc or
 // upload a new version of the PDF in Drive, so the site always serves the latest copy.
-const doc = (id: string) => ({
-  view: `https://docs.google.com/document/d/${id}/edit?usp=sharing`,
-  pdf: `https://docs.google.com/document/d/${id}/export?format=pdf`,
-});
+// Private/sign-in-gated Drive IDs (restore once shared publicly as "Anyone with the link"):
+// - AI eval & statistical methods Doc: 1K7AtpeLtb5KcDxWmvGKCSzwSxzxCv0FKqTIDO3YybVM
+// - Physics & open source (2026) Doc: 1KmQAAk7pITGWfGHwNwk_E_UBJlorHXAC7l4PvkeXU2A
+// - Master CV folder: 1be9p56Ri9KtTeflsCxi5FlBegNJp3_9V
 const file = (id: string) => ({
   view: `https://drive.google.com/file/d/${id}/view?usp=sharing`,
   pdf: `https://drive.google.com/uc?export=download&id=${id}`,
 });
 
-export const cv = {
+export interface CvEntry {
+  label: string;
+  view: string;
+  pdf: string;
+}
+
+export const cv: {
+  primary: CvEntry;
+  others: CvEntry[];
+  folder?: string;
+} = {
   primary: {
-    label: 'CV — AI evaluation & statistical methods',
-    ...doc('1K7AtpeLtb5KcDxWmvGKCSzwSxzxCv0FKqTIDO3YybVM'),
+    label: 'Resume — CERN & systems engineering (PDF)',
+    ...file('1RUd28SI9FJsYcEmJIG4rb7dK6k0EICcY'),
   },
-  others: [
-    { label: 'Resume — CERN & systems engineering (PDF)', ...file('1RUd28SI9FJsYcEmJIG4rb7dK6k0EICcY') },
-    { label: 'Resume — physics & open source (2026)', ...doc('1KmQAAk7pITGWfGHwNwk_E_UBJlorHXAC7l4PvkeXU2A') },
-  ],
-  folder: 'https://drive.google.com/drive/folders/1be9p56Ri9KtTeflsCxi5FlBegNJp3_9V',
+  others: [],
+  folder: undefined,
 };
 
 export const nav = [
