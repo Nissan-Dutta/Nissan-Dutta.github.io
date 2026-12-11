@@ -81,6 +81,66 @@ body {
   }
 }
 
+/* Ambient background: a faint grid of sample points that drifts slowly, and two
+   soft washes of colour that move under it. Both sit behind every section, animate
+   only transform (so the GPU does the work), and stand still for reduced motion. */
+body {
+  isolation: isolate;
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  /* Larger than the viewport by one 64px tile, so the drift loops without a seam. */
+  inset: -64px;
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--ink) 15%, transparent) 1px, transparent 1.6px),
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent) 1.2px, transparent 1.8px);
+  background-size: 32px 32px, 64px 64px;
+  background-position: 0 0, 16px 16px;
+  animation: bg-drift 80s linear infinite;
+  will-change: transform;
+}
+
+body::after {
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(42vmax 42vmax at 12% 18%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
+    radial-gradient(36vmax 36vmax at 88% 78%, color-mix(in srgb, var(--warn) 6%, transparent), transparent 70%);
+  animation: bg-wash 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes bg-drift {
+  to {
+    transform: translate3d(64px, 64px, 0);
+  }
+}
+
+@keyframes bg-wash {
+  from {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(4%, 3%, 0) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none;
+  }
+}
+
 img,
 svg,
 canvas {

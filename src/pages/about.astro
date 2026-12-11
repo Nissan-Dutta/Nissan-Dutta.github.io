@@ -14,25 +14,31 @@ import { education, experience, honors, skills } from '../data/cv';
         <p class="kicker">About</p>
         <h1>Nissan Dutta</h1>
         <p class="lede">
-          I’m an engineer and applied physics researcher building statistical infrastructure for AI evaluation,
-          inference engines and physical AI. I co-founded <a href="/work/evalci/">EvalCI</a>, led a
-          <a href="/work/cern-mwpc/">CERN Beamline for Schools</a> team, and am a Davis-UWC Scholar at Goucher College.
+          I’m Nissan, from Bangladesh. I build statistical tools that check whether AI results are real, and I study
+          how inference engines work from their source. I co-founded <a href="/work/evalci/">EvalCI</a>, led a
+          <a href="/work/cern-mwpc/">CERN Beamline for Schools</a> team at UWC Maastricht, and am a Davis-UWC Scholar.
         </p>
       </div>
-      <dl class="about-facts">
-        <div>
-          <dt>Based in</dt>
-          <dd>{site.location}</dd>
-        </div>
-        <div>
-          <dt>Focus</dt>
-          <dd>Statistical LLM evaluation · Inference systems · Physical AI</dd>
-        </div>
-        <div>
-          <dt>Contact</dt>
-          <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
-        </div>
-      </dl>
+      <div class="about-side">
+        <picture>
+          <source srcset="/nissan.webp" type="image/webp" />
+          <img class="about-photo" src="/nissan.jpg" alt="Portrait of Nissan Dutta" width="460" height="460" />
+        </picture>
+        <dl class="about-facts">
+          <div>
+            <dt>Based in</dt>
+            <dd>{site.location}</dd>
+          </div>
+          <div>
+            <dt>Focus</dt>
+            <dd>Statistical LLM evaluation · Inference systems · Physical AI</dd>
+          </div>
+          <div>
+            <dt>Contact</dt>
+            <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+        </dl>
+      </div>
     </div>
   </header>
 
@@ -44,7 +50,8 @@ import { education, experience, honors, skills } from '../data/cv';
           I build statistical tooling for LLM evaluation. With Bhone Myint Myat, a mathematician at the University of
           Chicago, I’m co-developing EvalCI, a significance-testing layer for evaluation results, and I built an
           open-source <a href="/work/agent-eval-harness/">harness</a> that fails CI builds on evaluation regressions.
-          The thread through my work is one question: is a measured difference larger than the noise?
+          The thread through my work is one question: is a measured difference larger than the noise? I would
+          rather publish a smaller claim with an honest error bar than a big one I can’t back up.
         </p>
         <p>
           Before that, I worked in experimental physics. At UWC Maastricht I led a six-person international team in
@@ -189,6 +196,22 @@ import { education, experience, honors, skills } from '../data/cv';
   /* Denser than the home page: six short sections in a row. */
   .section {
     padding-block: clamp(2.5rem, 5vw, 3.75rem);
+  }
+
+  .about-side {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  .about-photo {
+    width: min(100%, 13rem);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule-strong);
+    box-shadow: var(--card-shadow);
   }
 
   .about-intro {
