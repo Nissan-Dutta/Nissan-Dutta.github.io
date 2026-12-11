@@ -9,13 +9,15 @@ import { VIEWBOX } from './skylines/kit';
 import '../styles/hero.css';
 
 const first = places[0];
+// With no introduction passed in, the scene fills the hero as a banner.
+const banner = !Astro.slots.has('default');
 // Only the first skyline is in the page; the others load from this file (versioned by content).
 const skylinesVersion = createHash('sha256').update(skylinePayload()).digest('hex').slice(0, 12);
 const skylinesSrc = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}skylines.json?v=${skylinesVersion}`;
 const placesJson = JSON.stringify(places.map(({ id, name, country, lat, lon, tz, note }) => ({ id, name, country, lat, lon, tz, note })));
 ---
 
-<section class="hero" data-places-hero data-skylines-src={skylinesSrc} aria-label="Introduction">
+<section class:list={['hero', { 'hero--banner': banner }]} data-places-hero data-skylines-src={skylinesSrc} aria-label={banner ? "Places I have lived in and visited" : "Introduction"}>
   <div class="scene" data-scene data-phase="day" aria-hidden="true">
     <div class="sky">
       <div class="sky-layer sky-day"></div>
@@ -53,9 +55,13 @@ const placesJson = JSON.stringify(places.map(({ id, name, country, lat, lon, tz,
   </div>
 
   <div class="wrap hero-inner">
-    <div class="hero-card">
-      <slot />
-    </div>
+    {
+      !banner && (
+        <div class="hero-card">
+          <slot />
+        </div>
+      )
+    }
 
     <aside class="postcard" data-postcard data-playing="true" data-paused="false" aria-roledescription="carousel" aria-label="Places I have lived in and visited">
       <div class="pc-main">

@@ -29,7 +29,7 @@
 
 .sky-layer {
   opacity: 0;
-  transition: opacity 1.6s ease;
+  transition: opacity 1.2s ease;
 }
 
 .scene[data-phase='day'] .sky-day,
@@ -59,7 +59,7 @@
   width: 100%;
   height: 100%;
   opacity: var(--stars, 0);
-  transition: opacity 1.6s ease;
+  transition: opacity 1.2s ease;
 }
 
 .sun {
@@ -72,7 +72,7 @@
   border-radius: 50%;
   background: radial-gradient(circle, #fffaf0 0 22%, rgb(255 240 200 / 0.75) 30%, rgb(255 230 180 / 0.25) 48%, rgb(255 226 170 / 0) 70%);
   opacity: var(--sun-o, 0);
-  transition: opacity 1.6s ease, left 1.6s ease, top 1.6s ease;
+  transition: opacity 1.2s ease, left 1.2s ease, top 1.2s ease;
 }
 
 .scene[data-sun-low] .sun {
@@ -86,7 +86,7 @@
   width: clamp(34px, 5.2vmin, 58px);
   height: clamp(34px, 5.2vmin, 58px);
   opacity: var(--moon-o, 0);
-  transition: opacity 1.6s ease;
+  transition: opacity 1.2s ease;
   filter: drop-shadow(0 0 14px rgb(255 244 214 / 0.35));
 }
 
@@ -105,7 +105,7 @@
 
 .sky-veil {
   opacity: var(--veil, 0);
-  transition: opacity 1.6s ease;
+  transition: opacity 1.2s ease;
   background: linear-gradient(180deg, #98a2ad 0%, #b9c0c7 60%, #d3d7da 100%);
 }
 
@@ -164,7 +164,7 @@
   height: 62%;
   pointer-events: none;
   opacity: var(--fog, 0);
-  transition: opacity 1.6s ease;
+  transition: opacity 1.2s ease;
 }
 
 .fog span {
@@ -227,7 +227,7 @@
   height: 100%;
   overflow: visible;
   opacity: 0;
-  transition: opacity 1s ease;
+  transition: opacity 0.75s ease;
 
   --far: #b6c3cf;
   --mid: #cbd3d5;
@@ -621,7 +621,7 @@
 }
 
 .pc-progress span.is-running {
-  animation: pc-progress 15s linear forwards;
+  animation: pc-progress 11.25s linear forwards;
 }
 
 .postcard[data-paused='true'] .pc-progress span {
@@ -695,6 +695,151 @@
   .fog span,
   .skyline .sh,
   .skyline[data-phase='night'] .beacon {
+    animation: none;
+  }
+}
+
+
+/* ==========================================================================
+   Banner mode (home page): the scene is the whole hero, with nothing over it
+   but a small place-and-weather tag in the bottom-right corner.
+   ========================================================================== */
+
+.hero--banner {
+  min-height: 0;
+  height: clamp(300px, 56svh, 560px);
+  --sky-h: clamp(170px, 70%, 30vw);
+}
+
+.hero--banner .hero-inner {
+  position: static;
+  display: block;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+}
+
+/* Slow side-to-side drift of the skylines; the drawings continue well past both
+   edges, so the movement never shows an empty border. */
+.hero--banner .skylines {
+  animation: skyline-drift 46s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes skyline-drift {
+  from {
+    transform: translate3d(-2.5%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(2.5%, 0, 0);
+  }
+}
+
+.hero--banner .postcard {
+  position: absolute;
+  right: clamp(0.6rem, 2vw, 1.25rem);
+  bottom: clamp(0.6rem, 2vw, 1rem);
+  width: auto;
+  max-width: calc(100% - 1.2rem);
+  padding: 0.3rem 0.35rem 0.3rem 0.55rem;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  box-shadow: 0 6px 18px -10px rgb(10 14 30 / 0.45);
+  opacity: 0.88;
+}
+
+.hero--banner .pc-main {
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hero--banner .pc-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.hero--banner .pc-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.hero--banner .pc-text {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.hero--banner .pc-place {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.hero--banner .pc-meta {
+  font-size: 0.7rem;
+  margin: 0;
+  gap: 0.45rem;
+}
+
+.hero--banner .pc-kicker,
+.hero--banner .pc-country,
+.hero--banner .pc-note,
+.hero--banner .pc-dots,
+.hero--banner .pc-progress,
+.hero--banner [data-pc-prev],
+.hero--banner [data-pc-next] {
+  display: none;
+}
+
+.hero--banner .pc-controls {
+  margin: 0;
+  gap: 0;
+}
+
+.hero--banner .pc-btn {
+  width: 22px;
+  height: 22px;
+  border: 0;
+}
+
+.hero--banner .pc-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 979px) {
+  .hero--banner {
+    height: clamp(240px, 62vw, 420px);
+    --sky-h: 62%;
+  }
+
+  .hero--banner .hero-inner {
+    padding: 0;
+  }
+
+  .hero--banner .postcard {
+    justify-self: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero--banner [data-pc-time] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero--banner .skylines {
     animation: none;
   }
 }
