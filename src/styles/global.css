@@ -109,7 +109,8 @@ body::before {
 }
 
 body::after {
-  inset: 0;
+  /* Oversized, so its edge never shows as it drifts and scales. */
+  inset: -10%;
   z-index: -2;
   background:
     radial-gradient(42vmax 42vmax at 12% 18%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
