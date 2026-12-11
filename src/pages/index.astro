@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import PlacesHero from '../components/PlacesHero.astro';
 import SignificanceSim from '../components/SignificanceSim.astro';
 import { links, site } from '../config';
 import { formatDate, getPosts, getProjects, type Project } from '../lib/content';
@@ -54,32 +55,34 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
 ---
 
 <Base>
-  <div class="home">
-    <header class="intro" aria-labelledby="intro-name">
-      <div class="intro-text">
-        <h1 id="intro-name">Nissan Dutta</h1>
-        <p class="intro-role">Evaluation · Inference · Physical AI</p>
-        <p>
-          I build tools that check whether an AI result is real, by measuring the noise before trusting the gain. I
-          co-founded <a href="/work/evalci/">EvalCI</a>, which fails a release in CI when a gain is not statistically
-          significant.
-        </p>
-        <p>
-          Before that, I led a <a href="/work/cern-mwpc/">CERN Beamline for Schools</a> team at UWC Maastricht that
-          designed a particle detector. I’m from Bangladesh and a Davis-UWC Scholar.
-        </p>
-        <p class="contact-line">
-          <a href={`mailto:${site.email}`}>Email</a> <span aria-hidden="true">/</span>
-          <a href="/cv/">CV</a> <span aria-hidden="true">/</span>
-          <a href={links.github} target="_blank" rel="noopener noreferrer">GitHub</a> <span aria-hidden="true">/</span>
-          <a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        </p>
-      </div>
-      <picture class="intro-photo">
+  <PlacesHero>
+    <p class="kicker">Evaluation · Inference · Physical AI</p>
+    <div class="hero-id">
+      <picture>
         <source srcset="/nissan.webp" type="image/webp" />
-        <img src="/nissan.jpg" alt="Portrait of Nissan Dutta" width="600" height="600" fetchpriority="high" />
+        <img class="hero-photo" src="/nissan.jpg" alt="Portrait of Nissan Dutta" width="600" height="600" fetchpriority="high" />
       </picture>
-    </header>
+      <h1 class="hero-name">Nissan Dutta</h1>
+    </div>
+    <p class="hero-thesis">Distinguishing genuine capability gains from <em>stochastic noise</em>.</p>
+    <p class="hero-bio">
+      I build tools that check whether an AI result is real, by measuring the noise before trusting the gain.
+      Co-founder of <a href="/work/evalci/">EvalCI</a>, which fails a release in CI when a gain is not statistically
+      significant. Before that, I led a <a href="/work/cern-mwpc/">CERN Beamline for Schools</a> team at UWC
+      Maastricht that designed a particle detector. I’m from Bangladesh and a Davis-UWC Scholar.
+    </p>
+    <div class="hero-actions">
+      <a class="btn" href="/cv/">Read my CV</a>
+      <a class="btn btn-ghost" href="#work">Selected work</a>
+    </div>
+    <ul class="hero-links">
+      <li><a href={links.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+    </ul>
+  </PlacesHero>
+
+  <div class="home">
 
     <section class="block" aria-labelledby="interests-title">
       <h2 id="interests-title">Research interests</h2>
@@ -186,6 +189,87 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
 </Base>
 
 <style>
+  .hero-id {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.9rem, 2vw, 1.25rem);
+    margin: 0 0 0.6rem;
+  }
+
+  .hero-photo {
+    width: clamp(4.25rem, 7vw, 5.5rem);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid var(--rule-strong);
+    box-shadow: var(--card-shadow);
+  }
+
+  .hero-name {
+    font-size: clamp(2.9rem, 5.4vw, 4.3rem);
+    line-height: 0.98;
+    margin: 0;
+  }
+
+  .hero-thesis {
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 0.9rem;
+  }
+
+  .hero-thesis em {
+    color: var(--accent);
+  }
+
+  .hero-bio {
+    color: var(--ink-2);
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+    list-style: none;
+    padding: 0;
+    margin: 0.9rem 0 0;
+    font-size: 0.9rem;
+  }
+
+  .hero-links a {
+    color: var(--ink-2);
+  }
+
+  @media (min-width: 980px) and (max-height: 760px) {
+    .hero-name {
+      font-size: 3.4rem;
+    }
+
+    .hero-thesis {
+      font-size: 1.4rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .hero-bio {
+      font-size: 0.95rem;
+    }
+  }
+
+  .home > .block:first-child {
+    margin-top: 0;
+  }
+
   /* A single reading column, like an academic homepage: text first, little chrome. */
   .home {
     max-width: calc(46rem + 2 * var(--gutter));
