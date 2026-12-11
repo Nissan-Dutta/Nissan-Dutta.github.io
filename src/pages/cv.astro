@@ -76,6 +76,7 @@ const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
       {
         projects.map((p) => {
           const code = p.data.links.find((l) => l.kind === 'code');
+          const doc = p.data.links.find((l) => l.kind === 'doc');
           return (
             <div class="row">
               <p class="when">{p.data.period ?? ''}</p>
@@ -85,7 +86,7 @@ const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
                 </p>
                 <p>{p.data.result ?? p.data.summary}</p>
                 <p class="detail">
-                  {code ? <a href={code.href}>{host(code.href)}</a> : 'Code not public yet'}
+                  {code ? <a href={code.href}>{host(code.href)}</a> : doc ? <a href={doc.href}>{doc.label}</a> : 'Code not public yet'}
                 </p>
               </div>
             </div>

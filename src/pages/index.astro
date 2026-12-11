@@ -45,11 +45,12 @@ const news = [
 const projectLinks = (p: Project) => {
   const out = p.data.links
     .filter((l) => l.kind !== 'profile')
-    .map((l) => ({ label: l.kind === 'code' ? 'code' : l.label.toLowerCase(), href: l.href, external: true }));
+    .map((l) => ({ label: l.kind === 'code' ? 'code' : l.label, href: l.href, external: true }));
   out.push({ label: p.data.caseStudy ? 'case study' : 'notes', href: `/work/${p.id}/`, external: false });
   return out;
 };
-const hasCode = (p: Project) => p.data.links.some((l) => l.kind === 'code');
+// A project with a public document (a hardware build, say) isn't missing its code.
+const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'code' || l.kind === 'doc');
 ---
 
 <Base>
@@ -139,7 +140,7 @@ const hasCode = (p: Project) => p.data.links.some((l) => l.kind === 'code');
                     )}
                   </>
                 ))}
-                {!hasCode(p) && <span class="work-private"> · code not public yet</span>}
+                {!hasPublicSource(p) && <span class="work-private"> · code not public yet</span>}
               </p>
               <p class="work-status">{p.data.status}</p>
             </li>
