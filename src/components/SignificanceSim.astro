@@ -137,7 +137,7 @@ const fields = [
       rho: Number(inputs.rho.value),
     });
 
-    function render(): void {
+    function render(announceMode: 'immediate' | 'debounced' = 'debounced'): void {
       const c = read();
       const r = compare(c);
       const pct = (p: number) => `${(p * 100).toFixed(1)}%`;
@@ -181,17 +181,23 @@ const fields = [
         if (text) text.textContent = range(key === 'paired' ? r.ciPaired : r.ciUnpaired);
       }
 
-      // Tell screen readers the outcome once the slider settles, not on every step.
+      const liveText = `${verdictLabels[r.verdict]}. Difference ${points(r.delta)} points, 95% paired interval ${range(r.ciPaired)} points, ${formatP(r.p)}.`;
       window.clearTimeout(announce);
-      announce = window.setTimeout(() => {
-        out('live').textContent = `${verdictLabels[r.verdict]}. Difference ${points(r.delta)} points, 95% paired interval ${range(r.ciPaired)} points, ${formatP(r.p)}.`;
-      }, 700);
+      if (announceMode === 'immediate') {
+        out('live').textContent = liveText;
+      } else {
+        // Clear stale announcement while dragging, then update once the slider settles.
+        out('live').textContent = '';
+        announce = window.setTimeout(() => {
+          out('live').textContent = liveText;
+        }, 700);
+      }
     }
 
     for (const key of keys) {
       inputs[key].addEventListener('input', () => {
         chips.forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
-        render();
+        render('debounced');
       });
     }
 
@@ -204,11 +210,11 @@ const fields = [
         inputs.pB.value = String(preset.pB * 100);
         inputs.rho.value = String(preset.rho);
         chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-        render();
+        render('immediate');
       });
     }
 
-    render();
+    render('immediate');
   }
 
   document.querySelectorAll<HTMLElement>('[data-sim]').forEach(init);

@@ -161,30 +161,33 @@ import { education, experience, honors, skills } from '../data/cv';
           </a>
         </div>
         <p class="cv-label">{cv.primary.label}</p>
-        <ul class="cv-others">
-          {
-            cv.others.map((doc) => (
-              <li>
-                <span>{doc.label}</span>
-                <a href={doc.view} target="_blank" rel="noopener noreferrer">
-                  View<span aria-hidden="true"> ↗</span>
-                </a>
-                <a href={doc.pdf} target="_blank" rel="noopener noreferrer">
-                  PDF<span aria-hidden="true"> ↓</span>
-                </a>
-              </li>
-            ))
-          }
-          <li>
-            <span>Every version, in one Drive folder</span>
-            <a href={cv.folder} target="_blank" rel="noopener noreferrer">
-              Open folder<span aria-hidden="true"> ↗</span>
-            </a>
-          </li>
-        </ul>
+        {
+          (cv.others.length > 0 || cv.folder) && (
+            <ul class="cv-others">
+              {cv.others.map((doc) => (
+                <li>
+                  <span>{doc.label}</span>
+                  <a href={doc.view} target="_blank" rel="noopener noreferrer">
+                    View<span aria-hidden="true"> ↗</span>
+                  </a>
+                  <a href={doc.pdf} target="_blank" rel="noopener noreferrer">
+                    PDF<span aria-hidden="true"> ↓</span>
+                  </a>
+                </li>
+              ))}
+              {cv.folder && (
+                <li>
+                  <span>Every version, in one Drive folder</span>
+                  <a href={cv.folder} target="_blank" rel="noopener noreferrer">
+                    Open folder<span aria-hidden="true"> ↗</span>
+                  </a>
+                </li>
+              )}
+            </ul>
+          )
+        }
         <ul class="elsewhere">
           <li><a href={links.github} target="_blank" rel="noopener noreferrer">GitHub @Nissan-Dutta</a></li>
-          <li><a href={links.githubAlt} target="_blank" rel="noopener noreferrer">GitHub @nissandutta31-maker</a></li>
           <li><a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
         </ul>
       </div>
