@@ -55,9 +55,9 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
 ---
 
 <Base world>
-  <Vista index={0} size="tall" />
-
   <div class="home">
+    <Vista index={0} size="tall" />
+
     <header class="sheet hero" aria-labelledby="intro-name">
       <div class="hero-labels">
         <p>01 / Evaluation · Inference · Physical AI</p>
@@ -211,11 +211,9 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
 </Base>
 
 <style>
-  /* The page is a stack of paper sheets with windows onto the place between them. */
+  /* The page is a stack of paper sheets with full-width windows onto the place between them. */
   .home {
-    max-width: calc(var(--wrap) + 2 * var(--gutter));
-    margin-inline: auto;
-    padding: 0 var(--gutter);
+    overflow-x: clip;
   }
 
   .hero-labels {
@@ -510,14 +508,16 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
 
   .rules li {
     counter-increment: rule;
-    display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    padding: 0.8rem 0;
+    position: relative;
+    padding: 0.8rem 0 0.8rem 3rem;
     border-bottom: 1px solid var(--rule);
   }
 
   .rules li::before {
     content: counter(rule, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.8rem;
     font-family: var(--font-mono);
     font-size: 0.8rem;
     color: var(--accent);

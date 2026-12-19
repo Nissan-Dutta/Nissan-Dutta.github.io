@@ -424,6 +424,8 @@
 /* The home page's paper sheets: the sky shows around them and between them. */
 .sheet {
   position: relative;
+  width: min(var(--wrap), 100% - 2 * var(--gutter));
+  margin-inline: auto;
   padding: clamp(1.1rem, 3.2vw, 2.2rem);
   background: color-mix(in srgb, var(--paper) 95%, transparent);
   border: 2px solid var(--ink);
@@ -444,7 +446,6 @@
 .vista {
   position: relative;
   height: clamp(210px, 40vh, 440px);
-  margin-inline: calc(-1 * var(--gutter));
   overflow: hidden;
   --vista-t: 0;
 }
@@ -477,7 +478,8 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
 
 .vista-tag {
   position: absolute;
-  left: var(--gutter);
+  /* Lined up with the left edge of the sheets. */
+  left: max(var(--gutter), (100% - var(--wrap)) / 2);
   top: clamp(0.75rem, 2.5vh, 1.25rem);
   display: inline-flex;
   flex-wrap: wrap;
