@@ -544,11 +544,13 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
     }
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 640px) {
     .hero-labels p + p {
       display: none;
     }
+  }
 
+  @media (max-width: 480px) {
     .hero-name {
       font-size: clamp(3rem, 16.5vw, 6rem);
     }
