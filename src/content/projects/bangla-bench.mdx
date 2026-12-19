@@ -2,9 +2,9 @@
 title: bangla-bench
 subtitle: Multi-provider Bangla LLM benchmark and failover auditor
 category: eval
-status: Public repository
-summary: Ran Bangla multiple-choice benchmarks across NVIDIA NIM, DeepSeek and Perplexity, with each model isolated on its own leaderboard driver and retries handled by exponential backoff.
-result: Detected and prevented silent failover contamination across multi-provider Bangla evaluations.
+status: Shipped
+summary: Runs Bangla multiple-choice benchmarks across NVIDIA NIM, DeepSeek and Perplexity, and audits every run for silent failover to a fallback model.
+result: Catches silent failover instead of scoring it, so each leaderboard row holds answers from one model only.
 stack: [Python, LiteLLM, NVIDIA NIM, DeepSeek, Perplexity]
 links:
   - label: Repository
@@ -19,7 +19,7 @@ import FailoverFigure from '../../components/figures/FailoverFigure.astro';
 
 ## The problem
 
-Production API routers can be configured to fail over: when the requested model is rate-limited, the request silently goes to a fallback model. For an application that is the right behavior. For a benchmark it corrupts the accuracy numbers. The run completes, the score is reported under the requested model's name, and part of it was earned by a different model. Nothing alerts the researcher.
+Production API routers can be configured to fail over: when the requested model is rate-limited, the request silently goes to a fallback model. For an application that is the right behavior. For a benchmark it corrupts the accuracy numbers. The run completes, the score is reported under the requested model’s name, and part of it was earned by a different model. Nothing alerts the researcher.
 
 ## Approach
 
@@ -28,13 +28,9 @@ Production API routers can be configured to fail over: when the requested model 
 </FailoverFigure>
 
 - **Strict per-provider isolation.** Each model runs on its own leaderboard driver with no cross-provider fallback. A request reaches the intended model or fails loudly.
-- **Retry, don't reroute.** Rate limits are handled with exponential backoff, and every retry is logged, so the telemetry shows what happened during a run.
-- **Script verification.** Automated checks that Bengali and Arabic text renders correctly, because broken Unicode shaping fails just as silently as a router.
+- **Retry, don’t reroute.** Rate limits are handled with exponential backoff, and every retry is logged, so the telemetry shows what happened during a run.
+- **Script checks.** Automated checks that Bengali and Arabic text renders correctly. Bengali stacks letters into conjuncts and Arabic joins them, so when Unicode shaping breaks, the text garbles without any error: as silent as a failover.
 
-## Results
+## Where it leads
 
-bangla-bench showed that silent API failover corrupts benchmark accuracy unless each provider is isolated on a separate leaderboard driver, and its drivers prevent that contamination across the multi-provider Bangla evaluations.
-
-## What's next
-
-Deterministic failover auditing, Indic and Bengali tokenization, and visual verification of Unicode rendering in live apps. More in the note [Silent failover is a benchmark bug](/writing/silent-failover/).
+Next: deterministic failover auditing, tokenization for Bengali and other Indic scripts, and visual checks of Unicode rendering in live apps.

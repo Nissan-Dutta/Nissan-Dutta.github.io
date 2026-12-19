@@ -1,45 +1,59 @@
 ---
+// The tabs above already list every section, so this page only says what happened
+// and offers the way home, under a small drawing from the home page's skyline kit.
 import Base from '../layouts/Base.astro';
-import { nav } from '../config';
+import { maastricht } from '../components/skylines/maastricht';
+import { VIEWBOX } from '../components/skylines/kit';
+import '../styles/world.css';
+
+const drawing = maastricht();
 ---
 
 <Base title="Page not found" description="This page does not exist on this site." noindex>
-  <header class="page-intro">
+  <header class="page-intro lost">
     <div class="wrap">
       <p class="kicker">Error 404</p>
       <h1>Page not found</h1>
-      <p class="lede">
-        This address does not match any page. It may have moved when the site was rebuilt, or the link may have a typo.
-      </p>
-      <ul class="lost-links">
-        <li><a class="text-link" href="/">Home →</a></li>
-        {
-          nav.map((item) => (
-            <li>
-              <a class="text-link" href={item.href}>
-                {item.label} →
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+      <p class="lede">Nothing lives at this address. It may have moved when the site was rebuilt.</p>
+      <p class="lost-home"><a class="btn btn-accent" href="/">Back to the home page <span aria-hidden="true">→</span></a></p>
+      <figure class="lost-art">
+        <div class="lost-window" aria-hidden="true">
+          <svg class="skyline is-active" data-phase="day" viewBox={VIEWBOX} preserveAspectRatio="xMidYMax slice" set:html={drawing} />
+        </div>
+        <figcaption>The Maas and Sint Servaasbrug, Maastricht. Drawn for this site.</figcaption>
+      </figure>
     </div>
   </header>
 </Base>
 
 <style>
-  .lost-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.75rem;
-    margin: 2rem 0 0;
-    padding: 0;
-    list-style: none;
+  /* Nothing follows the intro, so the footer's rule is the only one needed. */
+  .lost {
+    border-bottom: 0;
   }
 
-  /* Nothing follows the intro, so the footer's rule is the only one needed. */
-  .page-intro {
-    min-height: 50vh;
-    border-bottom: 0;
+  .lost .lede {
+    margin: 0;
+  }
+
+  .lost-home {
+    margin: 1.75rem 0 0;
+  }
+
+  .lost-art {
+    margin: clamp(2rem, 5vw, 3rem) 0 0;
+  }
+
+  /* A small window onto the river, in the same daylight in both themes. */
+  .lost-window {
+    position: relative;
+    height: clamp(130px, 20vw, 220px);
+    overflow: hidden;
+    border: 2px solid var(--rule-strong);
+    background: linear-gradient(180deg, #6fa6d6 0%, #9cc6e6 45%, #d2e6ef 80%, #eef3f0 100%);
+  }
+
+  .lost-art figcaption {
+    margin-top: 0.5rem;
   }
 </style>

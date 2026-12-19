@@ -1,0 +1,43 @@
+---
+// A window onto one famous spot of the selected place, between two sections of
+// the home page. The n-th vista shows the place's n-th spot; vistas beyond the
+// place's spots are hidden entirely (drawing and caption). The first vista carries its drawing in the page so
+// it shows before any script runs.
+import { places } from '../data/places';
+import { spotsByPlace } from './skylines/spots';
+import { VIEWBOX } from './skylines/kit';
+
+interface Props {
+  /** Position among the page's vistas, from 0. */
+  index: number;
+  /** The first vista is short, so the hero below it fits on the first screen. */
+  size?: 'short' | 'normal';
+}
+
+const { index, size = 'normal' } = Astro.props;
+const place = places[0];
+const spots = spotsByPlace[place.id] ?? [];
+const spot = spots[index];
+const inline = index === 0 && spot ? spot.draw() : '';
+---
+
+<div
+  class:list={['vista', `vista--${size}`]}
+  data-vista={index}
+  data-shown={inline && spot ? `${place.id}/${spot.id}` : undefined}
+  hidden={!spot}
+  aria-hidden="true"
+>
+  <svg
+    class="skyline is-active"
+    data-vista-svg
+    data-inline={inline ? place.id : undefined}
+    data-phase="day"
+    viewBox={VIEWBOX}
+    preserveAspectRatio="xMidYMax slice"
+    set:html={inline}
+  />
+  <p class="vista-tag">
+    <span data-vista-name>{spot?.name}</span><span class="vista-place" data-vista-place>{place.name}</span>
+  </p>
+</div>

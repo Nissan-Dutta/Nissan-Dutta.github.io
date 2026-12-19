@@ -14,7 +14,23 @@ export const site = {
 export const links = {
   github: 'https://github.com/Nissan-Dutta',
   linkedin: 'https://www.linkedin.com/in/nissan-dutta',
+  x: 'https://x.com/NissanDutta2',
+  scholar: 'https://scholar.google.com/citations?user=Q9a_2ioAAAAJ&hl=en',
+  huggingface: 'https://huggingface.co/NISSAN2005DUTTA',
+  lesswrong: 'https://www.lesswrong.com/users/nissan-dutta',
 };
+
+export type SocialId = 'linkedin' | 'x' | 'scholar' | 'github' | 'huggingface' | 'lesswrong';
+
+/** Accounts shown with their logos in the footer, in this order. */
+export const socials: { id: SocialId; label: string; href: string }[] = [
+  { id: 'linkedin', label: 'LinkedIn', href: links.linkedin },
+  { id: 'x', label: 'X', href: links.x },
+  { id: 'scholar', label: 'Google Scholar', href: links.scholar },
+  { id: 'github', label: 'GitHub', href: links.github },
+  { id: 'huggingface', label: 'Hugging Face', href: links.huggingface },
+  { id: 'lesswrong', label: 'LessWrong', href: links.lesswrong },
+];
 
 // CVs live in Google Drive. The file IDs never change when you edit the Doc or
 // upload a new version of the PDF in Drive, so the site always serves the latest copy.
@@ -39,7 +55,7 @@ export const cv: {
   folder?: string;
 } = {
   primary: {
-    label: 'Resume — CERN & systems engineering (PDF)',
+    label: 'CERN & systems engineering résumé (PDF)',
     ...file('1RUd28SI9FJsYcEmJIG4rb7dK6k0EICcY'),
   },
   others: [],
@@ -49,8 +65,20 @@ export const cv: {
 export const nav = [
   { href: '/work/', label: 'Work' },
   { href: '/writing/', label: 'Writing' },
+  { href: '/awards/', label: 'Awards' },
   { href: '/about/', label: 'About' },
 ];
+
+/** Numbered tabs, as on the printed page: home first, then the sections, then the CV. */
+export const tabs = [{ href: '/', label: 'Home' }, ...nav, { href: '/cv/', label: 'CV' }];
+
+/** A page's position among the tabs, as "04 / 06". Undefined for a page that isn't a tab. */
+export function tabPosition(href: string): string | undefined {
+  const i = tabs.findIndex((t) => t.href === href);
+  if (i < 0) return undefined;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(i + 1)} / ${pad(tabs.length)}`;
+}
 
 // The "Now" section on the home page. Update the month when you change it.
 export const now = {
@@ -68,7 +96,7 @@ export const now = {
     },
     {
       title: 'Studying at Goucher College',
-      text: 'A Davis-UWC Scholar in Towson, Maryland, studying physics, engineering science and computer science.',
+      text: 'A Davis-UWC Scholar in Towson, Maryland, with coursework in physics, engineering science and computer science.',
       href: '/about/',
     },
   ],

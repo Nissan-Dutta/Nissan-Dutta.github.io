@@ -5,28 +5,39 @@ import { z } from 'astro/zod';
 const link = z.object({
   label: z.string(),
   href: z.url(),
-  /** code: a repository. doc: a paper, PDF or write-up. profile: a GitHub profile, until the repo link is known. */
-  kind: z.enum(['code', 'doc', 'profile']).default('code'),
+  /**
+   * code: the project's public repository. demo: a live app. doc: a paper, proposal or write-up of the project.
+   * other: supporting material (a résumé, say); it is listed but is not counted as proof of the project.
+   * profile: deprecated and never rendered; link the repository instead, or leave links out while the code is private.
+   */
+  kind: z.enum(['code', 'demo', 'doc', 'other', 'profile']).default('code'),
 });
 
+/** Where a project stands. Keep it to one word; versions, counts and roles go in `highlight`, `result` or `role`. */
+const projectStatuses = ['Active', 'Shipped', 'Study', 'Completed'] as const;
+
 // One file per project in src/content/projects. The file name is the URL: /work/<file-name>.
+// Optional fields render nothing when absent, so they can be filled in later without leaving blanks.
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
     subtitle: z.string(),
     category: z.enum(['eval', 'infra', 'sciml']),
-    status: z.string(),
+    status: z.enum(projectStatuses),
+    /** A short fact shown under the status, e.g. a version. */
+    highlight: z.string().optional(),
     role: z.string().optional(),
     period: z.string().optional(),
     summary: z.string(),
-    /** One line, ideally with a number: shown on the home page and in the project list. */
+    /** One line on the outcome, ideally with a number: shown on the home page and as the Result callout. */
     result: z.string().optional(),
-    stack: z.array(z.string()),
+    /** Languages and tools only; methods belong in the text. */
+    stack: z.array(z.string()).default([]),
     links: z.array(link).default([]),
     /** Shown in "Selected work" on the home page. */
     featured: z.boolean().default(false),
-    /** A full case study (problem, approach, results, next) rather than a short project note. */
+    /** A full case study (problem, approach, result, where it leads) rather than a short project note. */
     caseStudy: z.boolean().default(false),
     order: z.number(),
   }),

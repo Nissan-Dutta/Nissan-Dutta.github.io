@@ -1,0 +1,45 @@
+# Temporary, for reviewing this redesign: builds the pull request with a base path
+# and publishes the static files to the `pr-preview` branch, which can be viewed at
+# https://raw.githack.com/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/index.html
+# Remove before merging.
+name: PR preview
+on:
+  pull_request:
+permissions:
+  contents: write
+concurrency:
+  group: pr-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build with the preview base path
+        env:
+          PREVIEW_BASE: /Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/
+        run: npm run build
+      - name: Point root-relative links at the preview folder
+        env:
+          BASE: /Nissan-Dutta/Nissan-Dutta.github.io/pr-preview
+        run: |
+          find dist -name '*.html' -print0 | xargs -0 sed -i -E \
+            -e "s#(href|src|srcset)=\"/(nissan|og|favicon)#\1=\"${BASE}/\2#g" \
+            -e "s#href=\"/(work|writing|about|cv|awards)/([a-z0-9-]+/)?\"#href=\"${BASE}/\1/\2index.html\"#g" \
+            -e "s#href=\"/\"#href=\"${BASE}/index.html\"#g" \
+            -e "s#img-src 'self' data:#img-src 'self' data: https://raw.githubusercontent.com#"
+      - name: Publish to the pr-preview branch
+        run: |
+          cd dist
+          git init -q -b pr-preview
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Preview of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pr-preview

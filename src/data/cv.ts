@@ -1,5 +1,8 @@
-// Experience, education, honors and skills for the About page.
+// Experience, education and skills for the About and CV pages.
 // Newest first. `link` points to a case study on this site, when there is one.
+// `period` is written in years only ('2023 – 2024', '2026 – present') so every row reads the same;
+// the months, where known, are kept in a comment beside it.
+// Honors, scholarships and grants live in ./awards.ts (shared by the Awards, About and CV pages).
 
 export interface Role {
   role: string;
@@ -17,28 +20,28 @@ export const experience: Role[] = [
     period: '2026 – present',
     place: 'A statistical significance layer for LLM evaluations',
     points: [
-      'Co-developing the statistical verification engine with Bhone Myint Myat (University of Chicago): bootstrap confidence intervals, paired McNemar tests and cluster-robust standard errors for correlated benchmark items.',
+      'Building the statistical verification engine with Bhone Myint Myat (University of Chicago): bootstrap confidence intervals, paired McNemar tests and cluster-robust standard errors for correlated benchmark items.',
       'Integrating automated significance gates into GitHub Actions, so noisy single-seed regressions halt before release.',
     ],
     link: '/work/evalci/',
   },
   {
-    role: 'Community tech lead and CBL instructor',
+    role: 'Community tech lead and Community-Based Learning instructor',
     org: 'Goucher College',
     period: '2025 – 2026',
     place: 'Towson, Maryland',
     points: [
-      'Provided administrator-level systems and infrastructure support for campus safety and security operations.',
+      'Looked after the computer systems used by campus safety and security, with administrator access.',
       'Taught mathematics and science to local middle-school students through Community-Based Learning.',
     ],
   },
   {
     role: 'Team lead and researcher',
     org: 'CERN Beamline for Schools',
-    period: 'Sep 2023 – May 2024',
+    period: '2023 – 2024', // Sep 2023 – May 2024
     place: 'Maastricht, Netherlands',
     points: [
-      'Led a six-person international team across the Netherlands, India, Egypt and Uganda; won one of only two Netherlands places in CERN’s global competition.',
+      'Led a six-person team at UWC Maastricht, with members from the Netherlands, India, Egypt and Uganda; the team was one of two selected from the Netherlands in CERN’s global competition.',
       'Designed a multi-wire proportional chamber for particle detection, and wrote the 20-page technical proposal and the safety interlock and fail-safe validation protocols.',
     ],
     link: '/work/cern-mwpc/',
@@ -46,7 +49,7 @@ export const experience: Role[] = [
   {
     role: 'Founder and coach',
     org: 'STEM X and the Basudeb Orphanage computer lab',
-    period: 'Sep 2022 – May 2024',
+    period: '2022 – 2024', // Sep 2022 – May 2024
     place: 'UWC Maastricht, Netherlands, and Bangladesh',
     points: [
       'Founded UWC Maastricht’s first official STEM club (30+ members across three sub-clubs) and coached a junior student to the Dutch Physics Olympiad finals.',
@@ -56,7 +59,7 @@ export const experience: Role[] = [
   {
     role: 'Young researcher and team lead',
     org: 'New York Academy of Sciences, Global STEM Alliance',
-    period: 'Sep 2021 – Jun 2022',
+    period: '2021 – 2022', // Sep 2021 – Jun 2022
     place: 'Remote',
     points: [
       'Stepped in mid-project to lead five researchers in five countries working on diagnostics for marine ecosystem and coral-reef restoration.',
@@ -84,21 +87,8 @@ export const education: School[] = [
     name: 'United World College (UWC) Maastricht',
     place: 'Maastricht, Netherlands',
     award: 'International Baccalaureate (IB) Diploma',
-    period: 'May 2024',
+    period: '2024', // May 2024
   },
-];
-
-export interface Honor {
-  title: string;
-  detail: string;
-}
-
-export const honors: Honor[] = [
-  { title: 'Davis-UWC Dare to Dream Scholar', detail: 'Top scorer in Bangladesh’s national selection' },
-  { title: 'CERN Beamline for Schools, 2023', detail: 'One of two teams selected from the Netherlands' },
-  { title: 'National Earth Science Olympiad, Bangladesh', detail: '7th nationally; regional champion' },
-  { title: 'Asia Kakehashi Scholar', detail: 'Japan Cabinet Office and AFS' },
-  { title: 'Duke of Edinburgh’s International Award', detail: 'Gold' },
 ];
 
 export interface SkillGroup {
@@ -122,7 +112,7 @@ export const skills: SkillGroup[] = [
   {
     area: 'LLM serving and infrastructure',
     items: [
-      'vLLM, SGLang, TensorRT-LLM (source study)',
+      'vLLM, SGLang and TensorRT-LLM internals',
       'Continuous batching',
       'Paged KV cache',
       'Speculative decoding',

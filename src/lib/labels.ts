@@ -3,7 +3,7 @@
 export const categoryLabels = {
   eval: 'Evaluation',
   infra: 'LLM infrastructure',
-  sciml: 'Bio & physics',
+  sciml: 'Science',
 } as const;
 
 export type Category = keyof typeof categoryLabels;

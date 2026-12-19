@@ -1,0 +1,54 @@
+---
+// The sky behind the whole home page: fixed to the viewport, it shows the
+// selected place's real time of day and live weather. The famous spots are
+// drawn in the vistas between sections (see Vista.astro); world.ts runs both.
+import { places } from '../data/places';
+import { spotsByPlace } from './skylines/spots';
+import { spotsVersion } from './skylines/spots/payload';
+import '../styles/world.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const data = JSON.stringify({
+  src: `${base}spots/{place}.json?v=${spotsVersion}`,
+  places: places.map(({ id, name, country, lat, lon, tz, note }) => ({
+    id,
+    name,
+    country,
+    lat,
+    lon,
+    tz,
+    note,
+    spots: (spotsByPlace[id] ?? []).map(({ id: sid, name: sname }) => ({ id: sid, name: sname })),
+  })),
+});
+---
+
+<div class="scene" data-world-scene data-phase="day" aria-hidden="true">
+  <div class="sky">
+    <div class="sky-layer sky-day"></div>
+    <div class="sky-layer sky-dawn"></div>
+    <div class="sky-layer sky-dusk"></div>
+    <div class="sky-layer sky-night"></div>
+    <canvas class="stars" data-stars></canvas>
+    <div class="sun"></div>
+    <div class="moon">
+      <svg viewBox="-1.15 -1.15 2.3 2.3">
+        <circle class="moon-dark" r="1"></circle>
+        <path class="moon-lit" data-moon-lit d="M0 -1A1 1 0 0 1 0 1A1 1 0 0 1 0 -1Z"></path>
+      </svg>
+    </div>
+    <div class="sky-veil"></div>
+  </div>
+  <canvas class="clouds" data-clouds></canvas>
+  <div class="fog"><span></span><span></span></div>
+  <canvas class="fx" data-fx></canvas>
+  <div class="flash"></div>
+</div>
+
+<script is:inline type="application/json" data-world-json set:html={data} />
+
+<script>
+  import { initWorld } from '../scripts/places/world';
+
+  initWorld();
+</script>

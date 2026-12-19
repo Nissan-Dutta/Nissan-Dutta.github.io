@@ -1,0 +1,205 @@
+---
+// Awards, scholarships and grants, grouped, newest first within each group.
+// The list itself lives in src/data/awards.ts; edit it there.
+// Each row: the year in a left column (left empty when unknown), then title · amount, who gave it, and one line of detail.
+import Base from '../layouts/Base.astro';
+import { awardGroups, awardsIn, isExternal } from '../data/awards';
+
+const groups = awardGroups.map((g) => ({ ...g, items: awardsIn(g.id) })).filter((g) => g.items.length > 0);
+---
+
+<Base
+  title="Awards"
+  description="Scholarships, competition results and grants: Davis-UWC Dare to Dream Scholar, CERN Beamline for Schools and more."
+>
+  <header class="page-intro aw-intro">
+    <div class="wrap">
+      <p class="kicker">Awards</p>
+      <h1>Honors and grants</h1>
+      <p class="lede">Scholarships, competition results and recognition for service work.</p>
+      {
+        groups.length > 1 && (
+          <nav class="aw-jump" aria-label="Award groups">
+            <ul>
+              {groups.map((g) => (
+                <li>
+                  <a href={`#${g.id}`}>{g.title}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </div>
+  </header>
+
+  {
+    groups.map((g) => (
+      <section class="aw-group" id={g.id} aria-labelledby={`${g.id}-title`}>
+        <div class="wrap">
+          <div class="aw-head">
+            {g.kicker && <p class="aw-kicker">{g.kicker}</p>}
+            <h2 id={`${g.id}-title`}>{g.title}</h2>
+          </div>
+          <ul class="aw-list">
+            {g.items.map((a) => (
+              <li class="aw-item">
+                <p class="aw-year">{a.year && <time datetime={String(a.year)}>{a.year}</time>}</p>
+                <div class="aw-body">
+                  <h3 class="aw-title">
+                    {a.href ? (
+                      isExternal(a.href) ? (
+                        <a href={a.href} target="_blank" rel="noopener noreferrer">
+                          {a.title}
+                          <span aria-hidden="true"> ↗</span>
+                        </a>
+                      ) : (
+                        <a href={a.href}>{a.title}</a>
+                      )
+                    ) : (
+                      a.title
+                    )}
+                    {a.amount && <span class="aw-amount"> · {a.amount}</span>}
+                  </h3>
+                  {a.org && <p class="aw-org">{a.org}</p>}
+                  {a.detail && <p class="aw-detail">{a.detail}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  /* The first group's 2px rule is the only line between the intro and the list. */
+  .aw-intro {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .aw-jump ul {
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .aw-jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.85rem;
+    border: 2px solid var(--rule-strong);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .aw-jump a:hover,
+  .aw-jump a:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .aw-group {
+    padding-block: clamp(2.5rem, 6vw, 4rem) 0;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  .aw-group:last-of-type {
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+  }
+
+  .aw-head {
+    border-top: 2px solid var(--rule-strong);
+    padding-top: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .aw-kicker,
+  .aw-year {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .aw-kicker {
+    margin: 0 0 0.6rem;
+  }
+
+  .aw-head h2 {
+    margin: 0;
+  }
+
+  .aw-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* Year in its own column, as on a CV; the body keeps a readable width. */
+  .aw-item {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 46rem);
+    gap: 0 1.5rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .aw-item:first-child {
+    border-top: 0;
+  }
+
+  .aw-year {
+    margin: 0.4rem 0 0;
+    font-size: 0.8rem;
+    color: var(--ink);
+  }
+
+  .aw-title {
+    font-size: 1.25rem;
+    margin: 0;
+  }
+
+  .aw-amount {
+    white-space: nowrap;
+  }
+
+  .aw-org {
+    margin: 0.2rem 0 0;
+    color: var(--ink-2);
+  }
+
+  .aw-detail {
+    margin: 0.2rem 0 0;
+    font-size: 0.93rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 560px) {
+    /* Three short groups don't need jump links on a phone. */
+    .aw-jump {
+      display: none;
+    }
+
+    .aw-item {
+      grid-template-columns: 3rem minmax(0, 1fr);
+      gap: 0 0.75rem;
+    }
+
+    .aw-title {
+      font-size: 1.12rem;
+    }
+  }
+</style>
