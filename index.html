@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-astro-cid-hkbrpulz>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nissan Dutta · Statistical LLM evaluation &amp; physical AI</title>
+    <meta name="description" content="Nissan Dutta builds statistical infrastructure for AI evaluation, studies LLM inference systems, and works where machine learning meets physics.">
+    <link rel="canonical" href="https://nissan-dutta.github.io/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f1013" media="(prefers-color-scheme: dark)">
+    <link rel="preload" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/_astro/inter-latin-wght-normal.Dx4kXJAl.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/_astro/anton-latin-400-normal.Byf51wtH.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/favicon.svg" type="image/svg+xml">
+    <link rel="sitemap" href="/sitemap-index.xml">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Nissan Dutta">
+    <meta property="og:title" content="Nissan Dutta · Statistical LLM evaluation &amp; physical AI">
+    <meta property="og:description" content="Nissan Dutta builds statistical infrastructure for AI evaluation, studies LLM inference systems, and works where machine learning meets physics.">
+    <meta property="og:url" content="https://nissan-dutta.github.io/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/">
+    <meta property="og:image" content="https://nissan-dutta.github.io/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Nissan Dutta — statistical LLM evaluation and physical AI">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Apply the saved or system theme before first paint to avoid a flash. -->
+    <script>(()=>{let t='light';try{const s=localStorage.getItem('theme');t=s==='dark'||s==='light'?s:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{}document.documentElement.dataset.theme=t;try{const p=localStorage.getItem('place');if(p&&/^[a-z]+$/.test(p))document.documentElement.dataset.place=p}catch{}})();</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Nissan Dutta","url":"https://nissan-dutta.github.io","email":"mailto:nissandutta1@gmail.com","description":"Nissan Dutta builds statistical infrastructure for AI evaluation, studies LLM inference systems, and works where machine learning meets physics.","sameAs":["https://github.com/Nissan-Dutta","https://www.linkedin.com/in/nissan-dutta","https://x.com/NissanDutta2","https://scholar.google.com/citations?user=Q9a_2ioAAAAJ&hl=en","https://huggingface.co/NISSAN2005DUTTA","https://www.lesswrong.com/users/nissan-dutta"],"alumniOf":[{"@type":"EducationalOrganization","name":"UWC Maastricht"},{"@type":"CollegeOrUniversity","name":"Goucher College"}],"knowsAbout":["LLM evaluation","Statistical significance testing","LLM inference","Physics-informed machine learning"]}</script>
+  <meta http-equiv="content-security-policy" content="default-src 'self';img-src 'self' data: https://raw.githubusercontent.com;font-src 'self' data:;connect-src 'self' https://api.open-meteo.com;object-src 'none';base-uri 'self';form-action 'none';frame-src 'none'; script-src 'self' 'sha256-JRKfujzNOH7V5RsMqJulk5oe2lMMEQnGsuBmZuXJKSU=' 'sha256-zImvPmrhRy40b1Fvl0LBRucC6JrCc7HBZiSn6vXsgxA=' 'sha256-wH4IfI2snDZ7fZEfu1Xx7gST0Q6+MOufGLehGwetr9A=' 'sha256-xIb/Pa7FUshAu4ihwjchYcQpyCI8eS8kt40GpOAYCz8=' 'sha256-1BvDVWLr3QCC20uHhUDi27eDFVJpk1uMQJGIWKUks2I=' 'sha256-kmZE/W8I1iuTnl1b3yqzv9/DQZenPngd3NjSKMQl7y0=' 'sha256-Y8t0ntteBwH+PqGKUyjWW3CAk+BNJKSoQc0xZ68FjhM=' 'sha256-0O7iB6zr9x0r6X6eWYITC9V5q+yWCGAoFvcysBGbY9Q=' 'sha256-xKBggZ2csD5Lp4tQr9izOLUTCZc1Nf4gged/rUHQ2+Y=' 'sha256-2mkrkPfKG5HdF6qWOVbV6XM8cT+fSqsoBXayDHqg3hg=' 'sha256-LGUQR2mUm4P3tpb38lUfgkzmIwLijUC39FF14ybypZw='; style-src 'self' 'sha256-Y0/tZ8CwFmXpKRJOWOq3JtoyeRYwvQrooHoVpWI/ROw=' 'sha256-jMdrwIq1D2ZnQV+7igjBt96lE95w5qjq6CbkbHqXUus=' 'sha256-qIYaWVfYEGiQvuBkr6WR34xrRscADft6ZLmdH9Zx4EQ=' 'sha256-FzZwsjwr1W4K6zgq7Z7xakOJu6uaEfryguRtW/ngakM=' 'sha256-Jn+WJvwtheXR+k4/Nd9ktFz7bligbe3Q4kJePFeYB5I=' 'sha256-gOzaXtHWERVdWMrZxD0molk2sYS7DhuTEQHmsL0EKMI=' 'sha256-j2AHGXvDBOeNPwXCQkzkrGisxtSpjs8z3PMV8Nq4rnY=' 'sha256-u6aapnLA17XFin8bhfXoLHdihFqLvWr05rw55A9gvww=' 'sha256-cQV57G4z9BocnM7a4jKaHG4DaDr96Ja4LSsSQR26w1A=' 'sha256-ePvh6f4KvsdHE0tcWZNlsuZLLlmu2utvCRG36ZIGIfI=' 'sha256-uIfaGcWk4oQobWBoQeKAZURfApa1vSSmyAEBrEZzqNI=' 'sha256-vv9IoKo7BSLbWcUHr3tNmfNVmm5L/9Cfn2H6LMk7/ow=';"><link rel="stylesheet" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/_astro/Base.BLXKxkH4.css">
+<link rel="stylesheet" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/_astro/index.CuL3SkTj.css"></head>
+  <body data-astro-cid-hkbrpulz>
+    <a class="skip-link" href="#main" data-astro-cid-hkbrpulz>Skip to content</a>
+
+    <header class="site-header topbar" data-astro-cid-hkbrpulz>
+      <div data-astro-cid-hkbrpulz>
+        <div class="wrap topbar-inner" data-astro-cid-hkbrpulz>
+          <a class="brand" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/index.html" aria-label="Nissan Dutta, home" data-astro-cid-hkbrpulz>ND<span data-astro-cid-hkbrpulz>.</span></a>
+          <div class="topbar-tools" data-astro-cid-hkbrpulz>
+            <div class="place-switch" data-place-switch>
+  <button type="button" class="ps-button" data-ps-toggle aria-expanded="false" aria-controls="place-list">
+    <span class="ps-icon" data-ps-icon aria-hidden="true"></span>
+    <span class="ps-name"><span class="sr-only">Background place: </span><span data-ps-name>Maastricht</span></span>
+    <span class="ps-meta" data-ps-meta></span>
+    <svg class="ps-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+  </button>
+  <div class="ps-panel" id="place-list" data-ps-panel hidden>
+    <p class="ps-title">Places I have lived in and visited</p>
+    <ul class="ps-list">
+      <li>
+            <button type="button" class="ps-option" data-ps-option="maastricht" aria-pressed="true">
+              <span class="ps-option-num">01</span>
+              <span class="ps-option-name">Maastricht</span>
+              <span class="ps-option-country">Netherlands</span>
+              <span class="ps-option-meta" data-ps-option-meta></span>
+            </button>
+          </li><li>
+            <button type="button" class="ps-option" data-ps-option="salzburg" aria-pressed="false">
+              <span class="ps-option-num">02</span>
+              <span class="ps-option-name">Salzburg</span>
+              <span class="ps-option-country">Austria</span>
+              <span class="ps-option-meta" data-ps-option-meta></span>
+            </button>
+          </li><li>
+            <button type="button" class="ps-option" data-ps-option="venice" aria-pressed="false">
+              <span class="ps-option-num">03</span>
+              <span class="ps-option-name">Venice</span>
+              <span class="ps-option-country">Italy</span>
+              <span class="ps-option-meta" data-ps-option-meta></span>
+            </button>
+          </li><li>
+            <button type="button" class="ps-option" data-ps-option="nice" aria-pressed="false">
+              <span class="ps-option-num">04</span>
+              <span class="ps-option-name">Nice</span>
+              <span class="ps-option-country">France</span>
+              <span class="ps-option-meta" data-ps-option-meta></span>
+            </button>
+          </li><li>
+            <button type="button" class="ps-option" data-ps-option="split" aria-pressed="false">
+              <span class="ps-option-num">05</span>
+              <span class="ps-option-name">Split</span>
+              <span class="ps-option-country">Croatia</span>
+              <span class="ps-option-meta" data-ps-option-meta></span>
+            </button>
+          </li><li>
+            <button type="button" class="ps-option" data-ps-option="washington" aria-pressed="false">
+              <span class="ps-option-num">06</span>
+              <span class="ps-option-name">Washington, D.C.</span>
+              <span class="ps-option-country">United States</span>
+              <span class="ps-option-meta" data-ps-option-meta></span>
+            </button>
+          </li><li>
+            <button type="button" class="ps-option" data-ps-option="miami" aria-pressed="false">
+              <span class="ps-option-num">07</span>
+              <span class="ps-option-name">Miami</span>
+              <span class="ps-option-country">United States</span>
+              <span class="ps-option-meta" data-ps-option-meta></span>
+            </button>
+          </li><li>
+            <button type="button" class="ps-option" data-ps-option="sanfrancisco" aria-pressed="false">
+              <span class="ps-option-num">08</span>
+              <span class="ps-option-name">San Francisco</span>
+              <span class="ps-option-country">United States</span>
+              <span class="ps-option-meta" data-ps-option-meta></span>
+            </button>
+          </li>
+    </ul>
+    <p class="ps-foot">Live weather and local time. Drawings made for this site.</p>
+  </div>
+  <p class="sr-only" data-ps-live aria-live="polite" aria-atomic="true"></p>
+</div>
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark: switch to dark theme" data-astro-cid-hkbrpulz>
+              <span class="theme-label" aria-hidden="true" data-astro-cid-hkbrpulz><span class="tl-light" data-astro-cid-hkbrpulz>Dark</span><span class="tl-dark" data-astro-cid-hkbrpulz>Light</span></span>
+              <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" data-astro-cid-hkbrpulz>
+                <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" data-astro-cid-hkbrpulz></path>
+              </svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" data-astro-cid-hkbrpulz>
+                <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-hkbrpulz></circle>
+                <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-hkbrpulz></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <nav class="wrap tabs-wrap" aria-label="Primary" data-astro-cid-hkbrpulz>
+        <ol class="tabs" data-astro-cid-hkbrpulz>
+          <li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/index.html" aria-current="page" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>01</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>Home</span>
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>02</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>Work</span>
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>03</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>Writing</span>
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/awards/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>04</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>Awards</span>
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/about/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>05</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>About</span>
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/cv/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>06</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>CV</span>
+                </a>
+              </li>
+        </ol>
+    </nav>
+
+    <div class="scene" data-world-scene data-phase="day" aria-hidden="true">
+  <div class="sky">
+    <div class="sky-layer sky-day"></div>
+    <div class="sky-layer sky-dawn"></div>
+    <div class="sky-layer sky-dusk"></div>
+    <div class="sky-layer sky-night"></div>
+    <canvas class="stars" data-stars></canvas>
+    <div class="sun"></div>
+    <div class="moon">
+      <svg viewBox="-1.15 -1.15 2.3 2.3">
+        <circle class="moon-dark" r="1"></circle>
+        <path class="moon-lit" data-moon-lit d="M0 -1A1 1 0 0 1 0 1A1 1 0 0 1 0 -1Z"></path>
+      </svg>
+    </div>
+    <div class="sky-veil"></div>
+  </div>
+  <canvas class="clouds" data-clouds></canvas>
+  <div class="fog"><span></span><span></span></div>
+  <canvas class="fx" data-fx></canvas>
+  <div class="flash"></div>
+</div>
+
+<script type="application/json" data-world-json>{"src":"/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/spots/{place}.json?v=c41f8484461f","places":[{"id":"maastricht","name":"Maastricht","country":"Netherlands","lat":50.851,"lon":5.691,"tz":"Europe/Amsterdam","note":"UWC Maastricht · IB Diploma","spots":[{"id":"maas","name":"The Maas and Sint Servaasbrug"},{"id":"vrijthof","name":"Vrijthof"},{"id":"university","name":"Maastricht University"},{"id":"bonnefanten","name":"Bonnefanten on the Maas"}]},{"id":"salzburg","name":"Salzburg","country":"Austria","lat":47.8,"lon":13.044,"tz":"Europe/Vienna","spots":[{"id":"fortress","name":"Hohensalzburg over the Salzach"},{"id":"mirabell","name":"Mirabell Gardens"},{"id":"cathedral","name":"Salzburg Cathedral"},{"id":"getreidegasse","name":"Getreidegasse and Mozart’s birthplace"}]},{"id":"venice","name":"Venice","country":"Italy","lat":45.438,"lon":12.336,"tz":"Europe/Rome","spots":[{"id":"lagoon","name":"San Marco from the lagoon"},{"id":"rialto","name":"Rialto Bridge"},{"id":"sanmarco","name":"Piazza San Marco"}]},{"id":"nice","name":"Nice","country":"France","lat":43.703,"lon":7.266,"tz":"Europe/Paris","spots":[{"id":"baie","name":"Baie des Anges"},{"id":"negresco","name":"Hotel Negresco on the Promenade"},{"id":"castlehill","name":"Castle Hill and the old town"}]},{"id":"split","name":"Split","country":"Croatia","lat":43.508,"lon":16.44,"tz":"Europe/Zagreb","spots":[{"id":"harbour","name":"Diocletian’s Palace from the harbour"},{"id":"peristyle","name":"The Peristyle"},{"id":"marjan","name":"Marjan and the Riva"}]},{"id":"washington","name":"Washington, D.C.","country":"United States","lat":38.907,"lon":-77.037,"tz":"America/New_York","spots":[{"id":"mall","name":"The National Mall"},{"id":"lincoln","name":"Lincoln Memorial"},{"id":"capitol","name":"U.S. Capitol"}]},{"id":"miami","name":"Miami","country":"United States","lat":25.762,"lon":-80.192,"tz":"America/New_York","spots":[{"id":"beach","name":"Ocean Drive and the beach"},{"id":"oceandrive","name":"Ocean Drive Art Deco"},{"id":"lifeguard","name":"South Beach lifeguard towers"}]},{"id":"sanfrancisco","name":"San Francisco","country":"United States","lat":37.775,"lon":-122.419,"tz":"America/Los_Angeles","spots":[{"id":"goldengate","name":"Golden Gate Bridge"},{"id":"paintedladies","name":"The Painted Ladies"},{"id":"cablecar","name":"Cable car on California Street"}]}]}</script><script type="module" src="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/_astro/World.astro_astro_type_script_index_0_lang.B6Y-_Jeq.js"></script>
+
+    <main id="main" data-astro-cid-hkbrpulz>
+      
+  <div class="home" data-astro-cid-lcdefpme>
+    <div class="vista vista--short" data-vista="0" data-shown="maastricht/maas" aria-hidden="true">
+  <svg class="skyline is-active" data-vista-svg data-inline="maastricht" data-phase="day" viewBox="-1100 0 3800 400" preserveAspectRatio="xMidYMax slice"><path class="f" d="M0 288C16.7 285 63.3 274.3 100 270C136.7 265.7 180 261 220 262C260 263 301.7 270.3 340 276C378.3 281.7 416.7 289.7 450 296C483.3 302.3 525 311 540 314L540 330L0 330ZM1150 318C1171.7 314.7 1235 302.7 1280 298C1325 293.3 1366.7 289.7 1420 290C1473.3 290.3 1570 298.3 1600 300L1600 330L1150 330ZM-1100 269.1C-1073.9 270.8 -997.3 277.9 -943.3 279.7C-889.3 281.5 -831 278.7 -775.9 279.8C-720.8 281 -665 285.8 -612.8 286.7C-560.7 287.6 -519.7 289.3 -463 285.3C-406.3 281.3 -331.2 264.4 -272.5 262.7C-213.8 261 -156.3 270.8 -110.9 275C-65.5 279.2 -18.5 285.8 0 288L0 330L-1100 330ZM1600 300C1626.6 300 1707.5 300.2 1759.8 299.8C1812.2 299.3 1865 298.6 1914.3 297.3C1963.6 295.9 2001.9 293.6 2055.5 291.5C2109.1 289.3 2173.6 284.1 2236.1 284.4C2298.5 284.8 2375.8 293.7 2430.1 293.5C2484.3 293.2 2516.5 281.7 2561.5 283C2606.5 284.3 2676.9 298.2 2700 301.2L2700 330L1600 330Z"/><path class="m" d="M150 322L150 281L164.5 265L179 281L179 322ZM185 322L185 276L202.5 263L220 276L220 322ZM222 322L222 276L239 262L256 276L256 322ZM252 322L252 290L270.5 276L289 290L289 322ZM292 322L292 282L308.5 266L325 282L325 322ZM327 322L327 291L342 280L357 291L357 322ZM355 322L355 287L368.5 270L382 287L382 322ZM379 322L379 289L396.5 278L414 289L414 322ZM413 322L413 292L432 281L451 292L451 322ZM452 322L452 287L469 270L486 287L486 322ZM491 322L491 285L510 270L529 285L529 322ZM532 322L532 276L546.5 266L561 276L561 322ZM564 322L564 294L579 284L594 294L594 322ZM593 322L593 293L610 276L627 293L627 322ZM626 322L626 297L645 286L664 297L664 322ZM665 322L665 280L681.5 269L698 280L698 322ZM695 322L695 287L712 275L729 287L729 322ZM726 322L726 290L742.5 280L759 290L759 322ZM757 322L757 286L775 271L793 286L793 322ZM792 322L792 279L806.5 269L821 279L821 322ZM819 322L819 295L838 284L857 295L857 322ZM860 322L860 297L876 280L892 297L892 322ZM898 322L898 279L915.5 264L933 279L933 322ZM937 322L937 287L953 276L969 287L969 322ZM971 322L971 286L987 272L1003 286L1003 322ZM1006 322L1006 291L1022 280L1038 291L1038 322ZM1041 322L1041 285L1058.5 274L1076 285L1076 322ZM1074 322L1074 277L1087 262L1100 277L1100 322ZM1101 322L1101 280L1119 269L1137 280L1137 322ZM1136 322L1136 290L1150 277L1164 290L1164 322ZM1161 322L1161 288L1180 272L1199 288L1199 322ZM1198 322L1198 298L1217 281L1236 298L1236 322ZM1241 322L1241 277L1254.5 265L1268 277L1268 322ZM1272 322L1272 289L1287.5 277L1303 289L1303 322ZM1306 322L1306 283L1322.5 270L1339 283L1339 322ZM1342 322L1342 279L1359.5 262L1377 279L1377 322ZM1382 322L1382 283L1397.5 271L1413 283L1413 322ZM1410 322L1410 277L1429 266L1448 277L1448 322ZM1451 322L1451 288L1464 277L1477 288L1477 322ZM1476 322L1476 292L1490.5 277L1505 292L1505 322ZM-1100 322L-1100 286L-1082 275L-1064 286L-1064 322ZM-1068 322L-1068 285L-1054 271L-1040 285L-1040 322ZM-1044 322L-1044 296L-1025.5 280L-1007 296L-1007 322ZM-1008 322L-1008 286L-990.5 276L-973 286L-973 322ZM-968 322L-968 288L-954 275L-940 288L-940 322ZM-938 322L-938 283L-924.5 270L-911 283L-911 322ZM-906 322L-906 287L-891.5 273L-877 287L-877 322ZM-877 322L-877 284L-863 271L-849 284L-849 322ZM-846 322L-846 300L-830.5 289L-815 300L-815 322ZM-812 322L-812 282L-798.5 269L-785 282L-785 322ZM-788 322L-788 286L-771 273L-754 286L-754 322ZM-751 322L-751 299L-735.5 288L-720 299L-720 322ZM-724 322L-724 302L-706.5 287L-689 302L-689 322ZM-685 322L-685 285L-669 273L-653 285L-653 322ZM-649 322L-649 296L-633 283L-617 296L-617 322ZM-615 322L-615 286L-598 272L-581 286L-581 322ZM-575 322L-575 296L-559 281L-543 296L-543 322ZM-543 322L-543 298L-529 283L-515 298L-515 322ZM-516 322L-516 296L-501.5 285L-487 296L-487 322ZM-488 322L-488 296L-474 283L-460 296L-460 322ZM-458 322L-458 281L-440.5 271L-423 281L-423 322ZM-420 322L-420 289L-406 277L-392 289L-392 322ZM-387 322L-387 286L-368.5 276L-350 286L-350 322ZM-346 322L-346 285L-332 268L-318 285L-318 322ZM-318 322L-318 288L-300 272L-282 288L-282 322ZM-286 322L-286 300L-268 285L-250 300L-250 322ZM-247 322L-247 289L-233.5 277L-220 289L-220 322ZM-222 322L-222 287L-206.5 275L-191 287L-191 322ZM-189 322L-189 300L-172.5 289L-156 300L-156 322ZM-150 322L-150 286L-136 275L-122 286L-122 322ZM-116 322L-116 288L-101.5 272L-87 288L-87 322ZM-82 322L-82 294L-66 283L-50 294L-50 322ZM-54 322L-54 295L-38.5 284L-23 295L-23 322ZM-20 322L-20 300L-7 285L6 300L6 322ZM10 322L10 289L26 274L42 289L42 322ZM39 322L39 291L56 276L73 291L73 322ZM77 322L77 289L91 277L105 289L105 322ZM107 322L107 293L125 283L143 293L143 322ZM140 322L140 286L154.5 274L169 286L169 322ZM1500 322L1500 302L1518.5 291L1537 302L1537 322ZM1535 322L1535 284L1548.5 266L1562 284L1562 322ZM1568 322L1568 302L1582.5 284L1597 302L1597 322ZM1601 322L1601 289L1615 276L1629 289L1629 322ZM1632 322L1632 302L1645 287L1658 302L1658 322ZM1660 322L1660 284L1678 268L1696 284L1696 322ZM1699 322L1699 302L1712.5 285L1726 302L1726 322ZM1723 322L1723 295L1739.5 282L1756 295L1756 322ZM1758 322L1758 300L1771.5 286L1785 300L1785 322ZM1782 322L1782 286L1799 271L1816 286L1816 322ZM1812 322L1812 290L1829 277L1846 290L1846 322ZM1852 322L1852 302L1868 289L1884 302L1884 322ZM1884 322L1884 283L1901 267L1918 283L1918 322ZM1916 322L1916 281L1934 271L1952 281L1952 322ZM1957 322L1957 287L1970 274L1983 287L1983 322ZM1980 322L1980 298L1995 281L2010 298L2010 322ZM2009 322L2009 290L2023.5 273L2038 290L2038 322ZM2042 322L2042 302L2060.5 286L2079 302L2079 322ZM2079 322L2079 291L2093 280L2107 291L2107 322ZM2110 322L2110 284L2127.5 268L2145 284L2145 322ZM2143 322L2143 297L2157 286L2171 297L2171 322ZM2170 322L2170 288L2183 272L2196 288L2196 322ZM2197 322L2197 292L2210.5 280L2224 292L2224 322ZM2223 322L2223 293L2240.5 280L2258 293L2258 322ZM2259 322L2259 282L2272 265L2285 282L2285 322ZM2288 322L2288 284L2304 270L2320 284L2320 322ZM2326 322L2326 291L2340 277L2354 291L2354 322ZM2352 322L2352 293L2368 281L2384 293L2384 322ZM2382 322L2382 290L2397 278L2412 290L2412 322ZM2417 322L2417 298L2431 284L2445 298L2445 322ZM2444 322L2444 288L2458.5 274L2473 288L2473 322ZM2475 322L2475 282L2493.5 271L2512 282L2512 322ZM2515 322L2515 295L2529 285L2543 295L2543 322ZM2539 322L2539 302L2558 285L2577 302L2577 322ZM2575 322L2575 302L2588 288L2601 302L2601 322ZM2605 322L2605 302L2619.5 285L2634 302L2634 322ZM2631 322L2631 293L2647.5 279L2664 293L2664 322ZM2668 322L2668 283L2682 266L2696 283L2696 322ZM2693 322L2693 286L2708 269L2723 286L2723 322Z"/><path class="n" d="M612 206h132v116h-132ZM612 206L612 206L678 178L744 206L744 206ZM596 146h32v176h-32ZM728 146h32v176h-32ZM593 146L612 100L631 146ZM725 146L744 100L763 146ZM664 170h28v36h-28ZM662 170L678 140L694 170Z"/><path class="wo" d="M614 176V165A3 3 0 0 1 620 165V176ZM614 208V197A3 3 0 0 1 620 197V208ZM614 240V229A3 3 0 0 1 620 229V240ZM736 176V165A3 3 0 0 1 742 165V176ZM746 176V165A3 3 0 0 1 752 165V176ZM746 240V229A3 3 0 0 1 752 229V240Z"/><path class="w" d="M604 176V165A3 3 0 0 1 610 165V176ZM604 208V197A3 3 0 0 1 610 197V208ZM604 240V229A3 3 0 0 1 610 229V240ZM736 208V197A3 3 0 0 1 742 197V208ZM746 208V197A3 3 0 0 1 752 197V208ZM736 240V229A3 3 0 0 1 742 229V240Z"/><path class="wo" d="M660 322V292A18 18 0 0 1 696 292V322ZM646 258V241A5 5 0 0 1 656 241V258ZM664 258V241A5 5 0 0 1 674 241V258ZM682 258V241A5 5 0 0 1 692 241V258Z"/><path class="w" d="M628 258V241A5 5 0 0 1 638 241V258ZM700 258V241A5 5 0 0 1 710 241V258ZM718 258V241A5 5 0 0 1 728 241V258Z"/><path class="n" d="M898 322L898 266L958 226L1018 266L1018 322Z"/><path class="wo" d="M912 304V283A5 5 0 0 1 922 283V304ZM935 304V283A5 5 0 0 1 945 283V304ZM958 304V283A5 5 0 0 1 968 283V304ZM981 304V283A5 5 0 0 1 991 283V304Z"/><path class="w" d="M1004 304V283A5 5 0 0 1 1014 283V304Z"/><path class="n a-brick" d="M860 146h40v176h-40ZM865 112h30v34h-30Z"/><path class="n" d="M863 112L880 54L897 112ZM857.5 146L862 130L866.5 146ZM893.5 146L898 130L902.5 146Z"/><path class="wo" d="M870 178V163.5A3.5 3.5 0 0 1 877 163.5V178ZM870 242V227.5A3.5 3.5 0 0 1 877 227.5V242ZM883 242V227.5A3.5 3.5 0 0 1 890 227.5V242ZM883 274V259.5A3.5 3.5 0 0 1 890 259.5V274Z"/><path class="w" d="M883 178V163.5A3.5 3.5 0 0 1 890 163.5V178ZM870 210V195.5A3.5 3.5 0 0 1 877 195.5V210ZM883 210V195.5A3.5 3.5 0 0 1 890 195.5V210ZM870 274V259.5A3.5 3.5 0 0 1 877 259.5V274Z"/><path class="n" d="M300 322L300 254L300.9 254L305.9 254L305.9 246L306.8 246L311.8 246L311.8 238L312.6 238L317.6 238L317.6 230L329.4 230L329.4 238L334.4 238L335.3 246L340.2 246L341.1 254L346.1 254L347 254L347 322ZM347 322L347 231L347.8 231L352.1 231L352.1 223L352.9 223L357.3 223L357.3 215L358 215L362.4 215L362.4 207L372.6 207L372.6 215L377 215L377.8 223L382.1 223L382.9 231L387.2 231L388 231L388 322ZM388 322L388 241L388.8 241L393.4 241L393.4 233L394.2 233L398.8 233L398.8 225L399.6 225L404.1 225L404.1 217L414.9 217L414.9 225L419.4 225L420.3 233L424.8 233L425.6 241L430.2 241L431 241L431 322ZM431 322L431 236L431.9 236L436.8 236L436.8 228L437.6 228L442.5 228L442.5 220L443.4 220L448.3 220L448.3 212L459.8 212L459.8 220L464.6 220L465.5 228L470.4 228L471.3 236L476.1 236L477 236L477 322ZM477 322L477 248L477.8 248L482.3 248L482.3 240L483 240L487.5 240L487.5 232L488.3 232L492.8 232L492.8 224L503.3 224L503.3 232L507.7 232L508.5 240L513 240L513.8 248L518.2 248L519 248L519 322ZM519 322L519 248L519.6 248L523.3 248L523.3 240L523.9 240L527.5 240L527.5 232L528.1 232L531.8 232L531.8 224L540.3 224L540.3 232L543.9 232L544.5 240L548.1 240L548.8 248L552.4 248L553 248L553 322ZM553 322L553 252L553.9 252L559 252L559 244L559.9 244L565 244L565 236L565.9 236L571 236L571 228L583 228L583 236L588.1 236L589 244L594.1 244L595 252L600.1 252L601 252L601 322ZM1018 322L1018 248L1018.6 248L1022.3 248L1022.3 240L1022.9 240L1026.5 240L1026.5 232L1027.1 232L1030.8 232L1030.8 224L1039.3 224L1039.3 232L1042.9 232L1043.5 240L1047.1 240L1047.8 248L1051.4 248L1052 248L1052 322ZM1052 322L1052 254L1052.7 254L1056.9 254L1056.9 246L1057.6 246L1061.8 246L1061.8 238L1062.5 238L1066.6 238L1066.6 230L1076.4 230L1076.4 238L1080.5 238L1081.3 246L1085.4 246L1086.1 254L1090.3 254L1091 254L1091 322ZM1091 322L1091 261L1091.6 261L1095.3 261L1095.3 253L1095.9 253L1099.5 253L1099.5 245L1100.1 245L1103.8 245L1103.8 237L1112.3 237L1112.3 245L1115.9 245L1116.5 253L1120.1 253L1120.8 261L1124.4 261L1125 261L1125 322ZM1125 322L1125 248L1126 248L1131.7 248L1131.7 240L1132.7 240L1138.3 240L1138.3 232L1151.7 232L1151.7 240L1157.3 240L1158.3 248L1164 248L1165 248L1165 322ZM1165 322L1165 262L1165.8 262L1170.6 262L1170.6 254L1171.5 254L1176.3 254L1176.3 246L1177.1 246L1181.9 246L1181.9 238L1193.1 238L1193.1 246L1197.9 246L1198.8 254L1203.5 254L1204.4 262L1209.2 262L1210 262L1210 322ZM1210 322L1210 263L1211.3 263L1218.3 263L1218.3 255L1219.6 255L1226.7 255L1226.7 247L1243.3 247L1243.3 255L1250.4 255L1251.7 263L1258.8 263L1260 263L1260 322ZM1260 322L1260 263L1260.7 263L1264.6 263L1264.6 255L1265.3 255L1269.3 255L1269.3 247L1269.9 247L1273.9 247L1273.9 239L1283.1 239L1283.1 247L1287.1 247L1287.8 255L1291.7 255L1292.4 263L1296.3 263L1297 263L1297 322ZM1297 322L1297 235L1298.1 235L1304 235L1304 227L1305.1 227L1311 227L1311 219L1325 219L1325 227L1331 227L1332 235L1338 235L1339 235L1339 322ZM1339 322L1339 254L1340.2 254L1347 254L1347 246L1348.2 246L1355 246L1355 238L1371 238L1371 246L1377.8 246L1379 254L1385.8 254L1387 254L1387 322Z"/><path class="wo" d="M306 266h7v11h-7ZM320 266h7v11h-7ZM306 288h7v11h-7ZM320 288h7v11h-7ZM375 243h7v11h-7ZM375 287h7v11h-7ZM394 253h7v11h-7ZM394 275h7v11h-7ZM418 275h7v11h-7ZM450.5 270h7v11h-7ZM464 270h7v11h-7ZM437 292h7v11h-7ZM450.5 292h7v11h-7ZM464 292h7v11h-7ZM483 260h7v11h-7ZM483 282h7v11h-7ZM506 282h7v11h-7ZM540 260h7v11h-7ZM525 282h7v11h-7ZM540 282h7v11h-7ZM588 264h7v11h-7ZM559 286h7v11h-7ZM573.5 286h7v11h-7ZM588 286h7v11h-7ZM1097 273h7v11h-7ZM1112 273h7v11h-7ZM1112 295h7v11h-7ZM1152 260h7v11h-7ZM1131 282h7v11h-7ZM1171 274h7v11h-7ZM1197 274h7v11h-7ZM1171 296h7v11h-7ZM1184 296h7v11h-7ZM1197 296h7v11h-7ZM1231.5 275h7v11h-7ZM1247 275h7v11h-7ZM1216 297h7v11h-7ZM1247 297h7v11h-7ZM1266 275h7v11h-7ZM1284 275h7v11h-7ZM1266 297h7v11h-7ZM1284 297h7v11h-7ZM1303 247h7v11h-7ZM1303 269h7v11h-7ZM1303 291h7v11h-7ZM1374 266h7v11h-7ZM1359.5 288h7v11h-7ZM1374 288h7v11h-7Z"/><path class="w" d="M334 266h7v11h-7ZM334 288h7v11h-7ZM353 243h7v11h-7ZM353 265h7v11h-7ZM375 265h7v11h-7ZM353 287h7v11h-7ZM406 253h7v11h-7ZM418 253h7v11h-7ZM406 275h7v11h-7ZM437 248h7v11h-7ZM450.5 248h7v11h-7ZM464 248h7v11h-7ZM437 270h7v11h-7ZM506 260h7v11h-7ZM525 260h7v11h-7ZM559 264h7v11h-7ZM573.5 264h7v11h-7ZM1024 260h7v11h-7ZM1039 260h7v11h-7ZM1024 282h7v11h-7ZM1039 282h7v11h-7ZM1058 266h7v11h-7ZM1078 266h7v11h-7ZM1058 288h7v11h-7ZM1078 288h7v11h-7ZM1097 295h7v11h-7ZM1131 260h7v11h-7ZM1152 282h7v11h-7ZM1184 274h7v11h-7ZM1216 275h7v11h-7ZM1231.5 297h7v11h-7ZM1326 247h7v11h-7ZM1326 269h7v11h-7ZM1326 291h7v11h-7ZM1345 266h7v11h-7ZM1359.5 266h7v11h-7ZM1345 288h7v11h-7Z"/><path class="l" d="M250 322L250 307.5M285 322L285 307.8M1370 322L1370 305.9M1410 322L1410 305.4M1452 322L1452 308.9M1500 322L1500 307.9"/><path class="tr" d="M234 300.4C234.2 299 233.5 294.4 234.8 292.3C236.2 290.1 239.5 288.9 242 287.6C244.6 286.3 247.4 284.1 250 284.2C252.6 284.3 255.1 286.9 257.5 288.3C259.9 289.7 262.8 290.6 264.5 292.6C266.2 294.6 267 299.1 267.5 300.4Q265 309.5 250 309.5Q235 309.5 234 300.4ZM268.9 300.9C268.9 299.5 268 294.7 269.4 292.5C270.7 290.3 274.3 289.3 276.9 287.8C279.5 286.3 282.3 283.6 285 283.5C287.7 283.5 290.7 286 293.4 287.5C296 288.9 300 290 301.1 292.3C302.2 294.5 300.1 299.4 299.9 300.9Q299.6 309.8 285 309.8Q270.4 309.8 268.9 300.9ZM1349.3 297.6C1350.2 296.3 1353 292.3 1354.6 289.4C1356.3 286.6 1356.7 282.3 1359.3 280.5C1361.9 278.6 1366.7 277.7 1370 278.2C1373.3 278.6 1376.2 281.6 1378.9 283.4C1381.5 285.2 1384.4 286.8 1385.8 289.2C1387.2 291.6 1387 296.2 1387.2 297.6Q1386.9 307.9 1370 307.9Q1353.1 307.9 1349.3 297.6ZM1389.8 296.6C1390.1 295 1389.6 289.2 1391.4 286.7C1393.2 284.1 1397.4 282.8 1400.5 281.3C1403.6 279.8 1406.9 277.5 1410 277.7C1413.1 277.8 1416 280.6 1419 282.1C1422.1 283.6 1426.2 284.3 1428.5 286.7C1430.7 289.2 1431.7 295 1432.4 296.6Q1427.6 307.4 1410 307.4Q1392.4 307.4 1389.8 296.6ZM1438.7 302.7C1438.7 301.6 1437.7 297.5 1438.8 295.7C1439.9 293.9 1443 293.1 1445.2 291.8C1447.4 290.4 1449.6 287.8 1452 287.5C1454.4 287.3 1457.2 289.2 1459.7 290.4C1462.2 291.6 1465.4 292.7 1466.8 294.8C1468.3 296.9 1468.1 301.4 1468.4 302.7Q1465.3 310.9 1452 310.9Q1438.7 310.9 1438.7 302.7ZM1483 301.1C1483.4 299.8 1484.3 295.6 1485.8 293.5C1487.3 291.3 1489.6 289.2 1492 288.2C1494.3 287.2 1497.3 287.4 1500 287.3C1502.7 287.2 1506 286.7 1508.3 287.7C1510.7 288.8 1512.7 291.3 1514.2 293.5C1515.7 295.7 1516.8 299.8 1517.3 301.1Q1514.5 309.9 1500 309.9Q1485.5 309.9 1483 301.1Z"/><path class="n" d="M-1070 322L-1070 253L-1069.3 253L-1065.5 253L-1065.5 245L-1064.8 245L-1061 245L-1061 237L-1060.3 237L-1056.5 237L-1056.5 229L-1047.5 229L-1047.5 237L-1043.7 237L-1043 245L-1039.2 245L-1038.5 253L-1034.7 253L-1034 253L-1034 322ZM-1034 322L-1034 270L-1033.2 270L-1028.5 270L-1028.5 262L-1027.7 262L-1023 262L-1023 254L-1022.2 254L-1017.5 254L-1017.5 246L-1006.5 246L-1006.5 254L-1001.8 254L-1001 262L-996.3 262L-995.5 270L-990.8 270L-990 270L-990 322ZM-990 322L-990 252L-989 252L-983.3 252L-983.3 244L-982.3 244L-976.7 244L-976.7 236L-963.3 236L-963.3 244L-957.7 244L-956.7 252L-951 252L-950 252L-950 322ZM-950 322L-950 252L-948.9 252L-943 252L-943 244L-941.9 244L-936 244L-936 236L-922 236L-922 244L-916 244L-915 252L-909 252L-908 252L-908 322ZM-908 322L-908 247L-907.3 247L-903.2 247L-903.2 239L-902.5 239L-898.5 239L-898.5 231L-897.8 231L-893.7 231L-893.7 223L-884.2 223L-884.2 231L-880.2 231L-879.5 239L-875.5 239L-874.7 247L-870.7 247L-870 247L-870 322ZM-870 322L-870 256L-869.1 256L-864.2 256L-864.2 248L-863.3 248L-858.3 248L-858.3 240L-846.7 240L-846.7 248L-841.7 248L-840.8 256L-835.9 256L-835 256L-835 322ZM-835 322L-835 259L-834.2 259L-829.4 259L-829.4 251L-828.5 251L-823.7 251L-823.7 243L-822.9 243L-818.1 243L-818.1 235L-806.9 235L-806.9 243L-802.1 243L-801.2 251L-796.5 251L-795.6 259L-790.8 259L-790 259L-790 322ZM-724 322L-724 244L-722.9 244L-716.8 244L-716.8 236L-715.8 236L-709.7 236L-709.7 228L-695.3 228L-695.3 236L-689.2 236L-688.2 244L-682.1 244L-681 244L-681 322ZM-681 322L-681 248L-679.9 248L-673.7 248L-673.7 240L-672.6 240L-666.3 240L-666.3 232L-651.7 232L-651.7 240L-645.4 240L-644.3 248L-638.1 248L-637 248L-637 322ZM-637 322L-637 267L-636.2 267L-632 267L-632 259L-631.2 259L-627 259L-627 251L-626.2 251L-622 251L-622 243L-612 243L-612 251L-607.7 251L-607 259L-602.7 259L-602 267L-597.7 267L-597 267L-597 322ZM-597 322L-597 260L-596 260L-590.3 260L-590.3 252L-589.3 252L-583.7 252L-583.7 244L-570.3 244L-570.3 252L-564.7 252L-563.7 260L-558 260L-557 260L-557 322ZM-411 322L-411 272L-410.2 272L-405.9 272L-405.9 264L-405.1 264L-400.7 264L-400.7 256L-400 256L-395.6 256L-395.6 248L-385.4 248L-385.4 256L-381 256L-380.2 264L-375.9 264L-375.1 272L-370.8 272L-370 272L-370 322ZM-370 322L-370 243L-369 243L-363.3 243L-363.3 235L-362.3 235L-356.7 235L-356.7 227L-343.3 227L-343.3 235L-337.7 235L-336.7 243L-331 243L-330 243L-330 322ZM-330 322L-330 255L-329.1 255L-324 255L-324 247L-323.1 247L-318 247L-318 239L-306 239L-306 247L-300.9 247L-300 255L-294.9 255L-294 255L-294 322ZM-294 322L-294 250L-293.1 250L-288.3 250L-288.3 242L-287.5 242L-282.7 242L-282.7 234L-271.3 234L-271.3 242L-266.5 242L-265.7 250L-260.8 250L-260 250L-260 322ZM-260 322L-260 272L-258.9 272L-252.5 272L-252.5 264L-251.4 264L-245 264L-245 256L-230 256L-230 264L-223.6 264L-222.5 272L-216.1 272L-215 272L-215 322ZM-215 322L-215 261L-214.1 261L-209 261L-209 253L-208.1 253L-203 253L-203 245L-202.1 245L-197 245L-197 237L-185 237L-185 245L-179.9 245L-179 253L-173.9 253L-173 261L-167.9 261L-167 261L-167 322ZM-167 322L-167 263L-166.2 263L-162 263L-162 255L-161.2 255L-157 255L-157 247L-156.2 247L-152 247L-152 239L-142 239L-142 247L-137.7 247L-137 255L-132.7 255L-132 263L-127.7 263L-127 263L-127 322Z"/><path class="wo" d="M-1048 263h7v10h-7ZM-983 262h7v10h-7ZM-943 262h7v10h-7ZM-922 262h7v10h-7ZM-943 282h7v10h-7ZM-922 282h7v10h-7ZM-901 257h7v10h-7ZM-901 277h7v10h-7ZM-863 266h7v10h-7ZM-849 266h7v10h-7ZM-849 286h7v10h-7ZM-804 289h7v10h-7ZM-695 254h7v10h-7ZM-695 274h7v10h-7ZM-674 258h7v10h-7ZM-651 258h7v10h-7ZM-674 278h7v10h-7ZM-651 278h7v10h-7ZM-611 277h7v10h-7ZM-404 282h7v10h-7ZM-344 253h7v10h-7ZM-344 273h7v10h-7ZM-308 285h7v10h-7ZM-287 260h7v10h-7ZM-274 260h7v10h-7ZM-287 280h7v10h-7ZM-274 280h7v10h-7ZM-253 282h7v10h-7ZM-194.5 271h7v10h-7ZM-181 271h7v10h-7ZM-208 291h7v10h-7ZM-194.5 291h7v10h-7ZM-181 291h7v10h-7ZM-141 273h7v10h-7Z"/><path class="w" d="M-1063 263h7v10h-7ZM-1063 283h7v10h-7ZM-1048 283h7v10h-7ZM-1027 280h7v10h-7ZM-1004 280h7v10h-7ZM-964 262h7v10h-7ZM-983 282h7v10h-7ZM-964 282h7v10h-7ZM-884 257h7v10h-7ZM-884 277h7v10h-7ZM-863 286h7v10h-7ZM-828 269h7v10h-7ZM-804 269h7v10h-7ZM-828 289h7v10h-7ZM-717 254h7v10h-7ZM-717 274h7v10h-7ZM-630 277h7v10h-7ZM-590 270h7v10h-7ZM-571 270h7v10h-7ZM-590 290h7v10h-7ZM-571 290h7v10h-7ZM-384 282h7v10h-7ZM-363 253h7v10h-7ZM-363 273h7v10h-7ZM-323 265h7v10h-7ZM-308 265h7v10h-7ZM-323 285h7v10h-7ZM-229 282h7v10h-7ZM-208 271h7v10h-7ZM-160 273h7v10h-7Z"/><path class="l" d="M-754 322L-754 305.8M-517 322L-517 307.1M-481 322L-481 309.7M-443 322L-443 309.1M-88 322L-88 310.1"/><path class="tr" d="M-773.1 297.3C-772.6 295.9 -772.2 291 -770.6 288.5C-769 286 -766.2 284.1 -763.4 282.2C-760.7 280.3 -757.3 277.4 -754 277.2C-750.7 277 -746.3 279 -743.8 281C-741.3 283 -740.2 286.5 -738.7 289.2C-737.3 291.9 -735.6 296 -735 297.3Q-736.9 307.8 -754 307.8Q-771.1 307.8 -773.1 297.3ZM-533.3 299.7C-533.1 298.3 -533.7 293.9 -532.5 291.4C-531.4 288.9 -528.9 286.3 -526.3 284.8C-523.7 283.4 -520 282.6 -517 282.8C-514 283 -511.2 284.7 -508.5 286C-505.7 287.4 -502 288.5 -500.3 290.8C-498.6 293.1 -498.6 298.2 -498.2 299.7Q-501.6 309.1 -517 309.1Q-532.4 309.1 -533.3 299.7ZM-495.9 304.2C-495.4 303.1 -494 299.8 -492.7 297.9C-491.5 296 -490.1 293.8 -488.2 292.7C-486.2 291.6 -483.5 291.3 -481 291.2C-478.5 291.1 -475.7 291.1 -473.4 292C-471.1 292.9 -468.4 294.8 -467.2 296.8C-465.9 298.8 -466.1 302.9 -465.9 304.2Q-468.6 311.7 -481 311.7Q-493.4 311.7 -495.9 304.2ZM-458.3 303.1C-458 301.9 -458 297.9 -456.8 295.7C-455.6 293.6 -453.5 291.1 -451.2 290C-448.9 288.9 -445.7 289 -443 289.1C-440.3 289.2 -437.1 289.2 -435.2 290.6C-433.3 291.9 -432.9 294.9 -431.5 297C-430.1 299 -427.5 302.1 -426.8 303.1Q-429.9 311.1 -443 311.1Q-456.1 311.1 -458.3 303.1ZM-101.5 304.9C-101.4 303.7 -102.2 299.8 -101.2 297.9C-100.2 295.9 -97.5 294.2 -95.3 293.3C-93.1 292.3 -90.5 292.1 -88 292.1C-85.5 292 -82.3 291.6 -80.4 292.8C-78.5 293.9 -77.5 296.8 -76.6 298.8C-75.7 300.8 -75.2 303.9 -74.9 304.9Q-76.2 312.1 -88 312.1Q-99.8 312.1 -101.5 304.9Z"/><path class="n" d="M1560 322L1560 243L1560.8 243L1565.3 243L1565.3 235L1566 235L1570.5 235L1570.5 227L1571.3 227L1575.8 227L1575.8 219L1586.3 219L1586.3 227L1590.7 227L1591.5 235L1596 235L1596.8 243L1601.2 243L1602 243L1602 322ZM1602 322L1602 258L1603.1 258L1609.5 258L1609.5 250L1610.6 250L1617 250L1617 242L1632 242L1632 250L1638.4 250L1639.5 258L1645.9 258L1647 258L1647 322ZM1647 322L1647 269L1647.8 269L1652.3 269L1652.3 261L1653 261L1657.5 261L1657.5 253L1658.3 253L1662.8 253L1662.8 245L1673.3 245L1673.3 253L1677.7 253L1678.5 261L1683 261L1683.8 269L1688.2 269L1689 269L1689 322ZM1689 322L1689 262L1690 262L1695.7 262L1695.7 254L1696.7 254L1702.3 254L1702.3 246L1715.7 246L1715.7 254L1721.3 254L1722.3 262L1728 262L1729 262L1729 322ZM1729 322L1729 259L1729.8 259L1734.3 259L1734.3 251L1735 251L1739.5 251L1739.5 243L1740.3 243L1744.8 243L1744.8 235L1755.3 235L1755.3 243L1759.7 243L1760.5 251L1765 251L1765.8 259L1770.2 259L1771 259L1771 322ZM1771 322L1771 270L1771.5 270L1774 270L1774 262L1774.5 262L1777 262L1777 254L1777.5 254L1780 254L1780 246L1786 246L1786 254L1788.6 254L1789 262L1791.6 262L1792 270L1794.6 270L1795 270L1795 322ZM1888 322L1888 266L1889.1 266L1895 266L1895 258L1896.1 258L1902 258L1902 250L1916 250L1916 258L1922 258L1923 266L1929 266L1930 266L1930 322ZM1930 322L1930 254L1931.1 254L1937 254L1937 246L1938.1 246L1944 246L1944 238L1958 238L1958 246L1964 246L1965 254L1971 254L1972 254L1972 322ZM1972 322L1972 250L1972.7 250L1976.9 250L1976.9 242L1977.6 242L1981.8 242L1981.8 234L1982.5 234L1986.6 234L1986.6 226L1996.4 226L1996.4 234L2000.5 234L2001.3 242L2005.4 242L2006.1 250L2010.3 250L2011 250L2011 322ZM2011 322L2011 258L2012 258L2017.7 258L2017.7 250L2018.7 250L2024.3 250L2024.3 242L2037.7 242L2037.7 250L2043.3 250L2044.3 258L2050 258L2051 258L2051 322ZM2051 322L2051 260L2052 260L2057.5 260L2057.5 252L2058.5 252L2064 252L2064 244L2077 244L2077 252L2082.5 252L2083.5 260L2089 260L2090 260L2090 322ZM2090 322L2090 255L2090.8 255L2095 255L2095 247L2095.8 247L2100 247L2100 239L2100.8 239L2105 239L2105 231L2115 231L2115 239L2119.3 239L2120 247L2124.3 247L2125 255L2129.3 255L2130 255L2130 322ZM2130 322L2130 250L2130.6 250L2134 250L2134 242L2134.6 242L2138 242L2138 234L2146 234L2146 242L2149.4 242L2150 250L2153.4 250L2154 250L2154 322ZM2263 322L2263 272L2264.1 272L2270 272L2270 264L2271.1 264L2277 264L2277 256L2291 256L2291 264L2297 264L2298 272L2304 272L2305 272L2305 322ZM2305 322L2305 262L2306 262L2311.5 262L2311.5 254L2312.5 254L2318 254L2318 246L2331 246L2331 254L2336.5 254L2337.5 262L2343 262L2344 262L2344 322ZM2344 322L2344 245L2345.1 245L2351 245L2351 237L2352.1 237L2358 237L2358 229L2372 229L2372 237L2378 237L2379 245L2385 245L2386 245L2386 322ZM2386 322L2386 259L2386.9 259L2391.9 259L2391.9 251L2392.8 251L2397.8 251L2397.8 243L2398.6 243L2403.6 243L2403.6 235L2415.4 235L2415.4 243L2420.4 243L2421.3 251L2426.2 251L2427.1 259L2432.1 259L2433 259L2433 322ZM2433 322L2433 271L2434 271L2439.7 271L2439.7 263L2440.7 263L2446.3 263L2446.3 255L2459.7 255L2459.7 263L2465.3 263L2466.3 271L2472 271L2473 271L2473 322ZM2473 322L2473 254L2473.9 254L2479 254L2479 246L2479.9 246L2485 246L2485 238L2497 238L2497 246L2502.1 246L2503 254L2508.1 254L2509 254L2509 322ZM2509 322L2509 244L2509.9 244L2514.8 244L2514.8 236L2515.6 236L2520.5 236L2520.5 228L2521.4 228L2526.3 228L2526.3 220L2537.8 220L2537.8 228L2542.6 228L2543.5 236L2548.4 236L2549.3 244L2554.1 244L2555 244L2555 322ZM2623 322L2623 272L2624.1 272L2630.3 272L2630.3 264L2631.4 264L2637.7 264L2637.7 256L2652.3 256L2652.3 264L2658.6 264L2659.7 272L2665.9 272L2667 272L2667 322Z"/><path class="wo" d="M1567 253h7v10h-7ZM1588 253h7v10h-7ZM1588 273h7v10h-7ZM1609 288h7v10h-7ZM1654 279h7v10h-7ZM1675 279h7v10h-7ZM1696 292h7v10h-7ZM1715 292h7v10h-7ZM1757 269h7v10h-7ZM1781 280h7v10h-7ZM1895 276h7v10h-7ZM1937 284h7v10h-7ZM1958 284h7v10h-7ZM1979 260h7v10h-7ZM1979 280h7v10h-7ZM2018 268h7v10h-7ZM2037 268h7v10h-7ZM2018 288h7v10h-7ZM2076 290h7v10h-7ZM2097 265h7v10h-7ZM2097 285h7v10h-7ZM2116 285h7v10h-7ZM2137 260h7v10h-7ZM2140 260h7v10h-7ZM2137 280h7v10h-7ZM2140 280h7v10h-7ZM2291 282h7v10h-7ZM2312 272h7v10h-7ZM2330 272h7v10h-7ZM2312 292h7v10h-7ZM2330 292h7v10h-7ZM2351 255h7v10h-7ZM2351 275h7v10h-7ZM2372 275h7v10h-7ZM2393 269h7v10h-7ZM2406 269h7v10h-7ZM2440 281h7v10h-7ZM2459 281h7v10h-7ZM2516 254h7v10h-7ZM2516 274h7v10h-7ZM2541 274h7v10h-7ZM2630 282h7v10h-7Z"/><path class="w" d="M1567 273h7v10h-7ZM1609 268h7v10h-7ZM1633 268h7v10h-7ZM1633 288h7v10h-7ZM1696 272h7v10h-7ZM1715 272h7v10h-7ZM1736 269h7v10h-7ZM1736 289h7v10h-7ZM1757 289h7v10h-7ZM1778 280h7v10h-7ZM1916 276h7v10h-7ZM1937 264h7v10h-7ZM1958 264h7v10h-7ZM1997 260h7v10h-7ZM1997 280h7v10h-7ZM2037 288h7v10h-7ZM2058 270h7v10h-7ZM2076 270h7v10h-7ZM2058 290h7v10h-7ZM2116 265h7v10h-7ZM2270 282h7v10h-7ZM2372 255h7v10h-7ZM2419 269h7v10h-7ZM2393 289h7v10h-7ZM2406 289h7v10h-7ZM2419 289h7v10h-7ZM2480 264h7v10h-7ZM2495 264h7v10h-7ZM2480 284h7v10h-7ZM2495 284h7v10h-7ZM2541 254h7v10h-7ZM2653 282h7v10h-7Z"/><path class="l" d="M1834 322L1834 309.1M1862 322L1862 309.6M2195 322L2195 309.8M2233 322L2233 306.2M2597 322L2597 306.7"/><path class="tr" d="M1817.6 303C1817.9 301.8 1818 297.2 1819.6 295.3C1821.1 293.4 1824.5 292.7 1826.9 291.6C1829.3 290.6 1831.6 289.1 1834 289.1C1836.4 289.1 1839.4 290.1 1841.3 291.4C1843.1 292.7 1844.3 295.1 1845.3 297C1846.3 298.9 1846.8 302 1847.1 303Q1847.1 311.1 1834 311.1Q1820.9 311.1 1817.6 303ZM1849.2 303.9C1849.5 303 1850 299.9 1851.1 298.1C1852.1 296.3 1853.6 294.3 1855.4 293.4C1857.3 292.5 1859.9 292.4 1862 292.5C1864.1 292.6 1866.1 293.2 1868.3 293.9C1870.4 294.6 1873.8 295.3 1875.1 297C1876.4 298.6 1876 302.8 1876.2 303.9Q1874.5 311.6 1862 311.6Q1849.5 311.6 1849.2 303.9ZM2180.3 304.4C2181 303.4 2182.7 300.3 2184 298.5C2185.4 296.7 2186.6 295 2188.4 293.8C2190.3 292.7 2192.9 291.3 2195 291.4C2197.1 291.5 2199.2 293.4 2201.1 294.5C2203.1 295.6 2205.4 296.5 2206.6 298.2C2207.8 299.8 2208.1 303.3 2208.3 304.4Q2207.2 311.8 2195 311.8Q2182.8 311.8 2180.3 304.4ZM2214 298.1C2214.5 296.7 2215.5 292.2 2217.1 289.6C2218.6 287 2220.6 283.7 2223.2 282.4C2225.9 281.1 2229.7 281.8 2233 281.7C2236.3 281.7 2240.7 280.5 2243.1 281.9C2245.5 283.4 2246.1 287.9 2247.2 290.6C2248.3 293.3 2249.2 296.9 2249.6 298.1Q2249.5 308.2 2233 308.2Q2216.5 308.2 2214 298.1ZM2579.9 299C2580.4 297.7 2581.6 294.1 2582.8 291.4C2584 288.7 2584.6 284.5 2586.9 282.8C2589.3 281.1 2593.8 281 2597 281.3C2600.2 281.6 2603.3 283.1 2605.9 284.7C2608.5 286.3 2611.3 288.3 2612.5 290.7C2613.7 293 2613.2 297.6 2613.3 299Q2613 308.7 2597 308.7Q2581 308.7 2579.9 299Z"/><path class="wa" d="M-1100 322h3800v78h-3800Z"/><path class="n eo" d="M-1212.6 312h4025.1v60h-4025.1ZM-1194.6 372A71.1 30 0 0 1 -1052.3 372ZM-1034.3 372A71.1 30 0 0 1 -892.0 372ZM-874.0 372A71.1 30 0 0 1 -731.7 372ZM-713.7 372A71.1 30 0 0 1 -571.4 372ZM-553.4 372A71.1 30 0 0 1 -411.1 372ZM-393.1 372A71.1 30 0 0 1 -250.9 372ZM-232.9 372A71.1 30 0 0 1 -90.6 372ZM-72.6 372A71.1 30 0 0 1 69.7 372ZM87.7 372A71.1 30 0 0 1 230.0 372ZM248.0 372A71.1 30 0 0 1 390.3 372ZM408.3 372A71.1 30 0 0 1 550.6 372ZM568.6 372A71.1 30 0 0 1 710.9 372ZM728.9 372A71.1 30 0 0 1 871.1 372ZM889.1 372A71.1 30 0 0 1 1031.4 372ZM1049.4 372A71.1 30 0 0 1 1191.7 372ZM1209.7 372A71.1 30 0 0 1 1352.0 372ZM1370.0 372A71.1 30 0 0 1 1512.3 372ZM1530.3 372A71.1 30 0 0 1 1672.6 372ZM1690.6 372A71.1 30 0 0 1 1832.9 372ZM1850.9 372A71.1 30 0 0 1 1993.1 372ZM2011.1 372A71.1 30 0 0 1 2153.4 372ZM2171.4 372A71.1 30 0 0 1 2313.7 372ZM2331.7 372A71.1 30 0 0 1 2474.0 372ZM2492.0 372A71.1 30 0 0 1 2634.3 372ZM2652.3 372A71.1 30 0 0 1 2794.6 372Z"/><path class="n" d="M-1218.6 304h4037.1v8h-4037.1Z"/><path class="l" d="M-1212.6 322L2812.6 322"/><path class="n" d="M-1212.6 372L-1203.6 384L-1194.6 372ZM-1052.3 372L-1043.3 384L-1034.3 372ZM-892.0 372L-883.0 384L-874.0 372ZM-731.7 372L-722.7 384L-713.7 372ZM-571.4 372L-562.4 384L-553.4 372ZM-411.1 372L-402.1 384L-393.1 372ZM-250.9 372L-241.9 384L-232.9 372ZM-90.6 372L-81.6 384L-72.6 372ZM69.7 372L78.7 384L87.7 372ZM230.0 372L239.0 384L248.0 372ZM390.3 372L399.3 384L408.3 372ZM550.6 372L559.6 384L568.6 372ZM710.9 372L719.9 384L728.9 372ZM871.1 372L880.1 384L889.1 372ZM1031.4 372L1040.4 384L1049.4 372ZM1191.7 372L1200.7 384L1209.7 372ZM1352.0 372L1361.0 384L1370.0 372ZM1512.3 372L1521.3 384L1530.3 372ZM1672.6 372L1681.6 384L1690.6 372ZM1832.9 372L1841.9 384L1850.9 372ZM1993.1 372L2002.1 384L2011.1 372ZM2153.4 372L2162.4 384L2171.4 372ZM2313.7 372L2322.7 384L2331.7 372ZM2474.0 372L2483.0 384L2492.0 372ZM2634.3 372L2643.3 384L2652.3 372ZM2794.6 372L2803.6 384L2812.6 372Z"/><path class="l" d="M-1043.3 304L-1043.3 280M-883 304L-883 280M-722.7 304L-722.7 280M-562.4 304L-562.4 280M-402.1 304L-402.1 280M-241.9 304L-241.9 280M-81.6 304L-81.6 280M78.7 304L78.7 280M239 304L239 280M399.3 304L399.3 280M559.6 304L559.6 280M719.9 304L719.9 280M880.1 304L880.1 280M1040.4 304L1040.4 280M1200.7 304L1200.7 280M1361 304L1361 280M1521.3 304L1521.3 280M1681.6 304L1681.6 280M1841.9 304L1841.9 280M2002.1 304L2002.1 280M2162.4 304L2162.4 280M2322.7 304L2322.7 280M2483 304L2483 280M2643.3 304L2643.3 280"/><path class="lamp" d="M-1046.5 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM-886.2 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM-725.9 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM-565.6 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM-405.3 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM-245.1 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM-84.8 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM75.5 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM235.8 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM396.1 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM556.4 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM716.7 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM876.9 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM1037.2 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM1197.5 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM1357.8 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM1518.1 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM1678.4 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM1838.7 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM1998.9 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM2159.2 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM2319.5 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM2479.8 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM2640.1 278a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0Z"/><path class="sh" d="M157.3 385.7h17.1M175 395.4h29.6M764.6 394.3h14.4M1517.9 386.6h20.2M1182.9 395.6h22.6M1539.5 395h29.3M247.1 393.6h18.5M1404.7 388.1h24.2M933.9 383.9h21.3M1062.8 393.1h34.7M523.9 382.4h9M517.6 385.3h21.5M1525.4 397.6h24.8M163.6 396.4h33.9M19.6 390.7h14.6M1218.2 378.3h14.2M33.3 378.2h15.3M820.9 398h19.5M1004.1 383.9h12.5M1131.9 378.2h13.9M930.3 397.6h30M1262.2 391.1h32.3M394.9 392h27.4M603.4 389.2h15.8M1257.1 391.9h31.6M1011 391.8h31.6M1283 385.4h12M255 384.6h22.3M259.3 393.1h30.6M713.7 392.6h14M1300.4 380.5h18.4M405.5 385.2h16.3M1519.2 394h35.5M518.1 387.2h15.3M798.2 390.1h12M328.4 393.7h28.1M644.2 393.5h34.4M30 392h26.5M980.3 387.6h26.8M1176.8 390.9h11M1253.6 397.2h12.6M1393.6 392.2h21.5M875.3 384.2h23.5M93.2 393.6h18.2M1311.1 384.4h7.4M1004.4 388.9h21.3M-733.4 384.4h22.3M-678.8 384.3h15.8M-472.6 390.2h28.4M-568.8 383.2h15.5M-877.4 391.2h22.2M-145.2 386.5h10.5M-295.2 379.4h8.2M-317.8 385.7h24.1M-393.5 390.7h18.8M-138.7 397.1h30.1M-795.7 381.1h9.9M-662.9 382.8h15.4M-261.6 391.4h24.7M-174.1 393.5h15.5M-267.6 380.6h13.7M-248.9 395.7h32M-163.3 396.8h18.3M-186.1 396.5h30.3M-724.1 391.4h23.9M-281 397.3h17M-772.4 392.6h33.8M-1008.2 391.6h30.9M-97.9 389.2h29.1M-484.4 390h19.6M-542.1 397.5h38M-1001.7 393.6h13.2M-33.6 379.7h13.1M-164.2 383.2h18.6M-1017.7 390.8h22.4M-745.4 390.8h28.6M-622 386.1h19.4M-290.9 396.1h16.4M2052.1 391.8h18.6M1707 391h24.8M2560.2 386.8h22.8M2659 390.7h26.9M2634.3 397.7h20.4M1600.7 379.8h11.7M2647.4 387.5h16M2311.7 380.9h7.4M1688.1 389.2h21.5M2404.1 383.7h9.2M2389.3 396.9h36M1669.3 389.1h24.4M2355.3 381.1h9M2471.2 384h18.9M1859.4 380.6h11.6M2620.7 396h34.4M1813.2 395.6h19.7M2335.3 391.8h23.6M2063.7 395.1h11.8M1776 392.6h14.1M1860.8 397.1h25.8M2626.8 389.4h10M2288.4 389.1h28.6M2214.7 395.3h12.9M2100.6 391.1h30.9M1904.8 395.5h30M2186.3 379.3h11.5M1862.4 396.3h18.5M1828.1 382.2h9.3M2500.1 385.6h23.1M2172.6 388.9h20.4M1636.6 395.3h34.5"/></svg>
+  <p class="vista-tag">
+    <span data-vista-name>The Maas and Sint Servaasbrug</span><span class="vista-place" data-vista-place>Maastricht</span>
+  </p>
+</div>
+
+    <header class="sheet hero" aria-labelledby="intro-name" data-astro-cid-lcdefpme>
+      <p class="hero-label" data-astro-cid-lcdefpme>Evaluation · Inference · Physical AI</p>
+      <div class="hero-grid" data-astro-cid-lcdefpme>
+        <h1 id="intro-name" class="hero-name" data-astro-cid-lcdefpme><span data-astro-cid-lcdefpme>Nissan</span> <span class="hero-name-2" data-astro-cid-lcdefpme>Dutta</span></h1>
+        <figure class="hero-photo" data-astro-cid-lcdefpme>
+          <picture data-astro-cid-lcdefpme>
+            <source srcset="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/nissan.webp" type="image/webp" data-astro-cid-lcdefpme>
+            <img src="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/nissan.jpg" alt="Portrait of Nissan Dutta" width="600" height="600" fetchpriority="high" data-astro-cid-lcdefpme>
+          </picture>
+          <figcaption data-astro-cid-lcdefpme>Bangladesh · Maastricht · Maryland</figcaption>
+        </figure>
+        <p class="hero-thesis" data-astro-cid-lcdefpme>Distinguishing genuine capability gains from stochastic noise.</p>
+      </div>
+      <div class="hero-foot" data-astro-cid-lcdefpme>
+        <p class="hero-text" data-astro-cid-lcdefpme>
+          I build tools that check whether an AI result is real, by measuring the noise before trusting the gain. I
+          co-founded <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/evalci/index.html" data-astro-cid-lcdefpme>EvalCI</a>, which fails a release in CI when a gain is not statistically
+          significant. Before that, I led a <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/cern-mwpc/index.html" data-astro-cid-lcdefpme>CERN Beamline for Schools</a> team at UWC
+          Maastricht that designed a particle detector. I’m from Bangladesh and a Davis-UWC Scholar.
+        </p>
+        
+        <ul class="hero-links" aria-label="Primary links" data-astro-cid-lcdefpme>
+          <li data-astro-cid-lcdefpme><a href="#work" data-astro-cid-lcdefpme>Selected work<span aria-hidden="true" data-astro-cid-lcdefpme>↓</span></a></li>
+          <li data-astro-cid-lcdefpme><a href="mailto:nissandutta1@gmail.com" data-astro-cid-lcdefpme>Email<span aria-hidden="true" data-astro-cid-lcdefpme>↗</span></a></li>
+          <li class="hero-links-pair" data-astro-cid-lcdefpme>
+            <a href="https://github.com/Nissan-Dutta" target="_blank" rel="noopener noreferrer" data-astro-cid-lcdefpme>GitHub<span aria-hidden="true" data-astro-cid-lcdefpme>↗</span></a>
+            <a href="https://www.linkedin.com/in/nissan-dutta" target="_blank" rel="noopener noreferrer" data-astro-cid-lcdefpme>LinkedIn<span aria-hidden="true" data-astro-cid-lcdefpme>↗</span></a>
+          </li>
+        </ul>
+      </div>
+    </header>
+
+    <div class="vista vista--normal" data-vista="1" aria-hidden="true">
+  <svg class="skyline is-active" data-vista-svg data-phase="day" viewBox="-1100 0 3800 400" preserveAspectRatio="xMidYMax slice"></svg>
+  <p class="vista-tag">
+    <span data-vista-name>Vrijthof</span><span class="vista-place" data-vista-place>Maastricht</span>
+  </p>
+</div>
+
+    <section class="sheet" id="work" aria-labelledby="work-title" data-astro-cid-lcdefpme>
+      <div class="sheet-head" data-astro-cid-lcdefpme>
+        <h2 id="work-title" data-astro-cid-lcdefpme>Selected work</h2>
+        <p class="sheet-count" data-astro-cid-lcdefpme>6 of 10 projects</p>
+      </div>
+      <ol class="works" data-astro-cid-lcdefpme>
+        <li data-astro-cid-lcdefpme>
+              <h3 data-astro-cid-lcdefpme>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/evalci/index.html" data-astro-cid-lcdefpme>EvalCI</a>
+              </h3>
+              <p class="work-sub" data-astro-cid-lcdefpme>A statistical significance layer for LLM evaluations</p>
+              <p class="work-result" data-astro-cid-lcdefpme>Fails the CI check, and halts the release, when a reported gain is not significant at α = 0.05.</p>
+              <ul class="work-stack" aria-label="Stack" data-astro-cid-lcdefpme>
+                  <li data-astro-cid-lcdefpme>Python</li><li data-astro-cid-lcdefpme>GitHub Actions</li>
+                </ul>
+              <p class="work-status" data-astro-cid-lcdefpme>
+                Active
+                
+              </p>
+              <div class="work-foot" data-astro-cid-lcdefpme>
+                <p class="work-links" data-astro-cid-lcdefpme>
+                  
+                      
+                      <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/evalci/index.html" data-astro-cid-lcdefpme>case study</a>
+                    
+                </p>
+                <p class="work-private" data-astro-cid-lcdefpme>Code private</p>
+              </div>
+            </li><li data-astro-cid-lcdefpme>
+              <h3 data-astro-cid-lcdefpme>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/agent-eval-harness/index.html" data-astro-cid-lcdefpme>agent-eval-harness</a>
+              </h3>
+              <p class="work-sub" data-astro-cid-lcdefpme>A model-agnostic evaluation harness for multi-step agents</p>
+              <p class="work-result" data-astro-cid-lcdefpme>Works fully offline with no API keys, so evaluations in CI stay deterministic.</p>
+              <ul class="work-stack" aria-label="Stack" data-astro-cid-lcdefpme>
+                  <li data-astro-cid-lcdefpme>Python</li><li data-astro-cid-lcdefpme>GitHub Actions</li><li data-astro-cid-lcdefpme>Claude Code</li>
+                </ul>
+              <p class="work-status" data-astro-cid-lcdefpme>
+                Shipped
+                 · Claude Code plugin, v0.2.0
+              </p>
+              <div class="work-foot" data-astro-cid-lcdefpme>
+                <p class="work-links" data-astro-cid-lcdefpme>
+                  
+                      
+                      <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/agent-eval-harness/index.html" data-astro-cid-lcdefpme>notes</a>
+                    
+                </p>
+                <p class="work-private" data-astro-cid-lcdefpme>Code private</p>
+              </div>
+            </li><li data-astro-cid-lcdefpme>
+              <h3 data-astro-cid-lcdefpme>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/genesis/index.html" data-astro-cid-lcdefpme>genesis</a>
+              </h3>
+              <p class="work-sub" data-astro-cid-lcdefpme>Rank uncertainty and power analysis for the ProteinGym DMS leaderboard</p>
+              <p class="work-result" data-astro-cid-lcdefpme>Separates the rank differences on the leaderboard that are statistically robust from those that are not.</p>
+              <ul class="work-stack" aria-label="Stack" data-astro-cid-lcdefpme>
+                  <li data-astro-cid-lcdefpme>Python</li><li data-astro-cid-lcdefpme>ProteinGym</li>
+                </ul>
+              <p class="work-status" data-astro-cid-lcdefpme>
+                Shipped
+                
+              </p>
+              <div class="work-foot" data-astro-cid-lcdefpme>
+                <p class="work-links" data-astro-cid-lcdefpme>
+                  
+                      
+                      <a href="https://github.com/Nissan-Dutta/genesis" target="_blank" rel="noopener noreferrer" data-astro-cid-lcdefpme>code</a>
+                    
+                      <span class="work-sep" aria-hidden="true" data-astro-cid-lcdefpme> · </span>
+                      <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/genesis/index.html" data-astro-cid-lcdefpme>case study</a>
+                    
+                </p>
+                
+              </div>
+            </li><li data-astro-cid-lcdefpme>
+              <h3 data-astro-cid-lcdefpme>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/bangla-bench/index.html" data-astro-cid-lcdefpme>bangla-bench</a>
+              </h3>
+              <p class="work-sub" data-astro-cid-lcdefpme>Multi-provider Bangla LLM benchmark and failover auditor</p>
+              <p class="work-result" data-astro-cid-lcdefpme>Catches silent failover instead of scoring it, so each leaderboard row holds answers from one model only.</p>
+              <ul class="work-stack" aria-label="Stack" data-astro-cid-lcdefpme>
+                  <li data-astro-cid-lcdefpme>Python</li><li data-astro-cid-lcdefpme>LiteLLM</li><li data-astro-cid-lcdefpme>NVIDIA NIM</li><li data-astro-cid-lcdefpme>DeepSeek</li>
+                </ul>
+              <p class="work-status" data-astro-cid-lcdefpme>
+                Shipped
+                
+              </p>
+              <div class="work-foot" data-astro-cid-lcdefpme>
+                <p class="work-links" data-astro-cid-lcdefpme>
+                  
+                      
+                      <a href="https://github.com/Nissan-Dutta/bangla-bench" target="_blank" rel="noopener noreferrer" data-astro-cid-lcdefpme>code</a>
+                    
+                      <span class="work-sep" aria-hidden="true" data-astro-cid-lcdefpme> · </span>
+                      <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/bangla-bench/index.html" data-astro-cid-lcdefpme>case study</a>
+                    
+                </p>
+                
+              </div>
+            </li><li data-astro-cid-lcdefpme>
+              <h3 data-astro-cid-lcdefpme>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/cern-mwpc/index.html" data-astro-cid-lcdefpme>CERN Beamline for Schools</a>
+              </h3>
+              <p class="work-sub" data-astro-cid-lcdefpme>A multi-wire proportional chamber and its safety interlocks</p>
+              <p class="work-result" data-astro-cid-lcdefpme>One of two teams selected from the Netherlands.</p>
+              
+              <p class="work-status" data-astro-cid-lcdefpme>
+                Completed
+                
+              </p>
+              <div class="work-foot" data-astro-cid-lcdefpme>
+                <p class="work-links" data-astro-cid-lcdefpme>
+                  
+                      
+                      <a href="https://drive.google.com/file/d/1RUd28SI9FJsYcEmJIG4rb7dK6k0EICcY/view?usp=sharing" target="_blank" rel="noopener noreferrer" data-astro-cid-lcdefpme>Résumé (PDF)</a>
+                    
+                      <span class="work-sep" aria-hidden="true" data-astro-cid-lcdefpme> · </span>
+                      <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/cern-mwpc/index.html" data-astro-cid-lcdefpme>case study</a>
+                    
+                </p>
+                
+              </div>
+            </li><li data-astro-cid-lcdefpme>
+              <h3 data-astro-cid-lcdefpme>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/erratum/index.html" data-astro-cid-lcdefpme>Erratum</a>
+              </h3>
+              <p class="work-sub" data-astro-cid-lcdefpme>Arithmetic and numerical claim verification for scientific papers</p>
+              
+              <ul class="work-stack" aria-label="Stack" data-astro-cid-lcdefpme>
+                  <li data-astro-cid-lcdefpme>Python</li>
+                </ul>
+              <p class="work-status" data-astro-cid-lcdefpme>
+                Shipped
+                
+              </p>
+              <div class="work-foot" data-astro-cid-lcdefpme>
+                <p class="work-links" data-astro-cid-lcdefpme>
+                  
+                      
+                      <a href="https://github.com/Nissan-Dutta/Erratum" target="_blank" rel="noopener noreferrer" data-astro-cid-lcdefpme>code</a>
+                    
+                      <span class="work-sep" aria-hidden="true" data-astro-cid-lcdefpme> · </span>
+                      <a href="https://erratum-nine.vercel.app" target="_blank" rel="noopener noreferrer" data-astro-cid-lcdefpme>Live verifier</a>
+                    
+                      <span class="work-sep" aria-hidden="true" data-astro-cid-lcdefpme> · </span>
+                      <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/erratum/index.html" data-astro-cid-lcdefpme>notes</a>
+                    
+                </p>
+                
+              </div>
+            </li>
+      </ol>
+      <p class="more" data-astro-cid-lcdefpme><a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/index.html" data-astro-cid-lcdefpme>All 10 projects<span aria-hidden="true" data-astro-cid-lcdefpme> →</span></a></p>
+    </section>
+
+    
+    <div class="sheet" data-astro-cid-lcdefpme>
+      <section class="sim-section" id="simulator" aria-labelledby="sim-title" data-sim data-astro-cid-kvmryly2>
+  <div class="sim-head" data-astro-cid-kvmryly2>
+    <div data-astro-cid-kvmryly2>
+      <p class="kicker" data-astro-cid-kvmryly2>Interactive · EvalCI</p>
+      <h2 id="sim-title" data-astro-cid-kvmryly2>Is that gain real?</h2>
+    </div>
+    <p class="sim-lede" data-out="lede" data-astro-cid-kvmryly2>A new checkpoint scores 78.0% on 250 benchmark items, up from 76.0%. Improvement or noise? Move the sliders to see what a paired significance test says.</p>
+  </div>
+
+  <div class="sim-presets" role="group" aria-label="Example scenarios" data-astro-cid-kvmryly2>
+    <span class="sim-presets-label" data-astro-cid-kvmryly2>Scenarios</span>
+    <button type="button" class="chip" data-preset="noise" aria-pressed="true" data-astro-cid-kvmryly2>
+          250-item noise trap
+        </button><button type="button" class="chip" data-preset="paired" aria-pressed="false" data-astro-cid-kvmryly2>
+          600-item paired gain
+        </button><button type="button" class="chip" data-preset="large" aria-pressed="false" data-astro-cid-kvmryly2>
+          1,200-item paired gain
+        </button>
+  </div>
+
+  <div class="sim-grid" data-astro-cid-kvmryly2>
+    <div class="sim-controls" data-astro-cid-kvmryly2>
+      <div class="field" data-astro-cid-kvmryly2>
+            <div class="field-row" data-astro-cid-kvmryly2>
+              <label for="sim-n" data-astro-cid-kvmryly2>Benchmark items (n)</label>
+              <output for="sim-n" data-out="n" data-astro-cid-kvmryly2>
+                250
+              </output>
+            </div>
+            <input id="sim-n" type="range" min="50" max="2500" step="25" value="250" data-in="n" data-astro-cid-kvmryly2>
+          </div><div class="field" data-astro-cid-kvmryly2>
+            <div class="field-row" data-astro-cid-kvmryly2>
+              <label for="sim-pa" data-astro-cid-kvmryly2>Baseline accuracy</label>
+              <output for="sim-pa" data-out="pA" data-astro-cid-kvmryly2>
+                76.0%
+              </output>
+            </div>
+            <input id="sim-pa" type="range" min="40" max="95" step="0.5" value="76" data-in="pA" data-astro-cid-kvmryly2>
+          </div><div class="field" data-astro-cid-kvmryly2>
+            <div class="field-row" data-astro-cid-kvmryly2>
+              <label for="sim-pb" data-astro-cid-kvmryly2>Candidate accuracy</label>
+              <output for="sim-pb" data-out="pB" data-astro-cid-kvmryly2>
+                78.0%
+              </output>
+            </div>
+            <input id="sim-pb" type="range" min="40" max="98" step="0.5" value="78" data-in="pB" data-astro-cid-kvmryly2>
+          </div><div class="field" data-astro-cid-kvmryly2>
+            <div class="field-row" data-astro-cid-kvmryly2>
+              <label for="sim-rho" data-astro-cid-kvmryly2>Item-level correlation (ρ)</label>
+              <output for="sim-rho" data-out="rho" data-astro-cid-kvmryly2>
+                0.65
+              </output>
+            </div>
+            <input id="sim-rho" type="range" min="0" max="0.95" step="0.05" value="0.65" data-in="rho" data-astro-cid-kvmryly2>
+          </div>
+      <p class="field-note" data-astro-cid-kvmryly2>
+        How often the two models get the same items right. Higher ρ narrows the paired interval.
+        <span data-out="cap" hidden data-astro-cid-kvmryly2></span>
+      </p>
+    </div>
+
+    <div class="sim-output" data-astro-cid-kvmryly2>
+      <dl class="sim-stats" data-astro-cid-kvmryly2>
+        <div data-astro-cid-kvmryly2>
+          <dt data-astro-cid-kvmryly2>Difference</dt>
+          <dd data-out="delta" data-astro-cid-kvmryly2>+2.0 pts</dd>
+        </div>
+        <div data-astro-cid-kvmryly2>
+          <dt data-astro-cid-kvmryly2>95% paired interval</dt>
+          <dd data-out="ci" data-astro-cid-kvmryly2>−2.4 to +6.4</dd>
+        </div>
+        <div data-astro-cid-kvmryly2>
+          <dt data-astro-cid-kvmryly2>Paired test</dt>
+          <dd data-out="p" data-astro-cid-kvmryly2>p = 0.369</dd>
+        </div>
+        <div data-astro-cid-kvmryly2>
+          <dt data-astro-cid-kvmryly2>Release gate</dt>
+          <dd class="verdict" data-out="verdict" data-verdict="hold" data-astro-cid-kvmryly2>Hold: within noise</dd>
+        </div>
+      </dl>
+
+      <figure class="sim-figure" data-astro-cid-kvmryly2>
+        <svg class="ci-plot" viewBox="0 0 480 124" data-verdict="hold" aria-hidden="true" focusable="false">
+  <line class="ci-axis" x1="104" x2="466" y1="96" y2="96"></line>
+  <g class="ci-tick">
+        <line x1="104" x2="104" y1="96" y2="101"></line>
+        <text x="104" y="115" text-anchor="middle" data-ci-tick="0">
+          −10
+        </text>
+      </g><g class="ci-tick">
+        <line x1="194.5" x2="194.5" y1="96" y2="101"></line>
+        <text x="194.5" y="115" text-anchor="middle" data-ci-tick="1">
+          −5
+        </text>
+      </g><g class="ci-tick">
+        <line x1="285" x2="285" y1="96" y2="101"></line>
+        <text x="285" y="115" text-anchor="middle" data-ci-tick="2">
+          0
+        </text>
+      </g><g class="ci-tick">
+        <line x1="375.5" x2="375.5" y1="96" y2="101"></line>
+        <text x="375.5" y="115" text-anchor="middle" data-ci-tick="3">
+          +5
+        </text>
+      </g><g class="ci-tick">
+        <line x1="466" x2="466" y1="96" y2="101"></line>
+        <text x="466" y="115" text-anchor="middle" data-ci-tick="4">
+          +10
+        </text>
+      </g>
+  <line class="ci-zero" x1="285" x2="285" y1="6" y2="96"></line>
+  <g class="ci-row ci-unpaired">
+        <text class="ci-row-label" x="0" y="27">
+          Unpaired
+        </text>
+        <text class="ci-row-range" x="0" y="43" data-ci-range="unpaired">
+          −5.4 to +9.4
+        </text>
+        <line class="ci-bar" x1="187.7046086332566" x2="454.6953913667435" y1="30" y2="30" data-ci-bar="unpaired"></line>
+        <circle class="ci-dot" cx="321.20000000000005" cy="30" r="5" data-ci-dot="unpaired"></circle>
+      </g><g class="ci-row ci-paired">
+        <text class="ci-row-label" x="0" y="65">
+          Paired
+        </text>
+        <text class="ci-row-range" x="0" y="81" data-ci-range="paired">
+          −2.4 to +6.4
+        </text>
+        <line class="ci-bar" x1="242.18893159024933" x2="400.21106840975074" y1="68" y2="68" data-ci-bar="paired"></line>
+        <circle class="ci-dot" cx="321.20000000000005" cy="68" r="5" data-ci-dot="paired"></circle>
+      </g>
+</svg>
+        <figcaption data-astro-cid-kvmryly2>
+          95% confidence intervals for the difference in accuracy, in percentage points. The dashed line marks
+          no difference.
+        </figcaption>
+      </figure>
+
+      <p class="sim-narrative" data-out="narrative" data-astro-cid-kvmryly2>The paired 95% interval, −2.4 to +6.4 points, includes zero (p = 0.369). At n = 250, a +2.0-point change cannot be told apart from noise. Detecting a change this size with 80% power would take about 2,431 items.</p>
+      <p class="sim-discordance" data-out="discordance" data-astro-cid-kvmryly2>Expected disagreements: on about 18 items only the candidate is right; on about 13, only the baseline.</p>
+      <p class="sr-only" aria-live="polite" data-out="live" data-astro-cid-kvmryly2></p>
+    </div>
+
+    <p class="sim-method" data-astro-cid-kvmryly2>
+      Method: a normal-approximation paired test, the large-sample form of McNemar's test, with Wald intervals.
+      Power is for a two-sided test at α&nbsp;=&nbsp;0.05. EvalCI adds bootstrap intervals and cluster-robust
+      standard errors for correlated items.
+    </p>
+  </div>
+</section>
+
+<script type="module" src="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/_astro/SignificanceSim.astro_astro_type_script_index_0_lang.CkmiJEDX.js"></script>
+    </div>
+
+    <div class="vista vista--normal" data-vista="2" aria-hidden="true">
+  <svg class="skyline is-active" data-vista-svg data-phase="day" viewBox="-1100 0 3800 400" preserveAspectRatio="xMidYMax slice"></svg>
+  <p class="vista-tag">
+    <span data-vista-name>Maastricht University</span><span class="vista-place" data-vista-place>Maastricht</span>
+  </p>
+</div>
+
+    <section class="sheet" aria-labelledby="news-title" data-astro-cid-lcdefpme>
+      <h2 id="news-title" data-astro-cid-lcdefpme>Timeline</h2>
+      <ul class="news" data-astro-cid-lcdefpme>
+        <li data-astro-cid-lcdefpme>
+              <span class="news-when" data-astro-cid-lcdefpme>2026</span>
+              <span data-astro-cid-lcdefpme>Started building <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/evalci/index.html">EvalCI</a>, a significance layer for LLM evaluations, with Bhone Myint Myat (University of Chicago).</span>
+            </li><li data-astro-cid-lcdefpme>
+              <span class="news-when" data-astro-cid-lcdefpme>May 2024</span>
+              <span data-astro-cid-lcdefpme>Finished the IB Diploma at UWC Maastricht.</span>
+            </li><li data-astro-cid-lcdefpme>
+              <span class="news-when" data-astro-cid-lcdefpme>2023</span>
+              <span data-astro-cid-lcdefpme>Our <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/cern-mwpc/index.html">CERN Beamline for Schools</a> team was one of two selected from the Netherlands.</span>
+            </li>
+      </ul>
+
+      <h2 id="interests-title" class="sheet-h2-next" data-astro-cid-lcdefpme>Research interests</h2>
+      <ul class="interests" aria-labelledby="interests-title" data-astro-cid-lcdefpme>
+        <li data-astro-cid-lcdefpme>
+          <strong data-astro-cid-lcdefpme>Statistical evaluation.</strong> Whether a reported gain is bigger than the noise: paired tests,
+          bootstrap intervals and power analysis. <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/evalci/index.html" data-astro-cid-lcdefpme>EvalCI</a>, <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/genesis/index.html" data-astro-cid-lcdefpme>genesis</a>.
+        </li>
+        <li data-astro-cid-lcdefpme>
+          <strong data-astro-cid-lcdefpme>Evaluation reliability.</strong> Failures that quietly change a score, from API routers that swap
+          models to arithmetic errors in papers. <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/bangla-bench/index.html" data-astro-cid-lcdefpme>bangla-bench</a>,
+          <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/erratum/index.html" data-astro-cid-lcdefpme>Erratum</a>.
+        </li>
+        <li data-astro-cid-lcdefpme>
+          <strong data-astro-cid-lcdefpme>Inference systems.</strong> How serving engines manage memory and batching, read from their source.
+          <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/inference-from-source/index.html" data-astro-cid-lcdefpme>Notes</a>.
+        </li>
+        <li data-astro-cid-lcdefpme>
+          <strong data-astro-cid-lcdefpme>Physics and machine learning.</strong> Particle detector design, and models that respect physical
+          laws. <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/cern-mwpc/index.html" data-astro-cid-lcdefpme>CERN Beamline for Schools</a>.
+        </li>
+      </ul>
+    </section>
+
+    <div class="vista vista--normal" data-vista="3" aria-hidden="true">
+  <svg class="skyline is-active" data-vista-svg data-phase="day" viewBox="-1100 0 3800 400" preserveAspectRatio="xMidYMax slice"></svg>
+  <p class="vista-tag">
+    <span data-vista-name>Bonnefanten on the Maas</span><span class="vista-place" data-vista-place>Maastricht</span>
+  </p>
+</div>
+
+    <section class="sheet" id="principles" aria-labelledby="principles-title" data-astro-cid-lcdefpme>
+      <h2 id="principles-title" data-astro-cid-lcdefpme>How I work</h2>
+      <p class="sheet-lede" data-astro-cid-lcdefpme>
+        A lot of AI work now looks finished and isn’t: confident numbers, no error bars, no code. These are the rules I
+        hold my own work to.
+      </p>
+      <ol class="rules" data-astro-cid-lcdefpme>
+        <li data-astro-cid-lcdefpme><strong data-astro-cid-lcdefpme>Report the noise.</strong> A score without an interval is a guess, so I report the interval and the test behind a comparison, not just the number.</li>
+        <li data-astro-cid-lcdefpme><strong data-astro-cid-lcdefpme>Check that the gain is bigger than the noise.</strong> On a 250-item benchmark, a two-point jump is often chance. I test it before I call it progress.</li>
+        <li data-astro-cid-lcdefpme><strong data-astro-cid-lcdefpme>Treat silent failures as failures.</strong> If an API router quietly swaps in another model, the benchmark measures the wrong thing.</li>
+        <li data-astro-cid-lcdefpme><strong data-astro-cid-lcdefpme>Read the source.</strong> I learn how inference engines work from their code, not from summaries of it.</li>
+        <li data-astro-cid-lcdefpme><strong data-astro-cid-lcdefpme>Link it or label it.</strong> Every project here says where its code or document lives, or says plainly that it isn’t public yet. If something on this site doesn’t hold up, <a href="mailto:nissandutta1@gmail.com" data-astro-cid-lcdefpme>email me</a> and I’ll fix it or take it down.</li>
+      </ol>
+
+      <h2 id="writing-title" class="sheet-h2-next" data-astro-cid-lcdefpme>Writing</h2>
+      <ul class="posts" aria-labelledby="writing-title" data-astro-cid-lcdefpme>
+        <li data-astro-cid-lcdefpme>
+              <time datetime="2026-12-10" data-astro-cid-lcdefpme>December 2026</time>
+              <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/two-point-gain/index.html" data-astro-cid-lcdefpme>Is a two-point gain on 250 items real?</a>
+            </li><li data-astro-cid-lcdefpme>
+              <time datetime="2026-12-10" data-astro-cid-lcdefpme>December 2026</time>
+              <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/inference-from-source/index.html" data-astro-cid-lcdefpme>Reading inference engines from source</a>
+            </li><li data-astro-cid-lcdefpme>
+              <time datetime="2026-12-10" data-astro-cid-lcdefpme>December 2026</time>
+              <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/silent-failover/index.html" data-astro-cid-lcdefpme>Silent failover is a benchmark bug</a>
+            </li><li data-astro-cid-lcdefpme>
+              <time datetime="2026-12-10" data-astro-cid-lcdefpme>December 2026</time>
+              <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/physics-and-learning/index.html" data-astro-cid-lcdefpme>Where neural networks meet physical laws</a>
+            </li>
+      </ul>
+    </section>
+  </div>
+
+  
+    </main>
+
+    <footer class="site-footer" data-astro-cid-hkbrpulz>
+      <div class="wrap" data-astro-cid-hkbrpulz>
+        <div class="footer-inner" data-astro-cid-hkbrpulz>
+          <div data-astro-cid-hkbrpulz>
+            <p class="footer-name" data-astro-cid-hkbrpulz>Nissan Dutta</p>
+            <p class="footer-tag" data-astro-cid-hkbrpulz>Statistical evaluation · Inference systems · Physical AI</p>
+            <p class="footer-mail" data-astro-cid-hkbrpulz><a href="mailto:nissandutta1@gmail.com" data-astro-cid-hkbrpulz>nissandutta1@gmail.com<span aria-hidden="true" data-astro-cid-hkbrpulz> ↗</span></a></p>
+          </div>
+          <ul class="footer-links" aria-label="Find me elsewhere" data-astro-cid-hkbrpulz>
+            <li data-astro-cid-hkbrpulz>
+                  <a href="https://www.linkedin.com/in/nissan-dutta" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+        <rect width="24" height="24" rx="5" fill="#0A66C2" data-astro-cid-g5kwm3ld></rect>
+        <rect x="5.2" y="9.4" width="3" height="9.4" fill="#fff" data-astro-cid-g5kwm3ld></rect>
+        <circle cx="6.7" cy="6.4" r="1.75" fill="#fff" data-astro-cid-g5kwm3ld></circle>
+        <path d="M10.6 9.4h2.9v1.3c.5-.9 1.6-1.6 3.2-1.6 3 0 3.6 2 3.6 4.5v5.2h-3v-4.6c0-1.1 0-2.5-1.5-2.5s-1.8 1.2-1.8 2.4v4.7h-3z" fill="#fff" data-astro-cid-g5kwm3ld></path>
+      
+  
+  
+  
+  
+  
+</svg>
+                    <span data-astro-cid-hkbrpulz>LinkedIn</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li><li data-astro-cid-hkbrpulz>
+                  <a href="https://x.com/NissanDutta2" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+  
+        <rect width="24" height="24" rx="5" fill="#000" data-astro-cid-g5kwm3ld></rect>
+        <path d="M6 5.5h3.6l9 13H15z" fill="#fff" data-astro-cid-g5kwm3ld></path>
+        <path d="M17.6 5.5h1.6l-5.6 6.4-.9-1.2zM6.2 18.5l5.4-6.2.9 1.2-4.7 5z" fill="#fff" data-astro-cid-g5kwm3ld></path>
+      
+  
+  
+  
+  
+</svg>
+                    <span data-astro-cid-hkbrpulz>X</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li><li data-astro-cid-hkbrpulz>
+                  <a href="https://scholar.google.com/citations?user=Q9a_2ioAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+  
+  
+        <rect width="24" height="24" rx="5" fill="#4285F4" data-astro-cid-g5kwm3ld></rect>
+        <path d="M12 4.5 3.5 11h17z" fill="#fff" data-astro-cid-g5kwm3ld></path>
+        <circle cx="12" cy="15.2" r="4.3" fill="#fff" data-astro-cid-g5kwm3ld></circle>
+        <circle cx="12" cy="15.2" r="2.4" fill="#A0C3FF" data-astro-cid-g5kwm3ld></circle>
+      
+  
+  
+  
+</svg>
+                    <span data-astro-cid-hkbrpulz>Google Scholar</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li><li data-astro-cid-hkbrpulz>
+                  <a href="https://github.com/Nissan-Dutta" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+  
+  
+  
+        <rect width="24" height="24" rx="5" fill="#181717" data-astro-cid-g5kwm3ld></rect>
+        <path transform="translate(4 4)" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" fill="#fff" data-astro-cid-g5kwm3ld></path>
+      
+  
+  
+</svg>
+                    <span data-astro-cid-hkbrpulz>GitHub</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li><li data-astro-cid-hkbrpulz>
+                  <a href="https://huggingface.co/NISSAN2005DUTTA" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+  
+  
+  
+  
+        <rect width="24" height="24" rx="5" fill="#FFF4CC" data-astro-cid-g5kwm3ld></rect>
+        <circle cx="12" cy="11.5" r="7.5" fill="#FFD21E" data-astro-cid-g5kwm3ld></circle>
+        <ellipse cx="9.3" cy="9.8" rx="1.1" ry="1.3" fill="#3A3B45" data-astro-cid-g5kwm3ld></ellipse>
+        <ellipse cx="14.7" cy="9.8" rx="1.1" ry="1.3" fill="#3A3B45" data-astro-cid-g5kwm3ld></ellipse>
+        <path d="M8.6 12.9c.8 1.9 2 2.8 3.4 2.8s2.6-.9 3.4-2.8z" fill="#3A3B45" data-astro-cid-g5kwm3ld></path>
+        <path d="M10.3 14.8c.5.5 1 .8 1.7.8s1.2-.3 1.7-.8c-.5-.3-1.1-.4-1.7-.4s-1.2.1-1.7.4z" fill="#F4544E" data-astro-cid-g5kwm3ld></path>
+        <ellipse cx="5.6" cy="16.8" rx="2.2" ry="1.7" fill="#FF9D0B" data-astro-cid-g5kwm3ld></ellipse>
+        <ellipse cx="18.4" cy="16.8" rx="2.2" ry="1.7" fill="#FF9D0B" data-astro-cid-g5kwm3ld></ellipse>
+      
+  
+</svg>
+                    <span data-astro-cid-hkbrpulz>Hugging Face</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li><li data-astro-cid-hkbrpulz>
+                  <a href="https://www.lesswrong.com/users/nissan-dutta" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+  
+  
+  
+  
+  
+        <rect width="24" height="24" rx="5" fill="#5F9B65" data-astro-cid-g5kwm3ld></rect>
+        <text x="12" y="16.4" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-weight="700" letter-spacing="-0.6" fill="#fff" data-astro-cid-g5kwm3ld>LW</text>
+      
+</svg>
+                    <span data-astro-cid-hkbrpulz>LessWrong</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li>
+          </ul>
+        </div>
+        <ol class="footer-tabs" data-astro-cid-hkbrpulz>
+          <li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>01</span> Home
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>02</span> Work
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>03</span> Writing
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/awards/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>04</span> Awards
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/about/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>05</span> About
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/cv/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>06</span> CV
+                </a>
+              </li>
+        </ol>
+        <p class="footer-meta" data-astro-cid-hkbrpulz>
+          © 2026 Nissan Dutta. Built with Astro and hosted on GitHub Pages.
+          
+                Live weather by
+                <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" data-astro-cid-hkbrpulz>Open-Meteo.com</a>
+                (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" data-astro-cid-hkbrpulz>CC BY 4.0</a>).
+              
+        </p>
+      </div>
+    </footer>
+
+    <script type="module">var e=document.querySelector(`[data-theme-toggle]`),t=document.documentElement,n=t=>e?.setAttribute(`aria-label`,t===`dark`?`Light: switch to light theme`:`Dark: switch to dark theme`);n(t.dataset.theme??`light`),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e,n(e);try{localStorage.setItem(`theme`,e)}catch{}});</script>
+  </body>
+</html>

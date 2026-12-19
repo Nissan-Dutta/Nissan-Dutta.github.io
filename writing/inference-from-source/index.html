@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-astro-cid-hkbrpulz>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reading inference engines from source · Nissan Dutta</title>
+    <meta name="description" content="Notes on how vLLM, SGLang and TensorRT-LLM work around the memory-bandwidth bottleneck of autoregressive generation, and the questions I am following up.">
+    <link rel="canonical" href="https://nissan-dutta.github.io/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/inference-from-source/">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f1013" media="(prefers-color-scheme: dark)">
+    <link rel="preload" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/_astro/inter-latin-wght-normal.Dx4kXJAl.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/_astro/anton-latin-400-normal.Byf51wtH.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/favicon.svg" type="image/svg+xml">
+    <link rel="sitemap" href="/sitemap-index.xml">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Nissan Dutta">
+    <meta property="og:title" content="Reading inference engines from source · Nissan Dutta">
+    <meta property="og:description" content="Notes on how vLLM, SGLang and TensorRT-LLM work around the memory-bandwidth bottleneck of autoregressive generation, and the questions I am following up.">
+    <meta property="og:url" content="https://nissan-dutta.github.io/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/inference-from-source/">
+    <meta property="og:image" content="https://nissan-dutta.github.io/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Nissan Dutta — statistical LLM evaluation and physical AI">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Apply the saved or system theme before first paint to avoid a flash. -->
+    <script>(()=>{let t='light';try{const s=localStorage.getItem('theme');t=s==='dark'||s==='light'?s:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{}document.documentElement.dataset.theme=t;try{const p=localStorage.getItem('place');if(p&&/^[a-z]+$/.test(p))document.documentElement.dataset.place=p}catch{}})();</script>
+  <meta http-equiv="content-security-policy" content="default-src 'self';img-src 'self' data: https://raw.githubusercontent.com;font-src 'self' data:;connect-src 'self' https://api.open-meteo.com;object-src 'none';base-uri 'self';form-action 'none';frame-src 'none'; script-src 'self' 'sha256-JRKfujzNOH7V5RsMqJulk5oe2lMMEQnGsuBmZuXJKSU=' 'sha256-zImvPmrhRy40b1Fvl0LBRucC6JrCc7HBZiSn6vXsgxA=' 'sha256-wH4IfI2snDZ7fZEfu1Xx7gST0Q6+MOufGLehGwetr9A=' 'sha256-xIb/Pa7FUshAu4ihwjchYcQpyCI8eS8kt40GpOAYCz8=' 'sha256-1BvDVWLr3QCC20uHhUDi27eDFVJpk1uMQJGIWKUks2I=' 'sha256-kmZE/W8I1iuTnl1b3yqzv9/DQZenPngd3NjSKMQl7y0=' 'sha256-Y8t0ntteBwH+PqGKUyjWW3CAk+BNJKSoQc0xZ68FjhM=' 'sha256-0O7iB6zr9x0r6X6eWYITC9V5q+yWCGAoFvcysBGbY9Q=' 'sha256-xKBggZ2csD5Lp4tQr9izOLUTCZc1Nf4gged/rUHQ2+Y=' 'sha256-2mkrkPfKG5HdF6qWOVbV6XM8cT+fSqsoBXayDHqg3hg=' 'sha256-LGUQR2mUm4P3tpb38lUfgkzmIwLijUC39FF14ybypZw='; style-src 'self' 'sha256-Y0/tZ8CwFmXpKRJOWOq3JtoyeRYwvQrooHoVpWI/ROw=' 'sha256-jMdrwIq1D2ZnQV+7igjBt96lE95w5qjq6CbkbHqXUus=' 'sha256-qIYaWVfYEGiQvuBkr6WR34xrRscADft6ZLmdH9Zx4EQ=' 'sha256-FzZwsjwr1W4K6zgq7Z7xakOJu6uaEfryguRtW/ngakM=' 'sha256-Jn+WJvwtheXR+k4/Nd9ktFz7bligbe3Q4kJePFeYB5I=' 'sha256-gOzaXtHWERVdWMrZxD0molk2sYS7DhuTEQHmsL0EKMI=' 'sha256-j2AHGXvDBOeNPwXCQkzkrGisxtSpjs8z3PMV8Nq4rnY=' 'sha256-u6aapnLA17XFin8bhfXoLHdihFqLvWr05rw55A9gvww=' 'sha256-cQV57G4z9BocnM7a4jKaHG4DaDr96Ja4LSsSQR26w1A=' 'sha256-ePvh6f4KvsdHE0tcWZNlsuZLLlmu2utvCRG36ZIGIfI=' 'sha256-uIfaGcWk4oQobWBoQeKAZURfApa1vSSmyAEBrEZzqNI=' 'sha256-vv9IoKo7BSLbWcUHr3tNmfNVmm5L/9Cfn2H6LMk7/ow=' 'sha256-Fa4c8GCyr6L7Rc7MpWQeJxIIpCjUr2Nvlgu9actRYRs=';"><link rel="stylesheet" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/_astro/Base.BLXKxkH4.css">
+<style>.prose :is(ul,ol){margin:0 0 1.25em}.prose li+li{margin-top:.55em}.prose li>:is(ul,ol){margin:.45em 0 0}.prose .nobreak{white-space:nowrap}.prose pre{background:var(--paper-2);border:1px solid var(--rule);border-radius:var(--radius);font-family:var(--font-mono);color:var(--ink);tab-size:2;margin:1.75rem 0;padding:1rem 1.15rem;font-size:.85rem;line-height:1.6;overflow-x:auto}.prose pre code{font-size:inherit;color:inherit;background:0 0;border-radius:0;padding:0}.prose pre:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.prose table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;margin:1.75rem 0;font-size:.92rem;line-height:1.45}.prose th,.prose td{border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;padding:.55rem .9rem .55rem 0}.prose th:last-child,.prose td:last-child{padding-right:0}.prose thead th{border-bottom:2px solid var(--rule-strong);font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-size:.72rem;font-weight:500}.prose td code{white-space:nowrap}@media (width<=720px){.prose table{max-width:100%;display:block;overflow-x:auto}}.prose hr{border:0;border-top:1px solid var(--rule);margin:2.75rem 0}.prose blockquote>:last-child{margin-bottom:0}.prose blockquote cite,.prose blockquote footer{font-family:var(--font-mono);letter-spacing:.04em;color:var(--muted);margin-top:.5rem;font-size:.75rem;font-style:normal;display:block}.prose figure:not(.fig){margin:2rem 0}.prose figure:not(.fig) img{border:1px solid var(--rule);max-width:100%;height:auto;display:block}.prose img{max-width:100%;height:auto}.prose figure:not(.fig) figcaption{font-family:var(--font-sans);font-size:.88rem;line-height:1.55}.prose sup a[data-footnote-ref]{font-family:var(--font-mono);padding-inline:.1em;font-size:.75em;text-decoration:none}.prose .footnotes{border-top:1px solid var(--rule);color:var(--ink-2);margin-top:3rem;padding-top:1.25rem;font-size:.88rem;line-height:1.55}.prose .footnotes ol{padding-left:1.4em}.prose .footnotes li+li{margin-top:.4em}.prose .footnotes p{margin:0}.prose .data-footnote-backref{font-family:var(--font-mono);margin-left:.3em;text-decoration:none}.prose .refs ol{counter-reset:ref;color:var(--ink-2);margin:0;padding:0;font-size:.9rem;line-height:1.5;list-style:none}.prose .refs li{counter-increment:ref;padding-left:2.25rem;position:relative}.prose .refs li+li{margin-top:.7em}.prose .refs li:before{content:"[" counter(ref) "]";font-family:var(--font-mono);color:var(--muted);font-size:.75rem;position:absolute;top:.15em;left:0}.prose .refs a{overflow-wrap:anywhere}
+.post-title[data-astro-cid-7mn2gw7j]{max-width:24ch}.post-byline[data-astro-cid-7mn2gw7j]{font-family:var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);flex-wrap:wrap;gap:.25rem 1.25rem;margin:1.5rem 0 0;font-size:.75rem;display:flex}.post-layout[data-astro-cid-7mn2gw7j]{grid-template-columns:minmax(0,38rem) minmax(12rem,16rem);grid-template-areas:"body aside";justify-content:space-between;gap:2rem clamp(2.5rem,6vw,5rem);padding-block:clamp(2.5rem,6vw,4rem);display:grid}.post-body[data-astro-cid-7mn2gw7j]{grid-area:body;min-width:0}.post-prose[data-astro-cid-7mn2gw7j]{max-width:38rem}.post-aside[data-astro-cid-7mn2gw7j]{grid-area:aside}.aside-inner[data-astro-cid-7mn2gw7j]{top:calc(var(--header-h) + 1.5rem);gap:1.75rem;display:grid;position:sticky}.aside-label[data-astro-cid-7mn2gw7j]{font-family:var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .25rem;font-size:.7rem;font-weight:400;line-height:1.4}.aside-toc[data-astro-cid-7mn2gw7j],.aside-related[data-astro-cid-7mn2gw7j]{border-top:1px solid var(--rule);padding-top:1.25rem}.aside-toc[data-astro-cid-7mn2gw7j] ol[data-astro-cid-7mn2gw7j],.aside-related[data-astro-cid-7mn2gw7j] ul[data-astro-cid-7mn2gw7j]{gap:.55rem;margin:.5rem 0 0;padding:0;list-style:none;display:grid}.aside-toc[data-astro-cid-7mn2gw7j] ol[data-astro-cid-7mn2gw7j]{counter-reset:toc}.aside-toc[data-astro-cid-7mn2gw7j] li[data-astro-cid-7mn2gw7j]{counter-increment:toc;grid-template-columns:1.6rem minmax(0,1fr);font-size:.92rem;line-height:1.35;display:grid}.aside-toc[data-astro-cid-7mn2gw7j] li[data-astro-cid-7mn2gw7j]:before{content:counter(toc, decimal-leading-zero);font-family:var(--font-mono);color:var(--muted);font-size:.7rem;line-height:1.9}.aside-toc[data-astro-cid-7mn2gw7j] a[data-astro-cid-7mn2gw7j]{color:var(--ink-2);text-decoration:none}.aside-toc[data-astro-cid-7mn2gw7j] a[data-astro-cid-7mn2gw7j]:hover{color:var(--accent);text-decoration:underline}.aside-related[data-astro-cid-7mn2gw7j] li[data-astro-cid-7mn2gw7j]{font-size:.95rem;line-height:1.35}.aside-related[data-astro-cid-7mn2gw7j] li[data-astro-cid-7mn2gw7j] span[data-astro-cid-7mn2gw7j]{color:var(--muted);margin-top:.15rem;font-size:.85rem;display:block}.pager[data-astro-cid-7mn2gw7j]{border-top:1px solid var(--rule);grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:3rem;padding-block:2rem 1.5rem;display:grid}.pager-link[data-astro-cid-7mn2gw7j]{border:1px solid var(--rule);border-radius:var(--radius);align-content:start;gap:.2rem;padding:1rem 1.1rem;text-decoration:none;display:grid}.pager-link[data-astro-cid-7mn2gw7j]:hover{border-color:var(--accent)}.pager-next[data-astro-cid-7mn2gw7j]{text-align:right}.pager-dir[data-astro-cid-7mn2gw7j]{font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-size:.72rem}.pager-title[data-astro-cid-7mn2gw7j]{font-family:var(--font-display);text-transform:uppercase;color:var(--ink);font-size:1.4rem;line-height:1.2}@media (width<=900px){.post-layout[data-astro-cid-7mn2gw7j]{grid-template-columns:minmax(0,1fr);grid-template-areas:"body""aside"}.aside-inner[data-astro-cid-7mn2gw7j]{position:static}.aside-toc[data-astro-cid-7mn2gw7j],.post-aside[data-astro-cid-7mn2gw7j]:not(:has(.aside-related)){display:none}.aside-related[data-astro-cid-7mn2gw7j]{padding-top:1.5rem}}@media (width<=560px){.pager[data-astro-cid-7mn2gw7j]{grid-template-columns:minmax(0,1fr)}.pager-next[data-astro-cid-7mn2gw7j]{text-align:left}}
+</style></head>
+  <body data-astro-cid-hkbrpulz>
+    <a class="skip-link" href="#main" data-astro-cid-hkbrpulz>Skip to content</a>
+
+    <header class="site-header topbar" data-astro-cid-hkbrpulz>
+      <div data-astro-cid-hkbrpulz>
+        <div class="wrap topbar-inner" data-astro-cid-hkbrpulz>
+          <a class="brand" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/index.html" aria-label="Nissan Dutta, home" data-astro-cid-hkbrpulz>ND<span data-astro-cid-hkbrpulz>.</span></a>
+          <div class="topbar-tools" data-astro-cid-hkbrpulz>
+            
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark: switch to dark theme" data-astro-cid-hkbrpulz>
+              <span class="theme-label" aria-hidden="true" data-astro-cid-hkbrpulz><span class="tl-light" data-astro-cid-hkbrpulz>Dark</span><span class="tl-dark" data-astro-cid-hkbrpulz>Light</span></span>
+              <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" data-astro-cid-hkbrpulz>
+                <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" data-astro-cid-hkbrpulz></path>
+              </svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" data-astro-cid-hkbrpulz>
+                <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8" data-astro-cid-hkbrpulz></circle>
+                <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-hkbrpulz></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <nav class="wrap tabs-wrap" aria-label="Primary" data-astro-cid-hkbrpulz>
+        <ol class="tabs" data-astro-cid-hkbrpulz>
+          <li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>01</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>Home</span>
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>02</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>Work</span>
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/index.html" aria-current="page" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>03</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>Writing</span>
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/awards/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>04</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>Awards</span>
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/about/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>05</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>About</span>
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/cv/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>06</span>
+                  <span class="tab-label" data-astro-cid-hkbrpulz>CV</span>
+                </a>
+              </li>
+        </ol>
+    </nav>
+
+    
+
+    <main id="main" data-astro-cid-hkbrpulz>
+      
+  <article data-astro-cid-7mn2gw7j>
+    <header class="page-intro" data-astro-cid-7mn2gw7j>
+      <div class="wrap" data-astro-cid-7mn2gw7j>
+        <p class="crumbs" data-astro-cid-7mn2gw7j><a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/index.html" data-astro-cid-7mn2gw7j>Writing</a><span aria-hidden="true" data-astro-cid-7mn2gw7j>/</span><span data-astro-cid-7mn2gw7j>Research note</span></p>
+        <h1 class="post-title" data-astro-cid-7mn2gw7j>Reading inference engines from source</h1>
+        <p class="lede" data-astro-cid-7mn2gw7j>Notes on how vLLM, SGLang and TensorRT-LLM work around the memory-bandwidth bottleneck of autoregressive generation, and the questions I am following up.</p>
+        <p class="post-byline" data-astro-cid-7mn2gw7j>
+          <span data-astro-cid-7mn2gw7j>Nissan Dutta</span>
+          <time datetime="2026-12-10" data-astro-cid-7mn2gw7j>December 2026</time>
+          
+          <span data-astro-cid-7mn2gw7j>2 min read</span>
+        </p>
+      </div>
+    </header>
+
+    <div class="wrap post-layout" data-astro-cid-7mn2gw7j>
+      <div class="post-body" data-astro-cid-7mn2gw7j>
+        <div class="prose post-prose" data-astro-cid-7mn2gw7j>
+          <p>Autoregressive generation produces one token per forward pass. At small batch sizes, each pass is dominated by moving the weights and the KV cache through memory rather than by arithmetic, so generation is bound by memory bandwidth. Most of the ideas in modern serving engines are ways around that. I have been studying how <a href="https://github.com/vllm-project/vllm">vLLM</a>, <a href="https://github.com/sgl-project/sglang">SGLang</a> and <a href="https://github.com/NVIDIA/TensorRT-LLM">TensorRT-LLM</a> implement them by reading the source rather than the documentation.</p>
+<h2 id="what-im-looking-at">What I’m looking at</h2>
+<ul>
+<li><strong>Continuous batching.</strong> Scheduling at the level of individual decoding steps, so finished sequences leave the batch and new ones join without waiting for the whole batch to drain.</li>
+<li><strong>Paged KV cache.</strong> Storing the attention cache in fixed-size blocks, like virtual-memory pages, so memory is not reserved up front for the longest possible sequence, and requests with a common prefix can share blocks.</li>
+<li><strong>Speculative decoding.</strong> A cheap draft proposes several tokens and the target model verifies them in a single pass, with an acceptance rule that leaves the target’s output distribution unchanged.</li>
+<li><strong>Multi-token prediction.</strong> Training extra heads to predict several future tokens at once, which can also provide the draft for speculative decoding.</li>
+</ul>
+<p>On the training side, I mapped Andrej Karpathy’s <a href="https://github.com/karpathy/nanochat">nanochat</a> from source, including the Muon and NorMuon optimizers, sliding-window attention with its FlashAttention-3 and SDPA fallbacks, and value embeddings. That map is <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/nanochat-navigator/index.html"><span class="nobreak">nanochat-navigator</span></a>.</p>
+<h2 id="open-questions">Open questions</h2>
+<p>Three questions I am following up. The first is about KV-cache paging: how should pages be shared and evicted when many requests reuse long prefixes? The second is about multi-token prediction: how much of its speed-up survives under continuous batching at high load, when the GPU is already busy?</p>
+<p>The third is about reproducible serving benchmarks. Can a comparison between engines measure the engines rather than the setup? This is the evaluation question from <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/two-point-gain/index.html">the post on noise</a>, applied to systems.</p>
+<h2 id="background-reading">Background reading</h2>
+<div class="refs">
+<ol>
+<li>Yu et al., <em>Orca: A Distributed Serving System for Transformer-Based Generative Models</em>, OSDI 2022. Iteration-level scheduling.</li>
+<li>Kwon et al., <em>Efficient Memory Management for Large Language Model Serving with PagedAttention</em>, SOSP 2023. <a href="https://arxiv.org/abs/2309.06180">arXiv:2309.06180</a></li>
+<li>Leviathan, Kalman and Matias, <em>Fast Inference from Transformers via Speculative Decoding</em>, ICML 2023. <a href="https://arxiv.org/abs/2211.17192">arXiv:2211.17192</a></li>
+<li>Zheng et al., <em>SGLang: Efficient Execution of Structured Language Model Programs</em>, NeurIPS 2024. <a href="https://arxiv.org/abs/2312.07104">arXiv:2312.07104</a></li>
+<li>Gloeckle et al., <em>Better &amp; Faster Large Language Models via Multi-token Prediction</em>, ICML 2024. <a href="https://arxiv.org/abs/2404.19737">arXiv:2404.19737</a></li>
+</ol>
+</div>
+
+        </div>
+      </div>
+
+      <aside class="post-aside" aria-label="About this note" data-astro-cid-7mn2gw7j>
+        <div class="aside-inner" data-astro-cid-7mn2gw7j>
+          <nav class="aside-toc" aria-labelledby="toc-title" data-astro-cid-7mn2gw7j>
+                <p class="aside-label" id="toc-title" data-astro-cid-7mn2gw7j>
+                  Contents
+                </p>
+                <ol data-astro-cid-7mn2gw7j>
+                  <li data-astro-cid-7mn2gw7j>
+                      <a href="#what-im-looking-at" data-astro-cid-7mn2gw7j>What I’m looking at</a>
+                    </li><li data-astro-cid-7mn2gw7j>
+                      <a href="#open-questions" data-astro-cid-7mn2gw7j>Open questions</a>
+                    </li><li data-astro-cid-7mn2gw7j>
+                      <a href="#background-reading" data-astro-cid-7mn2gw7j>Background reading</a>
+                    </li>
+                </ol>
+              </nav>
+
+          <section class="aside-related" aria-labelledby="related-title" data-astro-cid-7mn2gw7j>
+                <h2 class="aside-label" id="related-title" data-astro-cid-7mn2gw7j>
+                  Related work
+                </h2>
+                <ul data-astro-cid-7mn2gw7j>
+                  <li data-astro-cid-7mn2gw7j>
+                      <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/nanochat-navigator/index.html" data-astro-cid-7mn2gw7j>nanochat-navigator</a>
+                      <span data-astro-cid-7mn2gw7j>A source-level architecture map of Karpathy’s nanochat</span>
+                    </li>
+                </ul>
+              </section>
+        </div>
+      </aside>
+    </div>
+
+    <div class="wrap" data-astro-cid-7mn2gw7j>
+      
+      <nav class="pager" aria-label="More writing" data-astro-cid-7mn2gw7j>
+        <a class="pager-link" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/two-point-gain/index.html" rel="prev" data-astro-cid-7mn2gw7j>
+              <span class="pager-dir" data-astro-cid-7mn2gw7j>← Previous</span>
+              <span class="pager-title" data-astro-cid-7mn2gw7j>Is a two-point gain on 250 items real?</span>
+            </a>
+        <a class="pager-link pager-next" href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/silent-failover/index.html" rel="next" data-astro-cid-7mn2gw7j>
+              <span class="pager-dir" data-astro-cid-7mn2gw7j>Next →</span>
+              <span class="pager-title" data-astro-cid-7mn2gw7j>Silent failover is a benchmark bug</span>
+            </a>
+      </nav>
+    </div>
+  </article>
+
+    </main>
+
+    <footer class="site-footer" data-astro-cid-hkbrpulz>
+      <div class="wrap" data-astro-cid-hkbrpulz>
+        <div class="footer-inner" data-astro-cid-hkbrpulz>
+          <div data-astro-cid-hkbrpulz>
+            <p class="footer-name" data-astro-cid-hkbrpulz>Nissan Dutta</p>
+            <p class="footer-tag" data-astro-cid-hkbrpulz>Statistical evaluation · Inference systems · Physical AI</p>
+            <p class="footer-mail" data-astro-cid-hkbrpulz><a href="mailto:nissandutta1@gmail.com" data-astro-cid-hkbrpulz>nissandutta1@gmail.com<span aria-hidden="true" data-astro-cid-hkbrpulz> ↗</span></a></p>
+          </div>
+          <ul class="footer-links" aria-label="Find me elsewhere" data-astro-cid-hkbrpulz>
+            <li data-astro-cid-hkbrpulz>
+                  <a href="https://www.linkedin.com/in/nissan-dutta" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+        <rect width="24" height="24" rx="5" fill="#0A66C2" data-astro-cid-g5kwm3ld></rect>
+        <rect x="5.2" y="9.4" width="3" height="9.4" fill="#fff" data-astro-cid-g5kwm3ld></rect>
+        <circle cx="6.7" cy="6.4" r="1.75" fill="#fff" data-astro-cid-g5kwm3ld></circle>
+        <path d="M10.6 9.4h2.9v1.3c.5-.9 1.6-1.6 3.2-1.6 3 0 3.6 2 3.6 4.5v5.2h-3v-4.6c0-1.1 0-2.5-1.5-2.5s-1.8 1.2-1.8 2.4v4.7h-3z" fill="#fff" data-astro-cid-g5kwm3ld></path>
+      
+  
+  
+  
+  
+  
+</svg>
+                    <span data-astro-cid-hkbrpulz>LinkedIn</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li><li data-astro-cid-hkbrpulz>
+                  <a href="https://x.com/NissanDutta2" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+  
+        <rect width="24" height="24" rx="5" fill="#000" data-astro-cid-g5kwm3ld></rect>
+        <path d="M6 5.5h3.6l9 13H15z" fill="#fff" data-astro-cid-g5kwm3ld></path>
+        <path d="M17.6 5.5h1.6l-5.6 6.4-.9-1.2zM6.2 18.5l5.4-6.2.9 1.2-4.7 5z" fill="#fff" data-astro-cid-g5kwm3ld></path>
+      
+  
+  
+  
+  
+</svg>
+                    <span data-astro-cid-hkbrpulz>X</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li><li data-astro-cid-hkbrpulz>
+                  <a href="https://scholar.google.com/citations?user=Q9a_2ioAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+  
+  
+        <rect width="24" height="24" rx="5" fill="#4285F4" data-astro-cid-g5kwm3ld></rect>
+        <path d="M12 4.5 3.5 11h17z" fill="#fff" data-astro-cid-g5kwm3ld></path>
+        <circle cx="12" cy="15.2" r="4.3" fill="#fff" data-astro-cid-g5kwm3ld></circle>
+        <circle cx="12" cy="15.2" r="2.4" fill="#A0C3FF" data-astro-cid-g5kwm3ld></circle>
+      
+  
+  
+  
+</svg>
+                    <span data-astro-cid-hkbrpulz>Google Scholar</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li><li data-astro-cid-hkbrpulz>
+                  <a href="https://github.com/Nissan-Dutta" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+  
+  
+  
+        <rect width="24" height="24" rx="5" fill="#181717" data-astro-cid-g5kwm3ld></rect>
+        <path transform="translate(4 4)" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" fill="#fff" data-astro-cid-g5kwm3ld></path>
+      
+  
+  
+</svg>
+                    <span data-astro-cid-hkbrpulz>GitHub</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li><li data-astro-cid-hkbrpulz>
+                  <a href="https://huggingface.co/NISSAN2005DUTTA" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+  
+  
+  
+  
+        <rect width="24" height="24" rx="5" fill="#FFF4CC" data-astro-cid-g5kwm3ld></rect>
+        <circle cx="12" cy="11.5" r="7.5" fill="#FFD21E" data-astro-cid-g5kwm3ld></circle>
+        <ellipse cx="9.3" cy="9.8" rx="1.1" ry="1.3" fill="#3A3B45" data-astro-cid-g5kwm3ld></ellipse>
+        <ellipse cx="14.7" cy="9.8" rx="1.1" ry="1.3" fill="#3A3B45" data-astro-cid-g5kwm3ld></ellipse>
+        <path d="M8.6 12.9c.8 1.9 2 2.8 3.4 2.8s2.6-.9 3.4-2.8z" fill="#3A3B45" data-astro-cid-g5kwm3ld></path>
+        <path d="M10.3 14.8c.5.5 1 .8 1.7.8s1.2-.3 1.7-.8c-.5-.3-1.1-.4-1.7-.4s-1.2.1-1.7.4z" fill="#F4544E" data-astro-cid-g5kwm3ld></path>
+        <ellipse cx="5.6" cy="16.8" rx="2.2" ry="1.7" fill="#FF9D0B" data-astro-cid-g5kwm3ld></ellipse>
+        <ellipse cx="18.4" cy="16.8" rx="2.2" ry="1.7" fill="#FF9D0B" data-astro-cid-g5kwm3ld></ellipse>
+      
+  
+</svg>
+                    <span data-astro-cid-hkbrpulz>Hugging Face</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li><li data-astro-cid-hkbrpulz>
+                  <a href="https://www.lesswrong.com/users/nissan-dutta" target="_blank" rel="noopener noreferrer me" data-astro-cid-hkbrpulz>
+                    <svg class="social-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" data-astro-cid-g5kwm3ld>
+  
+  
+  
+  
+  
+  
+        <rect width="24" height="24" rx="5" fill="#5F9B65" data-astro-cid-g5kwm3ld></rect>
+        <text x="12" y="16.4" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11" font-weight="700" letter-spacing="-0.6" fill="#fff" data-astro-cid-g5kwm3ld>LW</text>
+      
+</svg>
+                    <span data-astro-cid-hkbrpulz>LessWrong</span>
+                    <span class="footer-arrow" aria-hidden="true" data-astro-cid-hkbrpulz>↗</span>
+                  </a>
+                </li>
+          </ul>
+        </div>
+        <ol class="footer-tabs" data-astro-cid-hkbrpulz>
+          <li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>01</span> Home
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/work/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>02</span> Work
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/writing/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>03</span> Writing
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/awards/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>04</span> Awards
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/about/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>05</span> About
+                </a>
+              </li><li data-astro-cid-hkbrpulz>
+                <a href="/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/cv/index.html" data-astro-cid-hkbrpulz>
+                  <span class="tab-num" data-astro-cid-hkbrpulz>06</span> CV
+                </a>
+              </li>
+        </ol>
+        <p class="footer-meta" data-astro-cid-hkbrpulz>
+          © 2026 Nissan Dutta. Built with Astro and hosted on GitHub Pages.
+          
+        </p>
+      </div>
+    </footer>
+
+    <script type="module">var e=document.querySelector(`[data-theme-toggle]`),t=document.documentElement,n=t=>e?.setAttribute(`aria-label`,t===`dark`?`Light: switch to light theme`:`Dark: switch to dark theme`);n(t.dataset.theme??`light`),e?.addEventListener(`click`,()=>{let e=t.dataset.theme===`dark`?`light`:`dark`;t.dataset.theme=e,n(e);try{localStorage.setItem(`theme`,e)}catch{}});</script>
+  </body>
+</html>
