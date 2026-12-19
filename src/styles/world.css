@@ -427,10 +427,9 @@
   width: min(var(--wrap), 100% - 2 * var(--gutter));
   margin-inline: auto;
   padding: clamp(1.1rem, 3.2vw, 2.2rem);
-  background: color-mix(in srgb, var(--paper) 95%, transparent);
-  border: 2px solid var(--ink);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  /* Solid paper: the sky shows around the sheets, never through them. */
+  background: var(--paper);
+  border: 2px solid var(--rule-strong);
 }
 
 .vista[hidden] + .sheet,
@@ -446,8 +445,9 @@
   --vista-t: 0;
 }
 
+/* A place with fewer spots than the page has vistas: the extra ones go entirely. */
 .vista[hidden] {
-  display: none;
+  display: none !important;
 }
 
 /* The first window: short enough that the name, thesis and photo below it fit on the first screen. */
@@ -486,7 +486,7 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
   max-width: calc(100% - 2 * var(--gutter));
   padding: 0.35rem 0.6rem;
   background: var(--paper);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--rule-strong);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.06em;
@@ -495,17 +495,18 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
   transition: opacity 0.45s ease;
 }
 
-.vista-tag [data-vista-num],
-.vista-sep {
-  color: var(--accent);
-}
-
 .vista-place {
   color: var(--muted);
 }
 
 .vista-place::before {
   content: '— ';
+}
+
+/* Never a dash on its own. */
+[data-vista-name]:empty,
+[data-vista-name]:empty + .vista-place {
+  display: none;
 }
 
 /* ---------------------------------------------------------------- place switcher */
@@ -520,9 +521,9 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
   align-items: center;
   gap: 0.5rem;
   min-height: 40px;
-  width: min(40vw, 23rem);
+  width: min(44vw, 23rem);
   padding: 0 0.7rem;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--rule-strong);
   background: var(--paper);
   color: var(--ink);
   font: inherit;
@@ -582,16 +583,17 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
   rotate: 180deg;
 }
 
+/* As wide as the button above it, both edges lined up with it. */
 .ps-panel {
   position: absolute;
+  left: 0;
   right: 0;
   top: calc(100% + 8px);
   z-index: 60;
-  width: min(25rem, calc(100vw - 2 * var(--gutter)));
   padding: 0.9rem;
   background: var(--paper);
-  border: 2px solid var(--ink);
-  box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 85%, transparent);
+  border: 2px solid var(--rule-strong);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--rule-strong) 85%, transparent);
 }
 
 .ps-title,
@@ -614,7 +616,7 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
   list-style: none;
   margin: 0.6rem 0 0;
   padding: 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule-strong);
 }
 
 .ps-option {
@@ -685,6 +687,12 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
     max-width: 52vw;
   }
 
+  /* The button is narrow here, so the list keeps its right edge on the button's and opens leftwards. */
+  .ps-panel {
+    left: auto;
+    width: min(22rem, calc(100vw - 2 * var(--gutter)));
+  }
+
   .ps-name {
     flex: 0 1 auto;
     min-width: 0;
@@ -708,7 +716,6 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
     border: 0;
     padding: 0;
     background: none;
-    backdrop-filter: none;
   }
 }
 

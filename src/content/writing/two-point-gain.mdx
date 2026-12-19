@@ -17,10 +17,8 @@ The standard error of one accuracy measured on 250 items is √(0.76 × 0.24 / 2
 Independence is the wrong model, though. Both checkpoints answered the same 250 items, and an item that is hard for one is usually hard for the other. A paired comparison uses that: only the items where the two models disagree carry information about which is better. With a correlation of 0.65 between the two models’ item-level correctness, the paired interval shrinks to −2.4 to +6.4 points (p = 0.37). Narrower, and still not a result. Fig. 1 shows both intervals. Detecting a true two-point gain with 80% power at that correlation would take about 2,400 items.
 
 <PairedCiFigure n={250} pA={0.76} pB={0.78} rho={0.65} number={1}>
-  The worked example: a two-point gain on 250 items (76% to 78%) with item-level correlation ρ = 0.65. Treated as two independent samples, the 95% interval runs from −5.4 to +9.4 points; analyzed as a paired comparison, it narrows to −2.4 to +6.4 points and still crosses zero. Computed with the normal approximation used in the [simulator](/#simulator); illustrative inputs, not a benchmark result.
+  Unpaired and paired 95% intervals for the same two-point gain. Both cross zero. Normal approximation, as in the [simulator](/#simulator), where you can change the inputs; illustrative numbers, not a benchmark result.
 </PairedCiFigure>
-
-You can change these numbers in the [simulator](/#simulator).
 
 ## What helps
 
@@ -30,6 +28,6 @@ Third, respect clusters. Turns of one conversation, or variants generated from o
 
 ## What I’m building
 
-Most public AI leaderboards, and the deep mutational scanning (DMS) benchmarks used to compare protein models, rank models by point estimates without power analysis or cluster-robust standard errors. With Bhone Myint Myat, a mathematician at the University of Chicago, I am building [EvalCI](/work/evalci/), which puts these tests into CI, and [genesis](/work/genesis/), which measures rank uncertainty on the ProteinGym DMS leaderboard. The aim is that model releases and scientific benchmarks are gated by paired hypothesis tests rather than single-seed luck.
+Most public AI leaderboards, and the deep mutational scanning (DMS) benchmarks used to compare protein models, rank models by point estimates without power analysis or cluster-robust standard errors. With Bhone Myint Myat, a mathematics student at the University of Chicago, I co-founded [EvalCI](/work/evalci/), which puts these tests into CI, and we are building [Genesis](/work/genesis/), which measures rank uncertainty on the ProteinGym DMS leaderboard. The aim is that model releases are gated by paired hypothesis tests rather than single-seed luck, and that scientific benchmarks report their uncertainty.
 
-Next on my list: reanalyzing comparisons published at NeurIPS, and predictive evaluation.
+The same tests can be run after the fact, too. I plan to reanalyze comparisons published at NeurIPS this way, and then to look at predictive evaluation.

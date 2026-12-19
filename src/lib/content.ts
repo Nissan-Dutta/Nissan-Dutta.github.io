@@ -16,7 +16,14 @@ export async function getPosts(): Promise<Post[]> {
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.data.title.localeCompare(b.data.title));
 }
 
-export function formatDate(date: Date, style: 'long' | 'short' = 'long'): string {
+/**
+ * 'long': December 10, 2026. 'short': Dec 10, 2026.
+ * 'month': December 2026, the site's format for posts (the day adds little to a research note).
+ */
+export function formatDate(date: Date, style: 'long' | 'short' | 'month' = 'long'): string {
+  if (style === 'month') {
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+  }
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
     month: style === 'long' ? 'long' : 'short',

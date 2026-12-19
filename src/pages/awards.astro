@@ -1,59 +1,51 @@
 ---
 // Awards, scholarships and grants, grouped, newest first within each group.
 // The list itself lives in src/data/awards.ts; edit it there.
+// Each row: the year in a left column (left empty when unknown), then title · amount, who gave it, and one line of detail.
 import Base from '../layouts/Base.astro';
-import { tabPosition } from '../config';
 import { awardGroups, awardsIn, isExternal } from '../data/awards';
-import { pad } from '../lib/content';
 
-const position = tabPosition('/awards/');
 const groups = awardGroups.map((g) => ({ ...g, items: awardsIn(g.id) })).filter((g) => g.items.length > 0);
-// Entries are numbered once across the whole page, group after group.
-let n = 0;
-const numbered = groups.map((g) => ({ ...g, items: g.items.map((a) => ({ ...a, num: pad(++n) })) }));
 ---
 
 <Base
   title="Awards"
   description="Scholarships, competition results and grants: Davis-UWC Dare to Dream Scholar, CERN Beamline for Schools and more."
 >
-  <header class="page-intro">
+  <header class="page-intro aw-intro">
     <div class="wrap">
-      {position && <p class="kicker">{position}</p>}
-      <h1>Awards</h1>
-      <p class="lede">Scholarships, competitions and grants. Newest first within each group.</p>
-      <nav class="aw-jump" aria-label="Award groups">
-        <ol>
-          {
-            numbered.map((g, i) => (
-              <li>
-                <a href={`#${g.id}`}>
-                  <span class="aw-jump-num">{pad(i + 1)}</span> {g.title}
-                </a>
-              </li>
-            ))
-          }
-        </ol>
-      </nav>
+      <p class="kicker">Awards</p>
+      <h1>Honors and grants</h1>
+      <p class="lede">Scholarships, competition results and recognition for service work.</p>
+      {
+        groups.length > 1 && (
+          <nav class="aw-jump" aria-label="Award groups">
+            <ul>
+              {groups.map((g) => (
+                <li>
+                  <a href={`#${g.id}`}>{g.title}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
     </div>
   </header>
 
   {
-    numbered.map((g, i) => (
+    groups.map((g) => (
       <section class="aw-group" id={g.id} aria-labelledby={`${g.id}-title`}>
         <div class="wrap">
           <div class="aw-head">
-            <p class="aw-kicker">
-              {pad(i + 1)} / {g.kicker}
-            </p>
+            {g.kicker && <p class="aw-kicker">{g.kicker}</p>}
             <h2 id={`${g.id}-title`}>{g.title}</h2>
           </div>
-          <ol class="aw-list">
+          <ul class="aw-list">
             {g.items.map((a) => (
               <li class="aw-item">
-                <p class="aw-num" aria-hidden="true">{a.num}</p>
+                <p class="aw-year">{a.year && <time datetime={String(a.year)}>{a.year}</time>}</p>
                 <div class="aw-body">
-                  {a.year && <p class="aw-year">{a.year}</p>}
                   <h3 class="aw-title">
                     {a.href ? (
                       isExternal(a.href) ? (
@@ -74,7 +66,7 @@ const numbered = groups.map((g) => ({ ...g, items: g.items.map((a) => ({ ...a, n
                 </div>
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
       </section>
     ))
@@ -82,7 +74,13 @@ const numbered = groups.map((g) => ({ ...g, items: g.items.map((a) => ({ ...a, n
 </Base>
 
 <style>
-  .aw-jump ol {
+  /* The first group's 2px rule is the only line between the intro and the list. */
+  .aw-intro {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .aw-jump ul {
     list-style: none;
     padding: 0;
     margin: 1.75rem 0 0;
@@ -94,10 +92,9 @@ const numbered = groups.map((g) => ({ ...g, items: g.items.map((a) => ({ ...a, n
   .aw-jump a {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
     min-height: 44px;
     padding: 0.5rem 0.85rem;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--rule-strong);
     border-radius: var(--radius);
     font-family: var(--font-mono);
     font-size: 0.78rem;
@@ -113,15 +110,6 @@ const numbered = groups.map((g) => ({ ...g, items: g.items.map((a) => ({ ...a, n
     color: var(--paper);
   }
 
-  .aw-jump-num {
-    color: var(--muted);
-  }
-
-  .aw-jump a:hover .aw-jump-num,
-  .aw-jump a:focus-visible .aw-jump-num {
-    color: inherit;
-  }
-
   .aw-group {
     padding-block: clamp(2.5rem, 6vw, 4rem) 0;
     scroll-margin-top: calc(var(--header-h) + 1rem);
@@ -132,13 +120,12 @@ const numbered = groups.map((g) => ({ ...g, items: g.items.map((a) => ({ ...a, n
   }
 
   .aw-head {
-    border-top: 2px solid var(--ink);
+    border-top: 2px solid var(--rule-strong);
     padding-top: 0.9rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.5rem;
   }
 
   .aw-kicker,
-  .aw-num,
   .aw-year {
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -161,10 +148,11 @@ const numbered = groups.map((g) => ({ ...g, items: g.items.map((a) => ({ ...a, n
     margin: 0;
   }
 
+  /* Year in its own column, as on a CV; the body keeps a readable width. */
   .aw-item {
     display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-    gap: 0 1rem;
+    grid-template-columns: 5rem minmax(0, 46rem);
+    gap: 0 1.5rem;
     padding-block: 1.1rem;
     border-top: 1px solid var(--rule);
   }
@@ -173,16 +161,9 @@ const numbered = groups.map((g) => ({ ...g, items: g.items.map((a) => ({ ...a, n
     border-top: 0;
   }
 
-  .aw-num {
-    margin: 0.3rem 0 0;
-  }
-
-  .aw-body {
-    max-width: 46rem;
-  }
-
   .aw-year {
-    margin: 0 0 0.25rem;
+    margin: 0.4rem 0 0;
+    font-size: 0.8rem;
     color: var(--ink);
   }
 
@@ -191,21 +172,8 @@ const numbered = groups.map((g) => ({ ...g, items: g.items.map((a) => ({ ...a, n
     margin: 0;
   }
 
-  .aw-title a {
-    color: inherit;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.2em;
-  }
-
-  .aw-title a:hover {
-    color: var(--accent);
-  }
-
   .aw-amount {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: 0.95rem;
-    color: var(--accent);
+    white-space: nowrap;
   }
 
   .aw-org {
@@ -220,17 +188,18 @@ const numbered = groups.map((g) => ({ ...g, items: g.items.map((a) => ({ ...a, n
   }
 
   @media (max-width: 560px) {
+    /* Three short groups don't need jump links on a phone. */
+    .aw-jump {
+      display: none;
+    }
+
     .aw-item {
-      grid-template-columns: 2.25rem minmax(0, 1fr);
-      gap: 0 0.6rem;
+      grid-template-columns: 3rem minmax(0, 1fr);
+      gap: 0 0.75rem;
     }
 
-    .aw-jump a {
-      width: 100%;
-    }
-
-    .aw-jump li {
-      flex: 1 1 100%;
+    .aw-title {
+      font-size: 1.12rem;
     }
   }
 </style>

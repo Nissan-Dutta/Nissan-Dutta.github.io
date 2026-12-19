@@ -5,8 +5,8 @@
 // 1. Add an object to `awards` below with a `title` and a `group` (one of the ids in `awardGroups`).
 // 2. Fill in only what you know. `org`, `amount`, `year`, `detail` and `href` are optional;
 //    anything left out is simply not shown (never write "TBD" or leave an empty string).
-// 3. `year` is a number (e.g. 2023). Within a group, dated awards are listed newest first,
-//    undated ones after them, otherwise in the order written here.
+// 3. `year` is a number (e.g. 2023) and fills the page's left column. Within a group, dated
+//    awards are listed newest first, undated ones after them, otherwise in the order written here.
 // 4. `href` may be a page on this site ('/work/cern-mwpc/') or a full https:// address;
 //    full addresses open in a new tab and get a ↗.
 // To add a whole new group, add it to `awardGroups` (the order there is the page order).
@@ -14,8 +14,8 @@
 export interface AwardGroup {
   /** Used as the in-page anchor, e.g. /awards/#scholarships. */
   id: string;
-  /** Small mono label above the group heading. */
-  kicker: string;
+  /** Optional small mono label above the group heading; leave it out for none. */
+  kicker?: string;
   /** The group heading. */
   title: string;
 }
@@ -73,7 +73,7 @@ export const awards: Award[] = [
     title: 'Global STEM Alliance Young Researcher',
     group: 'competitions',
     org: 'New York Academy of Sciences',
-    detail: 'Took over team leadership mid-project',
+    detail: 'Led the research team',
   },
 
   // Community & grants
@@ -85,9 +85,8 @@ export const awards: Award[] = [
       'For a computer lab serving 300+ students at the Basudeb Orphanage, through STEM X, the STEM club I founded at UWC Maastricht',
   },
   {
-    title: 'Duke of Edinburgh’s International Award',
+    title: 'Duke of Edinburgh’s International Award, Gold',
     group: 'community',
-    detail: 'Gold',
   },
 ];
 

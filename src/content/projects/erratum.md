@@ -3,7 +3,7 @@ title: Erratum
 subtitle: Arithmetic and numerical claim verification for scientific papers
 category: eval
 status: Shipped
-summary: Automated auditing of arithmetic, statistical claims and numerical consistency in scientific papers.
+summary: Finds arithmetic slips, mismatched tables and contradictory numbers in papers and benchmark reports, with a pipeline and a live web verifier.
 stack: [Python]
 links:
   - label: Repository
@@ -16,4 +16,4 @@ featured: true
 order: 10
 ---
 
-Scientific papers and benchmark reports often contain subtle arithmetic errors, mismatched summary tables or inconsistent numerical claims that slip past peer review. I built a verification pipeline and a web interface that check numerical claims and internal arithmetic consistency across a document. The code and a live verifier are both public.
+Errors like these often slip past peer review. I built a verification pipeline and a web interface that check each numerical claim in a document against its own arithmetic and the rest of the document’s numbers.

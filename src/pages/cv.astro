@@ -1,5 +1,6 @@
 ---
-// A plain, printable CV built from the same data as the About page, so the two never disagree.
+// A plain, printable CV. Roles, education and skills come from src/data/cv.ts (the About page lists the
+// same roles one line each); honors from src/data/awards.ts.
 // "Save as PDF" uses the browser's own print dialog; print styles hide the site chrome.
 import Base from '../layouts/Base.astro';
 import { links, now, site } from '../config';
@@ -15,28 +16,38 @@ const host = (url: string) =>
     .replace(/^https?:\/\//, '')
     .replace(/^www\./, '')
     .replace(/\/$/, '');
+/** Every date range on the CV in years only, as in src/data/cv.ts: 'Sep 2023 – May 2024' becomes '2023 – 2024'. */
+const years = (period: string) =>
+  period.replace(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(?=\d{4})/g, '');
+/** Honors as one line each: title · amount, then year · detail, then who gave it, all with the same separator. */
+const honorLine = (h: (typeof honors)[number]) => ({
+  title: h.amount ? `${h.title} · ${h.amount}` : h.title,
+  main: [h.year, h.detail].filter(Boolean).join(' · '),
+  org: h.org,
+});
 ---
 
 <Base title="CV" description="Nissan Dutta's CV: statistical LLM evaluation, inference systems and physics.">
   <div class="wrap cv-wrap">
     <article class="cv">
       <header class="cv-head">
-        <div>
-          <h1>Nissan Dutta</h1>
-          <p class="cv-role">Statistical LLM evaluation · Inference systems · Physical AI</p>
-          {site.location && <p class="cv-loc">{site.location}</p>}
-        </div>
-        <p class="cv-contact">
-          <a href={`mailto:${site.email}`}>{site.email}</a><br />
-          <a href={site.url}>{host(site.url)}</a><br />
-          <a href={links.github}>{host(links.github)}</a><br />
-          <a href={links.linkedin}>{host(links.linkedin)}</a>
-        </p>
+        <h1>Nissan Dutta</h1>
+        <p class="cv-role">Statistical LLM evaluation · Inference systems · Physical AI</p>
+        {site.location && <p class="cv-loc">{site.location}</p>}
       </header>
 
-      <p class="cv-print">
-        <button type="button" class="btn btn-ghost" data-print>Save as PDF</button>
-      </p>
+      {/* On wide screens this sits in the right-hand column and stays in view; in print it is the contact block. */}
+      <aside class="cv-side" aria-label="Contact">
+        <ul class="cv-contact">
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={site.url}>{host(site.url)}</a></li>
+          <li><a href={links.github}>{host(links.github)}</a></li>
+          <li><a href={links.linkedin}>{host(links.linkedin)}</a></li>
+        </ul>
+        <p class="cv-print">
+          <button type="button" class="btn btn-ghost" data-print>Save as PDF</button>
+        </p>
+      </aside>
 
       <section>
         <h2>Research interests</h2>
@@ -50,7 +61,7 @@ const host = (url: string) =>
             <div class="row">
               <p class="what">
                 <span><strong>{s.name}</strong>, {s.place}</span>
-                {s.period && <span class="when">{s.period}</span>}
+                {s.period && <span class="when">{years(s.period)}</span>}
               </p>
               <p>{s.award}</p>
               {s.detail && <p class="detail">{s.detail}</p>}
@@ -66,7 +77,7 @@ const host = (url: string) =>
             <div class="row">
               <p class="what">
                 <span><strong>{r.org}</strong>, {r.role}</span>
-                {r.period && <span class="when">{r.period}</span>}
+                {r.period && <span class="when">{years(r.period)}</span>}
               </p>
               <p class="detail">{r.place}</p>
               <ul>
@@ -89,7 +100,7 @@ const host = (url: string) =>
               <div class="row">
                 <p class="what">
                   <span><strong>{p.data.title}</strong>, {p.data.subtitle}</span>
-                  {p.data.period && <span class="when">{p.data.period}</span>}
+                  {p.data.period && <span class="when">{years(p.data.period)}</span>}
                 </p>
                 <p>{p.data.result ?? p.data.summary}</p>
                 {(code || doc) && (
@@ -114,7 +125,9 @@ const host = (url: string) =>
             <div class="row">
               <p class="what">
                 <a href={`/writing/${post.id}/`}>{post.data.title}</a>
-                <span class="when">{formatDate(post.data.date, 'short')}</span>
+                <span class="when">
+                  <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, 'month')}</time>
+                </span>
               </p>
             </div>
           ))
@@ -125,15 +138,10 @@ const host = (url: string) =>
         <h2>Honors</h2>
         <ul class="plain">
           {
-            honors.map((h) => (
+            honors.map(honorLine).map((h) => (
               <li>
-                <strong>
-                  {h.title}
-                  {h.amount && <> · {h.amount}</>}
-                </strong>
-                {h.year && <>, {h.year}</>}
-                {h.detail && <>. {h.detail}</>}
-                {h.org && <span class="detail"> · {h.org}</span>}
+                {/* Kept on one line: a line break here would put a space before the separator. */}
+                <strong>{h.title}</strong>{h.main && <span>{` · ${h.main}`}</span>}{h.org && <span class="detail">{` · ${h.org}`}</span>}
               </li>
             ))
           }
@@ -163,22 +171,55 @@ const host = (url: string) =>
 </script>
 
 <style>
-  /* The CV sits on the site's left edge, at a readable width. Sizes inside are in em so
-     print (10pt body) scales every part together. */
+  /* One readable column, with contact and Save as PDF in a narrow right-hand column on wide
+     screens (stacked under the name on smaller ones). Sizes inside are in em so print
+     (10pt body) scales every part together. */
   .cv {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     max-width: 46rem;
     padding-block: clamp(2.5rem, 6vw, 4rem) 3rem;
     font-size: 0.97rem;
   }
 
   .cv-head {
+    padding-bottom: 1em;
+    border-bottom: 2px solid var(--rule-strong);
+  }
+
+  .cv-side {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    align-items: end;
-    gap: 1em 2em;
-    padding-bottom: 1em;
-    border-bottom: 2px solid var(--ink);
+    gap: 0.75rem 2rem;
+    padding-top: 1rem;
+  }
+
+  @media (min-width: 1000px) {
+    .cv {
+      grid-template-columns: minmax(0, 46rem) minmax(13rem, 16rem);
+      justify-content: space-between;
+      column-gap: clamp(2.5rem, 5vw, 4rem);
+      max-width: none;
+    }
+
+    .cv > * {
+      grid-column: 1;
+    }
+
+    /* Spans the column's rows so it can stay in view while the CV scrolls. */
+    .cv > .cv-side {
+      grid-column: 2;
+      grid-row: 1 / span 12;
+      align-self: start;
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+      display: grid;
+      gap: 1.25rem;
+      padding-top: 0.6rem;
+      border-top: 2px solid var(--rule-strong);
+    }
   }
 
   .cv h1 {
@@ -197,16 +238,21 @@ const host = (url: string) =>
     font-size: 0.92em;
   }
 
-  .cv-contact {
+  .cv ul.cv-contact {
+    list-style: none;
+    padding: 0;
     margin: 0;
     font-family: var(--font-mono);
     font-size: 0.82em;
-    line-height: 1.6;
-    text-align: right;
+    line-height: 1.7;
+  }
+
+  .cv .cv-contact li {
+    margin: 0;
   }
 
   .cv-print {
-    margin: 1rem 0 0;
+    margin: 0;
   }
 
   .cv h2 {
@@ -218,7 +264,7 @@ const host = (url: string) =>
     color: var(--ink);
     margin: 1.9em 0 0.6em;
     padding-bottom: 0.3em;
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 2px solid var(--rule-strong);
   }
 
   .cv p {
@@ -230,21 +276,22 @@ const host = (url: string) =>
     break-inside: avoid;
   }
 
-  /* Title on the left, dates on the right; no date, no gap. */
+  /* Title on the left, dates in a fixed right-hand column, so every date lines up however
+     long the title is. On phones the date goes on its own line under the title, every time. */
   .what {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8.5rem;
     align-items: baseline;
     gap: 0 1em;
     color: var(--ink);
   }
 
   .when {
-    flex: none;
+    grid-column: 2;
     font-family: var(--font-mono);
     font-size: 0.8em;
     color: var(--muted);
+    text-align: right;
     white-space: nowrap;
   }
 
@@ -275,7 +322,12 @@ const host = (url: string) =>
   }
 
   @media (max-width: 560px) {
-    .cv-contact {
+    .what {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .when {
+      grid-column: 1;
       text-align: left;
     }
   }
@@ -291,10 +343,43 @@ const host = (url: string) =>
       max-width: none;
     }
 
+    /* Name on the left, contact on the right, both above one rule; then the sections full width. */
     .cv {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 2em;
       padding: 0;
       max-width: none;
       font-size: 10pt;
+    }
+
+    .cv > * {
+      grid-column: 1 / -1;
+    }
+
+    .cv > .cv-head {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .cv > .cv-side {
+      grid-column: 2;
+      grid-row: 1;
+      position: static;
+      display: block;
+      padding: 0 0 1em;
+      border-top: 0;
+      border-bottom: 2px solid var(--rule-strong);
+      text-align: right;
+    }
+
+    .what {
+      grid-template-columns: minmax(0, 1fr) 8.5rem;
+    }
+
+    .when {
+      grid-column: 2;
+      text-align: right;
     }
 
     .cv h1 {

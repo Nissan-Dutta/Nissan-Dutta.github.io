@@ -15,7 +15,7 @@ const drawing = maastricht();
       <p class="kicker">Error 404</p>
       <h1>Page not found</h1>
       <p class="lede">Nothing lives at this address. It may have moved when the site was rebuilt.</p>
-      <p class="lost-home"><a class="btn" href="/">Back to the home page <span aria-hidden="true">→</span></a></p>
+      <p class="lost-home"><a class="btn btn-accent" href="/">Back to the home page <span aria-hidden="true">→</span></a></p>
       <figure class="lost-art">
         <div class="lost-window" aria-hidden="true">
           <svg class="skyline is-active" data-phase="day" viewBox={VIEWBOX} preserveAspectRatio="xMidYMax slice" set:html={drawing} />
@@ -49,7 +49,7 @@ const drawing = maastricht();
     position: relative;
     height: clamp(130px, 20vw, 220px);
     overflow: hidden;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--rule-strong);
     background: linear-gradient(180deg, #6fa6d6 0%, #9cc6e6 45%, #d2e6ef 80%, #eef3f0 100%);
   }
 

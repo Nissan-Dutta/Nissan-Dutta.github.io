@@ -43,7 +43,8 @@ html[data-theme='dark'] {
   --ink-2: #cfccc4;
   --muted: #9b9ea5;
   --rule: #2c2f35;
-  --rule-strong: #efece4;
+  /* Ruled lines and frames: pure white on near-black glares, so they sit a step back from the text. */
+  --rule-strong: color-mix(in srgb, #efece4 68%, #111214);
   --accent: #5fd3a6;
   --on-accent: #0c1512;
   --accent-soft: #15302a;
@@ -330,6 +331,23 @@ html[data-theme='dark'] .btn:hover {
 
 .btn:active {
   transform: translateY(1px);
+}
+
+/* The page's one main action, in the accent colour. */
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-accent:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+html[data-theme='dark'] .btn-accent:hover {
+  color: var(--paper);
 }
 
 .btn-ghost {
@@ -627,6 +645,11 @@ figcaption {
 @container (max-width: 440px) {
   .ci-plot text {
     font-size: 20px;
+  }
+
+  /* The larger tick labels drop clear of the tick marks (the plot keeps room below for them). */
+  .ci-plot .ci-tick text {
+    transform: translateY(7px);
   }
 
   .ci-plot .ci-row-label {

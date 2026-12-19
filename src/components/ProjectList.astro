@@ -48,7 +48,7 @@ const { projects, detail = 'summary', headingLevel: Heading = 'h3' } = Astro.pro
               </ul>
             )}
           </div>
-          <span class="proj-go" aria-hidden="true">
+          <span class="proj-go" data-case={p.data.caseStudy ? 'true' : 'false'} aria-hidden="true">
             {p.data.caseStudy ? 'Case study' : 'Notes'} <span class="arrow">→</span>
           </span>
         </li>
@@ -177,6 +177,11 @@ const { projects, detail = 'summary', headingLevel: Heading = 'h3' } = Astro.pro
     font-size: 0.97rem;
   }
 
+  /* A row with no stack tags (the detector, say) ends on its text, with no empty slot below it. */
+  .proj-text:last-child {
+    margin-bottom: 0;
+  }
+
   .proj-go {
     align-self: center;
     font-family: var(--font-mono);
@@ -192,8 +197,20 @@ const { projects, detail = 'summary', headingLevel: Heading = 'h3' } = Astro.pro
     transition: transform 0.2s;
   }
 
+  /* A full case study reads as the main way in: an outlined label in ink. Notes stay a quiet, muted link. */
+  .proj-go[data-case='true'] {
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--rule-strong);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
   .proj:hover .proj-go {
     color: var(--accent);
+  }
+
+  .proj:hover .proj-go[data-case='true'] {
+    border-color: var(--accent);
   }
 
   .proj:hover .arrow {

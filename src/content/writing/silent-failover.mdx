@@ -33,4 +33,4 @@ Two more checks are cheap and worth adding to any evaluation harness:
 
 Bengali and Arabic text can fail silently too. Bengali conjuncts are formed with the hasanta (virama) and drawn by the font’s shaping engine; when shaping breaks, a conjunct falls apart into separate letters with a visible hasanta. Arabic letters take different forms at the start, middle and end of a word, and broken shaping shows them in isolation. Neither raises an error. I build browser-driving QA agents that check how Bengali and Arabic text actually renders in live apps, so broken ligatures are caught before users see them.
 
-Next: deterministic failover auditing, Indic and Bengali tokenization, and visual verification of Unicode rendering.
+Still open: making failover audits deterministic, looking at how Bengali and other Indic text is tokenized, and verifying Unicode rendering visually.

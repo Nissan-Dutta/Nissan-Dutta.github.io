@@ -4,8 +4,8 @@ subtitle: A model-agnostic evaluation harness for multi-step agents
 category: eval
 status: Shipped
 highlight: Claude Code plugin, v0.2.0
-summary: A harness for evaluating multi-step AI agents, with k-sample runs, pass@k metrics, calibrated LLM-as-judge scoring and grading of the full trajectory.
-result: Runs fully offline, with no API keys required, so evaluation runs in CI stay deterministic.
+summary: Scores an agent over repeated runs, with pass@k metrics, calibrated LLM-as-judge scoring and grading of every step it takes.
+result: Works fully offline with no API keys, so evaluations in CI stay deterministic.
 stack: [Python, GitHub Actions, Claude Code]
 featured: true
 order: 2

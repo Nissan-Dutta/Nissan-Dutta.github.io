@@ -173,10 +173,20 @@ export function initWorld(): void {
     const p = place;
     vistas.forEach((v, i) => {
       const spot = p.spots[i];
-      v.hidden = !spot;
-      if (!spot) return;
       const name = v.querySelector<HTMLElement>('[data-vista-name]');
       const where = v.querySelector<HTMLElement>('[data-vista-place]');
+      if (!spot) {
+        // More vistas than this place has spots: take the extra one out entirely,
+        // caption and drawing, so no stray "—" or old drawing is left behind.
+        v.hidden = true;
+        if (name) name.textContent = '';
+        if (where) where.textContent = '';
+        const svg = v.querySelector<SVGSVGElement>('[data-vista-svg]');
+        if (svg && v.dataset.shown) svg.innerHTML = '';
+        delete v.dataset.shown;
+        return;
+      }
+      v.hidden = false;
       if (name) name.textContent = spot.name;
       if (where) where.textContent = p.name;
     });

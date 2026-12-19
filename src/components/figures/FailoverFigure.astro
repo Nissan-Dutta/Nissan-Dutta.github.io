@@ -143,6 +143,33 @@ const panels = [
     border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
   }
 
+  /*
+   * Side by side, the two panels share rows (subgrid), so matching steps, the two Leaderboard boxes included,
+   * are the same height. Both panels have a title and four steps: change the 5 and 4 if that changes.
+   */
+  @media (min-width: 621px) {
+    .failover {
+      grid-template-rows: auto repeat(4, auto);
+      row-gap: 1.6rem;
+    }
+
+    .fo-panel {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+    }
+
+    /* The row gap is sized for the arrows; pull the title back to its usual distance above the first step. */
+    .fo-title {
+      margin-bottom: -0.85rem;
+    }
+
+    .fo-steps {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+  }
+
   @media (max-width: 620px) {
     .failover {
       grid-template-columns: minmax(0, 1fr);

@@ -73,12 +73,14 @@ const projectLinks = (p: Project) => {
           significant. Before that, I led a <a href="/work/cern-mwpc/">CERN Beamline for Schools</a> team at UWC
           Maastricht that designed a particle detector. I’m from Bangladesh and a Davis-UWC Scholar.
         </p>
+        {/* The CV is tab 06 and every other account is in the footer, so only the essentials repeat here. */}
         <ul class="hero-links" aria-label="Primary links">
           <li><a href="#work">Selected work<span aria-hidden="true">↓</span></a></li>
-          <li><a href="/cv/">CV<span aria-hidden="true">↗</span></a></li>
-          <li><a href={links.github} target="_blank" rel="noopener noreferrer">GitHub<span aria-hidden="true">↗</span></a></li>
-          <li><a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<span aria-hidden="true">↗</span></a></li>
           <li><a href={`mailto:${site.email}`}>Email<span aria-hidden="true">↗</span></a></li>
+          <li class="hero-links-pair">
+            <a href={links.github} target="_blank" rel="noopener noreferrer">GitHub<span aria-hidden="true">↗</span></a>
+            <a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<span aria-hidden="true">↗</span></a>
+          </li>
         </ul>
       </div>
     </header>
@@ -92,9 +94,8 @@ const projectLinks = (p: Project) => {
       </div>
       <ol class="works">
         {
-          selected.map((p, i) => (
+          selected.map((p) => (
             <li>
-              <p class="work-num">{String(i + 1).padStart(2, '0')}</p>
               <h3>
                 <a href={`/work/${p.id}/`}>{p.data.title}</a>
               </h3>
@@ -111,22 +112,24 @@ const projectLinks = (p: Project) => {
                 {p.data.status}
                 {p.data.highlight && <> · {p.data.highlight}</>}
               </p>
-              <p class="work-links">
-                {projectLinks(p).map((l, i) => (
-                  <>
-                    {i > 0 && <span aria-hidden="true"> | </span>}
-                    {l.external ? (
-                      <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-                    ) : (
-                      <a href={l.href}>{l.label}</a>
-                    )}
-                  </>
-                ))}
+              <div class="work-foot">
+                <p class="work-links">
+                  {projectLinks(p).map((l, i) => (
+                    <>
+                      {i > 0 && <span class="work-sep" aria-hidden="true"> · </span>}
+                      {l.external ? (
+                        <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
+                      ) : (
+                        <a href={l.href}>{l.label}</a>
+                      )}
+                    </>
+                  ))}
+                </p>
                 {(() => {
                   const pr = proof(p);
-                  return pr && !pr.open ? <span class="work-private"> · {pr.label.toLowerCase()}</span> : null;
+                  return pr && !pr.open ? <p class="work-private">{pr.label}</p> : null;
                 })()}
-              </p>
+              </div>
             </li>
           ))
         }
@@ -134,10 +137,15 @@ const projectLinks = (p: Project) => {
       <p class="more"><a href="/work/">All {projects.length} projects<span aria-hidden="true"> →</span></a></p>
     </section>
 
+    {/* Right after the work it is about: the check EvalCI runs, to try by hand. */}
+    <div class="sheet">
+      <SignificanceSim />
+    </div>
+
     <Vista index={2} />
 
     <section class="sheet" aria-labelledby="news-title">
-      <h2 id="news-title">Latest news</h2>
+      <h2 id="news-title">Timeline</h2>
       <ul class="news">
         {
           news.map((n) => (
@@ -192,17 +200,13 @@ const projectLinks = (p: Project) => {
         {
           posts.map((post) => (
             <li>
-              <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, 'short')}</time>
+              <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, 'month')}</time>
               <a href={`/writing/${post.id}/`}>{post.data.title}</a>
             </li>
           ))
         }
       </ul>
     </section>
-
-    <div class="sheet">
-      <SignificanceSim />
-    </div>
   </div>
 
   <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} slot="head" />
@@ -264,7 +268,7 @@ const projectLinks = (p: Project) => {
     height: auto;
     aspect-ratio: 1;
     object-fit: cover;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--rule-strong);
   }
 
   .hero-photo figcaption {
@@ -325,7 +329,7 @@ const projectLinks = (p: Project) => {
     gap: 1.25rem clamp(1.5rem, 5vw, 4rem);
     margin-top: clamp(1.2rem, 2.5vw, 1.8rem);
     padding-top: clamp(1rem, 2.5vw, 1.4rem);
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--rule-strong);
   }
 
   .hero-text {
@@ -355,6 +359,13 @@ const projectLinks = (p: Project) => {
     border-bottom-color: var(--accent);
   }
 
+  /* GitHub and LinkedIn share one row. */
+  .hero-links-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+
   .sheet-head {
     display: flex;
     justify-content: space-between;
@@ -377,36 +388,32 @@ const projectLinks = (p: Project) => {
     max-width: 62ch;
   }
 
-  /* Work as boxes in a ruled grid. */
+  /* Work in a ruled grid. The sheet's own border is the frame, so only the rules
+     between the projects are drawn (and one under the heading). */
   .works {
+    --rule-w: 2px;
     list-style: none;
     padding: 0;
     margin: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 2px solid var(--ink);
-    border-left: 2px solid var(--ink);
+    border-top: var(--rule-w) solid var(--rule-strong);
   }
 
   .works > li {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    padding: 1.1rem 1.2rem 1rem;
-    border-right: 2px solid var(--ink);
-    border-bottom: 2px solid var(--ink);
-    transition: background-color 0.2s;
+    padding: 1.2rem 1.4rem 1.1rem 0;
   }
 
-  .works > li:hover {
-    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  .works > li:nth-child(even) {
+    padding: 1.2rem 0 1.1rem 1.4rem;
+    border-left: var(--rule-w) solid var(--rule-strong);
   }
 
-  .work-num {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--muted);
+  .works > li:nth-child(n + 3) {
+    border-top: var(--rule-w) solid var(--rule-strong);
   }
 
   .works h3 {
@@ -450,23 +457,38 @@ const projectLinks = (p: Project) => {
   }
 
   .work-stack li {
-    padding: 0.05rem 0.45rem;
-    border: 1px solid var(--ink);
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--rule-strong);
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.72rem;
     color: var(--ink-2);
   }
 
-  .work-links {
-    margin: auto 0 0;
+  /* Links on the left, one separator between them; a plain label on the right when the code isn't public. */
+  .work-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+    margin-top: auto;
     padding-top: 0.5rem;
     font-family: var(--font-mono);
     font-size: 0.78rem;
-    text-transform: uppercase;
     letter-spacing: 0.04em;
   }
 
+  .work-links {
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .work-sep {
+    color: var(--muted);
+  }
+
   .work-private {
+    margin: 0;
     color: var(--muted);
   }
 
@@ -491,7 +513,7 @@ const projectLinks = (p: Project) => {
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--rule-strong);
   }
 
   .news li,
@@ -529,7 +551,7 @@ const projectLinks = (p: Project) => {
 
   .interests li {
     padding: 0.9rem 0;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--rule-strong);
     font-size: 0.98rem;
   }
 
@@ -538,7 +560,7 @@ const projectLinks = (p: Project) => {
     padding: 0;
     list-style: none;
     counter-reset: rule;
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid var(--rule-strong);
   }
 
   .rules li {
@@ -571,6 +593,16 @@ const projectLinks = (p: Project) => {
     .works,
     .interests {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .works > li,
+    .works > li:nth-child(even) {
+      padding-inline: 0;
+      border-left: 0;
+    }
+
+    .works > li + li {
+      border-top: var(--rule-w) solid var(--rule-strong);
     }
 
     .news li,

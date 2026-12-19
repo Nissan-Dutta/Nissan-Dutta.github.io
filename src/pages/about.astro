@@ -1,25 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
-import { cv, site, tabPosition } from '../config';
-import { education, experience, skills } from '../data/cv';
+import { cv, site } from '../config';
+import { experience } from '../data/cv';
 import { allAwards } from '../data/awards';
 import { pad } from '../lib/content';
 
+// A short page: bio, roles one line each, honors, and the way to the full CV.
+// Experience bullets, education and skills live on /cv/ only (all from src/data/cv.ts).
 const honors = allAwards();
-const position = tabPosition('/about/');
 // Section numbers follow the order below, so adding or moving a section renumbers the rest.
-const order = ['bio', 'exp', 'edu', 'honors', 'skills', 'cv'];
+const order = ['bio', 'exp', 'honors', 'cv'];
 const num = (id: string) => pad(order.indexOf(id) + 1);
 ---
 
 <Base
   title="About"
-  description="About Nissan Dutta: experience, education, honors and skills in statistical LLM evaluation, inference systems and physics."
+  description="About Nissan Dutta: statistical LLM evaluation, inference systems and physics; roles, honors and CV."
 >
-  <header class="page-intro">
+  <header class="page-intro about-top">
     <div class="wrap about-intro">
       <div>
-        <p class="kicker">{position ? `${position} · About` : 'About'}</p>
+        <p class="kicker">About</p>
         <h1>Nissan Dutta</h1>
         <p class="lede">
           I’m Nissan, from Bangladesh. I build statistical tools that check whether AI results are real, and I study
@@ -58,9 +59,9 @@ const num = (id: string) => pad(order.indexOf(id) + 1);
       </div>
       <div class="prose">
         <p>
-          With Bhone Myint Myat (University of Chicago), I’m co-developing EvalCI, a significance-testing layer for
-          evaluation results, and I built a <a href="/work/agent-eval-harness/">harness</a> that fails CI builds on
-          evaluation regressions. The thread through my work is one question: is a measured difference larger than
+          I co-founded EvalCI, a significance-testing layer for evaluation results, with Bhone Myint Myat, a
+          mathematics student at the University of Chicago. I also built a
+          <a href="/work/agent-eval-harness/">harness</a> that fails CI builds on evaluation regressions. The thread through my work is one question: is a measured difference larger than
           the noise? I would rather publish a smaller claim with an honest error bar than a big one I can’t back up.
         </p>
         <p>
@@ -78,50 +79,22 @@ const num = (id: string) => pad(order.indexOf(id) + 1);
         <p class="sec-kicker">{num('exp')} / Roles</p>
         <h2 id="exp-title">Experience</h2>
       </div>
-      <ol class="timeline">
+      <ul class="roles">
         {
           experience.map((job) => (
             <li>
-              <p class="tl-when">{job.period}</p>
-              <div>
-                <h3 class="tl-role">
-                  {job.role} · {job.link ? <a href={job.link}>{job.org}</a> : job.org}
-                </h3>
-                <p class="tl-place">{job.place}</p>
-                <ul>
-                  {job.points.map((point) => (
-                    <li>{point}</li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="edu-title">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="sec-kicker">{num('edu')} / Schools</p>
-        <h2 id="edu-title">Education</h2>
-      </div>
-      <ul class="entries">
-        {
-          education.map((school) => (
-            <li>
-              <h3>{school.name}</h3>
-              <p class="entry-sub">
-                {school.award}
-                {school.period && <span> · {school.period}</span>}
-              </p>
-              <p class="entry-place">{school.place}</p>
-              {school.detail && <p class="entry-detail">{school.detail}</p>}
+              <span class="role-what">
+                <strong>{job.role}</strong>
+                <span class="role-org"> · {job.link ? <a href={job.link}>{job.org}</a> : job.org}</span>
+              </span>
+              <span class="role-when">{job.period}</span>
             </li>
           ))
         }
       </ul>
+      <p class="sec-more">
+        <a class="text-link" href="/cv/">What I did in each role, on the CV<span aria-hidden="true"> →</span></a>
+      </p>
     </div>
   </section>
 
@@ -135,41 +108,15 @@ const num = (id: string) => pad(order.indexOf(id) + 1);
         {
           honors.map((h) => (
             <li>
-              <strong>
-                {h.title}
-                {h.amount && <> · {h.amount}</>}
-              </strong>
-              {(h.detail || h.org) && <span>{[h.year, h.detail ?? h.org].filter(Boolean).join(' · ')}</span>}
+              <strong>{h.amount ? `${h.title} · ${h.amount}` : h.title}</strong>
+              {(h.year || h.detail || h.org) && <span>{[h.year, h.detail ?? h.org].filter(Boolean).join(' · ')}</span>}
             </li>
           ))
         }
       </ul>
-      <p class="honors-more">
+      <p class="sec-more">
         <a class="text-link" href="/awards/">All awards, with who granted them<span aria-hidden="true"> →</span></a>
       </p>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="skills-title">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="sec-kicker">{num('skills')} / Tools</p>
-        <h2 id="skills-title">Skills</h2>
-      </div>
-      <div class="skills">
-        {
-          skills.map((group) => (
-            <div>
-              <h3>{group.area}</h3>
-              <ul class="tags">
-                {group.items.map((item) => (
-                  <li class="tag">{item}</li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
-      </div>
     </div>
   </section>
 
@@ -179,9 +126,9 @@ const num = (id: string) => pad(order.indexOf(id) + 1);
         <p class="sec-kicker">{num('cv')} / Documents</p>
         <h2 id="cv-title">CV</h2>
       </div>
-      <p class="cv-lead">The CV page is built from the same data as this page, and prints to a PDF.</p>
+      <p class="cv-lead">Full CV, with education and skills. Printable.</p>
       <div class="cv-primary">
-        <a class="btn" href="/cv/">Read the CV</a>
+        <a class="btn btn-accent" href="/cv/">Read the CV</a>
         <a class="btn btn-ghost" href={cv.primary.view} target="_blank" rel="noopener noreferrer">
           {cv.primary.label}<span aria-hidden="true"> ↗</span>
         </a>
@@ -213,13 +160,18 @@ const num = (id: string) => pad(order.indexOf(id) + 1);
 </Base>
 
 <style>
-  /* Denser than the home page: six short sections in a row, each under a 2px rule. */
+  /* Denser than the home page: four short sections in a row, each under a 2px rule. */
   .section {
     padding-block: clamp(2.5rem, 5vw, 3.5rem);
   }
 
   .section + .section {
     border-top: 0;
+  }
+
+  /* No hairline under the intro: each section's own 2px rule is the divider. */
+  .about-top {
+    border-bottom: 0;
   }
 
   .about-side {
@@ -267,7 +219,7 @@ const num = (id: string) => pad(order.indexOf(id) + 1);
 
   /* Section heads: rule, numbered mono kicker, then the title in display capitals. */
   .sec-head {
-    border-top: 2px solid var(--ink);
+    border-top: 2px solid var(--rule-strong);
     padding-top: 0.9rem;
     margin-bottom: 1.75rem;
   }
@@ -284,83 +236,42 @@ const num = (id: string) => pad(order.indexOf(id) + 1);
     margin-bottom: 0;
   }
 
-  .timeline {
+  /* One line per role: title and org on the left, years in a right-hand column. */
+  .roles {
     list-style: none;
     padding: 0;
     margin: 0;
     max-width: 62rem;
   }
 
-  .timeline > li {
+  .roles li {
     display: grid;
-    grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
-    gap: 0.25rem 2rem;
-    padding-block: 1.4rem;
+    grid-template-columns: minmax(0, 1fr) 10rem;
+    align-items: baseline;
+    gap: 0.15rem 2rem;
+    padding-block: 0.8rem;
     border-top: 1px solid var(--rule);
   }
 
-  .timeline > li:first-child {
+  .roles li:first-child {
     border-top: 0;
     padding-top: 0;
   }
 
-  .tl-when {
-    margin: 0.3rem 0 0;
+  .role-org {
+    color: var(--ink-2);
+  }
+
+  .role-when {
     font-family: var(--font-mono);
     font-size: 0.78rem;
     color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
   }
 
-  .tl-role {
-    font-size: 1.3rem;
-    margin: 0 0 0.15rem;
-  }
-
-  .tl-place {
-    margin: 0 0 0.6rem;
-    font-size: 0.92rem;
-    color: var(--muted);
-  }
-
-  .timeline ul {
-    margin: 0;
-    padding-left: 1.1em;
-    list-style-type: disc;
-    max-width: 68ch;
-  }
-
-  .timeline ul li + li {
-    margin-top: 0.4rem;
-  }
-
-  .entries {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 1.75rem;
-    max-width: 62rem;
-  }
-
-  .entries h3 {
-    font-size: 1.3rem;
-    margin: 0 0 0.15rem;
-  }
-
-  .entry-sub {
-    margin: 0;
-    color: var(--ink);
-  }
-
-  .entry-place {
-    margin: 0;
-    font-size: 0.92rem;
-    color: var(--muted);
-  }
-
-  .entry-detail {
-    margin: 0.5rem 0 0;
-    max-width: 65ch;
+  .sec-more {
+    margin: 1.5rem 0 0;
   }
 
   .honors {
@@ -383,25 +294,6 @@ const num = (id: string) => pad(order.indexOf(id) + 1);
   .honors span {
     font-size: 0.93rem;
     color: var(--muted);
-  }
-
-  .honors-more {
-    margin: 1.5rem 0 0;
-  }
-
-  .skills {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    gap: 1.75rem 2.5rem;
-  }
-
-  .skills h3 {
-    font-size: 1.15rem;
-    margin: 0 0 0.7rem;
-  }
-
-  .cv-section {
-    background: var(--paper-2);
   }
 
   .cv-lead {
@@ -440,8 +332,12 @@ const num = (id: string) => pad(order.indexOf(id) + 1);
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .timeline > li {
+    .roles li {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .role-when {
+      text-align: left;
     }
   }
 </style>

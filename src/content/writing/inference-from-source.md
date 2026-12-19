@@ -23,17 +23,6 @@ Three questions I am following up. The first is about KV-cache paging: how shoul
 
 The third is about reproducible serving benchmarks. Can a comparison between engines measure the engines rather than the setup? This is the evaluation question from [the post on noise](/writing/two-point-gain/), applied to systems.
 
-## Source code
-
-<div class="refs">
-
-1. vLLM. [github.com/vllm-project/vllm](https://github.com/vllm-project/vllm)
-2. SGLang. [github.com/sgl-project/sglang](https://github.com/sgl-project/sglang)
-3. TensorRT-LLM, NVIDIA. [github.com/NVIDIA/TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM)
-4. nanochat, Andrej Karpathy. [github.com/karpathy/nanochat](https://github.com/karpathy/nanochat)
-
-</div>
-
 ## Background reading
 
 <div class="refs">

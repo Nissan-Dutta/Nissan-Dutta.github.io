@@ -27,4 +27,4 @@ ProteinGym compares protein sequence models by how well their predictions correl
 
 ## Where it leads
 
-genesis asks the same question as [EvalCI](/work/evalci/), for scientific benchmarks instead of model releases: is a difference larger than the noise? The shared goal is that both are judged by paired hypothesis tests rather than single-run luck.
+Genesis asks the same question as [EvalCI](/work/evalci/), for scientific benchmarks instead of model releases: is a difference larger than the noise? Both put the uncertainty next to the score, so a ranking is read with its error bars rather than from a single number.

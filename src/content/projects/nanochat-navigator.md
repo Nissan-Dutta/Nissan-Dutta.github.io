@@ -3,8 +3,8 @@ title: nanochat-navigator
 subtitle: A source-level architecture map of Karpathy’s nanochat
 category: infra
 status: Study
-summary: Maps Andrej Karpathy’s nanochat LLM pipeline, from source, into an artifact dependency graph, a list of footguns and 11 concrete modification recipes.
-result: 11 end-to-end modification recipes and a full artifact-invalidation dependency graph.
+summary: Documents Andrej Karpathy’s nanochat LLM pipeline from its source, including the footguns that catch you when you change it.
+result: "11 end\u2011to\u2011end modification recipes and a full artifact-invalidation dependency graph."
 stack: [PyTorch, FlashAttention-3]
 order: 6
 ---
