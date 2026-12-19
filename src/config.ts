@@ -14,7 +14,23 @@ export const site = {
 export const links = {
   github: 'https://github.com/Nissan-Dutta',
   linkedin: 'https://www.linkedin.com/in/nissan-dutta',
+  x: 'https://x.com/NissanDutta2',
+  scholar: 'https://scholar.google.com/citations?user=Q9a_2ioAAAAJ&hl=en',
+  huggingface: 'https://huggingface.co/NISSAN2005DUTTA',
+  lesswrong: 'https://www.lesswrong.com/users/nissan-dutta',
 };
+
+export type SocialId = 'linkedin' | 'x' | 'scholar' | 'github' | 'huggingface' | 'lesswrong';
+
+/** Accounts shown with their logos in the footer, in this order. */
+export const socials: { id: SocialId; label: string; href: string }[] = [
+  { id: 'linkedin', label: 'LinkedIn', href: links.linkedin },
+  { id: 'x', label: 'X', href: links.x },
+  { id: 'scholar', label: 'Google Scholar', href: links.scholar },
+  { id: 'github', label: 'GitHub', href: links.github },
+  { id: 'huggingface', label: 'Hugging Face', href: links.huggingface },
+  { id: 'lesswrong', label: 'LessWrong', href: links.lesswrong },
+];
 
 // CVs live in Google Drive. The file IDs never change when you edit the Doc or
 // upload a new version of the PDF in Drive, so the site always serves the latest copy.
