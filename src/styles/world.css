@@ -1,24 +1,18 @@
 /* ==========================================================================
-   Living Places hero
-   Scene layers, back to front: sky gradients → stars → sun/moon → veil →
-   clouds (canvas) → skyline (SVG) → fog → rain/snow (canvas) → lightning flash.
+   The world behind the home page
+   A fixed sky for the selected place (its real time of day and live weather:
+   gradients, sun, moon, stars, clouds, rain, snow, fog, lightning) behind the
+   whole page, and "vistas" between the sections, each showing one famous spot
+   of the place drawn with the skyline kit.
    ========================================================================== */
 
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: max(520px, calc(100svh - var(--header-h)));
-  display: flex;
-  border-bottom: 1px solid var(--rule);
-}
-
 .scene {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   background: #b9d4e9;
+  pointer-events: none;
 }
 
 .sky,
@@ -199,26 +193,9 @@
   to { translate: 6% 0; }
 }
 
-/* ---------------------------------------------------------------- skylines */
 
-/*
- * Each skyline is drawn as a 1600 × 400 composition with scenery continuing
- * 1100 units past both sides. Its height is what the screen can spare below
- * the introduction (at most a quarter of the width, which shows the whole
- * composition); the drawing scales to that height and the side scenery
- * fills the rest of the width. The content reserves the space it needs.
- */
-.hero {
-  --sky-h: clamp(180px, calc(100svh - var(--header-h) - 470px), 25vw);
-}
+/* ---------------------------------------------------------------- spots */
 
-.skylines {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--sky-h);
-}
 
 .skyline {
   position: absolute;
@@ -417,267 +394,10 @@
   71%, 100% { opacity: 0.2; }
 }
 
-/* ---------------------------------------------------------------- content */
 
-.hero-inner {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 33rem) minmax(0, 1fr);
-  grid-template-areas: 'card postcard';
-  align-items: start;
-  gap: 1.5rem;
-  padding-block: clamp(1.25rem, 4.5vh, 3rem) calc(var(--sky-h) * 0.9 + 1rem);
-}
-
-.hero-card {
-  grid-area: card;
-  padding: clamp(1.4rem, 2.6vw, 2rem);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rule-strong) 60%, transparent);
-  box-shadow: 0 20px 50px -24px rgb(10 14 30 / 0.45);
-  backdrop-filter: blur(10px) saturate(1.15);
-  -webkit-backdrop-filter: blur(10px) saturate(1.15);
-}
-
-.postcard {
-  grid-area: postcard;
-  justify-self: end;
-  width: min(100%, 22.5rem);
-  padding: 1rem 1rem 0.85rem;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rule-strong) 60%, transparent);
-  box-shadow: 0 16px 40px -22px rgb(10 14 30 / 0.5);
-  backdrop-filter: blur(10px) saturate(1.15);
-  -webkit-backdrop-filter: blur(10px) saturate(1.15);
-  color: var(--ink);
-}
-
-.pc-main {
-  display: flex;
-  gap: 0.85rem;
-  align-items: flex-start;
-}
-
-.pc-icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--paper-3);
-  color: var(--ink);
-}
-
-.pc-icon:empty::before {
-  content: '';
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-}
-
-.pc-text {
-  min-width: 0;
-}
-
-.pc-text p {
-  margin: 0;
-}
-
-.pc-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.pc-place {
-  font-family: var(--font-serif);
-  font-size: 1.55rem;
-  line-height: 1.15;
-  color: var(--ink);
-  margin-top: 0.15rem !important;
-}
-
-.pc-country {
-  margin-left: 0.45rem;
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.pc-meta {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  line-height: 1.55;
-  color: var(--ink-2);
-  margin-top: 0.3rem !important;
-}
-
-.pc-meta span {
-  display: block;
-}
-
-.pc-meta [data-pc-time] {
-  color: var(--muted);
-}
-
-.pc-note {
-  font-size: 0.85rem;
-  color: var(--muted);
-  margin-top: 0.2rem !important;
-}
-
-.pc-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-top: 0.8rem;
-}
-
-.pc-btn {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  border: 1px solid var(--rule);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.pc-btn:hover {
-  border-color: var(--rule-strong);
-  background: var(--paper-3);
-}
-
-.i-play {
-  display: none;
-}
-
-.postcard[data-playing='false'] .i-play {
-  display: block;
-}
-
-.postcard[data-playing='false'] .i-pause {
-  display: none;
-}
-
-.pc-dots {
-  display: flex;
-  flex-wrap: wrap;
-  margin-left: auto;
-}
-
-.pc-dot {
-  display: grid;
-  place-items: center;
-  width: 24px; /* WCAG 2.5.8 minimum target size */
-  height: 36px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.pc-dot span {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: 1.5px solid var(--muted);
-  transition: background 0.2s, transform 0.2s, border-color 0.2s;
-}
-
-.pc-dot:hover span {
-  border-color: var(--ink);
-}
-
-.pc-dot[aria-current='true'] span {
-  background: var(--ink);
-  border-color: var(--ink);
-  transform: scale(1.15);
-}
-
-.pc-progress {
-  height: 2px;
-  margin-top: 0.55rem;
-  border-radius: 2px;
-  background: var(--rule);
-  overflow: hidden;
-}
-
-.pc-progress span {
-  display: block;
-  height: 100%;
-  width: 100%;
-  background: var(--accent);
-  transform-origin: left;
-  transform: scaleX(0);
-}
-
-.pc-progress span.is-running {
-  animation: pc-progress 11.25s linear forwards;
-}
-
-.postcard[data-paused='true'] .pc-progress span {
-  animation-play-state: paused;
-}
-
-.postcard[data-playing='false'] .pc-progress {
-  visibility: hidden;
-}
-
-@keyframes pc-progress {
-  to { transform: scaleX(1); }
-}
-
-/* Without JavaScript there is nothing to rotate: hide the controls. */
-.hero:not(.is-live) .pc-meta,
-.hero:not(.is-live) .pc-controls,
-.hero:not(.is-live) .pc-progress {
-  display: none;
-}
-
-/* Short laptop screens: a tighter card leaves room for the skyline above the fold. */
-@media (min-width: 980px) and (max-height: 760px) {
-  .hero {
-    --sky-h: clamp(170px, calc(100svh - var(--header-h) - 400px), 25vw);
-  }
-
-  .hero-inner {
-    padding-top: 1rem;
-  }
-
-  .hero-card {
-    padding: 1.5rem 1.75rem;
-  }
-}
-
-@media (max-width: 979px) {
-  .hero {
-    min-height: auto;
-  }
-
-  .hero {
-    --sky-h: 58vw;
-  }
-
-  .hero-inner {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'card' 'postcard';
-    gap: 0.9rem;
-    padding-block: 1.25rem calc(var(--sky-h) + 0.5rem);
-  }
-
-  .postcard {
-    justify-self: stretch;
-    width: auto;
-  }
+/* Each skyline path reads as part of the scene, never as content. */
+.skyline {
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -699,147 +419,287 @@
   }
 }
 
+/* ---------------------------------------------------------------- page */
 
-/* ==========================================================================
-   Banner mode (home page): the scene is the whole hero, with nothing over it
-   but a small place-and-weather tag in the bottom-right corner.
-   ========================================================================== */
-
-.hero--banner {
-  min-height: 0;
-  height: clamp(300px, 56svh, 560px);
-  --sky-h: clamp(170px, 70%, 30vw);
+/* The home page's paper sheets: the sky shows around them and between them. */
+.sheet {
+  position: relative;
+  padding: clamp(1.1rem, 3.2vw, 2.2rem);
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
+  border: 2px solid var(--ink);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
-.hero--banner .hero-inner {
-  position: static;
-  display: block;
+.sheet--flush {
   padding: 0;
-  width: 100%;
-  max-width: none;
 }
 
-/* Slow side-to-side drift of the skylines; the drawings continue well past both
-   edges, so the movement never shows an empty border. */
-.hero--banner .skylines {
-  animation: skyline-drift 46s ease-in-out infinite alternate;
-  will-change: transform;
+.vista[hidden] + .sheet,
+.sheet + .sheet {
+  margin-top: clamp(1rem, 3vw, 1.75rem);
 }
 
-@keyframes skyline-drift {
-  from {
-    transform: translate3d(-2.5%, 0, 0);
-  }
-
-  to {
-    transform: translate3d(2.5%, 0, 0);
-  }
+/* A window onto one famous spot. The drawing stands on the sheet below it. */
+.vista {
+  position: relative;
+  height: clamp(210px, 40vh, 440px);
+  margin-inline: calc(-1 * var(--gutter));
+  overflow: hidden;
+  --vista-t: 0;
 }
 
-.hero--banner .postcard {
-  position: absolute;
-  right: clamp(0.6rem, 2vw, 1.25rem);
-  bottom: clamp(0.6rem, 2vw, 1rem);
-  width: auto;
-  max-width: calc(100% - 1.2rem);
-  padding: 0.3rem 0.35rem 0.3rem 0.55rem;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.72rem;
-  line-height: 1.2;
-  background: color-mix(in srgb, var(--paper) 72%, transparent);
-  box-shadow: 0 6px 18px -10px rgb(10 14 30 / 0.45);
-  opacity: 0.88;
-}
-
-.hero--banner .pc-main {
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.hero--banner .pc-icon {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: transparent;
-}
-
-.hero--banner .pc-icon svg {
-  width: 16px;
-  height: 16px;
-}
-
-.hero--banner .pc-text {
-  display: flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  white-space: nowrap;
-}
-
-.hero--banner .pc-place {
-  font-family: var(--font-sans);
-  font-size: 0.74rem;
-  font-weight: 600;
-  margin: 0;
-}
-
-.hero--banner .pc-meta {
-  font-size: 0.7rem;
-  margin: 0;
-  gap: 0.45rem;
-}
-
-.hero--banner .pc-kicker,
-.hero--banner .pc-country,
-.hero--banner .pc-note,
-.hero--banner .pc-dots,
-.hero--banner .pc-progress,
-.hero--banner [data-pc-prev],
-.hero--banner [data-pc-next] {
+.vista[hidden] {
   display: none;
 }
 
-.hero--banner .pc-controls {
+.vista--tall {
+  height: clamp(230px, 46vh, 500px);
+}
+
+.vista > .skyline {
+  left: -4%;
+  width: 108%;
+  translate: calc(var(--vista-t) * -2.5%) 0;
+  transition: opacity 0.45s ease;
+}
+
+/* Changing place: the drawings fade out, swap, and fade back in. */
+.is-place-swapping .vista > .skyline,
+.is-place-swapping .vista-tag {
+  opacity: 0;
+}
+
+/* The page's own drawing of the first place stays hidden when another place was chosen. */
+html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
+  opacity: 0;
+}
+
+.vista-tag {
+  position: absolute;
+  left: var(--gutter);
+  top: clamp(0.75rem, 2.5vh, 1.25rem);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
   margin: 0;
-  gap: 0;
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: 0.35rem 0.6rem;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: opacity 0.45s ease;
 }
 
-.hero--banner .pc-btn {
-  width: 22px;
-  height: 22px;
+.vista-tag [data-vista-num],
+.vista-sep {
+  color: var(--accent);
+}
+
+.vista-place {
+  color: var(--muted);
+}
+
+.vista-place::before {
+  content: '— ';
+}
+
+/* ---------------------------------------------------------------- place switcher */
+
+.place-switch {
+  position: relative;
+}
+
+.ps-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  max-width: min(52vw, 26rem);
+  padding: 0 0.7rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.ps-button:hover,
+.ps-button[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ps-icon {
+  display: inline-grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.ps-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ps-name {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ps-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.ps-meta:empty {
+  display: none;
+}
+
+.ps-chevron {
+  flex: none;
+  transition: rotate 0.2s ease;
+}
+
+.ps-button[aria-expanded='true'] .ps-chevron {
+  rotate: 180deg;
+}
+
+.ps-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  width: min(25rem, calc(100vw - 2 * var(--gutter)));
+  padding: 0.9rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 85%, transparent);
+}
+
+.ps-title,
+.ps-foot {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ps-foot {
+  margin-top: 0.7rem;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.ps-list {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.ps-option {
+  display: grid;
+  grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    'num name country'
+    'num meta meta';
+  gap: 0 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.35rem;
   border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.hero--banner .pc-btn svg {
-  width: 12px;
-  height: 12px;
+.ps-option:hover,
+.ps-option:focus-visible {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
 }
 
-@media (max-width: 979px) {
-  .hero--banner {
-    height: clamp(240px, 62vw, 420px);
-    --sky-h: 62%;
-  }
-
-  .hero--banner .hero-inner {
-    padding: 0;
-  }
-
-  .hero--banner .postcard {
-    justify-self: auto;
-  }
+.ps-option[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
-@media (max-width: 520px) {
-  .hero--banner [data-pc-time] {
+.ps-option-num {
+  grid-area: num;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding-top: 0.25rem;
+  opacity: 0.75;
+}
+
+.ps-option-name {
+  grid-area: name;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.ps-option-country {
+  grid-area: country;
+  align-self: center;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
+.ps-option-meta {
+  grid-area: meta;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+
+.ps-option-meta:empty {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .ps-meta {
     display: none;
   }
 }
 
+@media print {
+  .scene,
+  .vista,
+  .place-switch {
+    display: none !important;
+  }
+
+  .sheet {
+    border: 0;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero--banner .skylines {
-    animation: none;
+  .vista > .skyline,
+  .vista-tag {
+    translate: none;
+    transition: none;
   }
 }
