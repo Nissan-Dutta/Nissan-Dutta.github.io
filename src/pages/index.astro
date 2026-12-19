@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { proof, shownLinks } from '../lib/proof';
 import Vista from '../components/Vista.astro';
 import SignificanceSim from '../components/SignificanceSim.astro';
 import { links, site } from '../config';
@@ -26,11 +27,8 @@ const person = {
 };
 
 // Every line here repeats something the site already shows elsewhere, with its date.
+// The year column stays a year when the month isn't known.
 const news = [
-  {
-    when: 'Dec 2026',
-    html: 'Published four research notes, on <a href="/writing/two-point-gain/">small-benchmark noise</a>, <a href="/writing/silent-failover/">silent failover</a>, <a href="/writing/inference-from-source/">inference engines</a> and <a href="/writing/physics-and-learning/">physical AI</a>.',
-  },
   {
     when: '2026',
     html: 'Started building <a href="/work/evalci/">EvalCI</a>, a significance layer for LLM evaluations, with Bhone Myint Myat (University of Chicago).',
@@ -44,25 +42,19 @@ const news = [
 
 // The links under each project: public code and documents first, then the page on this site.
 const projectLinks = (p: Project) => {
-  const out = p.data.links
-    .filter((l) => l.kind !== 'profile')
+  const out = shownLinks(p)
     .map((l) => ({ label: l.kind === 'code' ? 'code' : l.label, href: l.href, external: true }));
   out.push({ label: p.data.caseStudy ? 'case study' : 'notes', href: `/work/${p.id}/`, external: false });
   return out;
 };
-// A project with a public document (a hardware build, say) isn't missing its code.
-const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'code' || l.kind === 'doc');
 ---
 
 <Base world>
   <div class="home">
-    <Vista index={0} size="tall" />
+    <Vista index={0} size="short" />
 
     <header class="sheet hero" aria-labelledby="intro-name">
-      <div class="hero-labels">
-        <p>01 / Evaluation · Inference · Physical AI</p>
-        <p>Davis-UWC Scholar</p>
-      </div>
+      <p class="hero-label">Evaluation · Inference · Physical AI</p>
       <div class="hero-grid">
         <h1 id="intro-name" class="hero-name"><span>Nissan</span> <span class="hero-name-2">Dutta</span></h1>
         <figure class="hero-photo">
@@ -70,19 +62,17 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
             <source srcset="/nissan.webp" type="image/webp" />
             <img src="/nissan.jpg" alt="Portrait of Nissan Dutta" width="600" height="600" fetchpriority="high" />
           </picture>
-          <figcaption>Nissan Dutta / Bangladesh</figcaption>
+          <figcaption>Bangladesh · Maastricht · Maryland</figcaption>
         </figure>
+        <p class="hero-thesis">Distinguishing genuine capability gains from stochastic noise.</p>
       </div>
       <div class="hero-foot">
-        <div class="hero-text">
-          <p class="hero-thesis">Distinguishing genuine capability gains from stochastic noise.</p>
-          <p>
-            I build tools that check whether an AI result is real, by measuring the noise before trusting the gain. I
-            co-founded <a href="/work/evalci/">EvalCI</a>, which fails a release in CI when a gain is not statistically
-            significant. Before that, I led a <a href="/work/cern-mwpc/">CERN Beamline for Schools</a> team at UWC
-            Maastricht that designed a particle detector. I’m from Bangladesh and a Davis-UWC Scholar.
-          </p>
-        </div>
+        <p class="hero-text">
+          I build tools that check whether an AI result is real, by measuring the noise before trusting the gain. I
+          co-founded <a href="/work/evalci/">EvalCI</a>, which fails a release in CI when a gain is not statistically
+          significant. Before that, I led a <a href="/work/cern-mwpc/">CERN Beamline for Schools</a> team at UWC
+          Maastricht that designed a particle detector. I’m from Bangladesh and a Davis-UWC Scholar.
+        </p>
         <ul class="hero-links" aria-label="Primary links">
           <li><a href="#work">Selected work<span aria-hidden="true">↓</span></a></li>
           <li><a href="/cv/">CV<span aria-hidden="true">↗</span></a></li>
@@ -98,7 +88,7 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
     <section class="sheet" id="work" aria-labelledby="work-title">
       <div class="sheet-head">
         <h2 id="work-title">Selected work</h2>
-        <p class="sheet-count">{String(selected.length).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</p>
+        <p class="sheet-count">{selected.length} of {projects.length} projects</p>
       </div>
       <ol class="works">
         {
@@ -110,12 +100,17 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
               </h3>
               <p class="work-sub">{p.data.subtitle}</p>
               {p.data.result && <p class="work-result">{p.data.result}</p>}
-              <ul class="work-stack" aria-label="Stack">
-                {p.data.stack.slice(0, 4).map((t) => (
-                  <li>{t}</li>
-                ))}
-              </ul>
-              <p class="work-status">{p.data.status}</p>
+              {p.data.stack.length > 0 && (
+                <ul class="work-stack" aria-label="Stack">
+                  {p.data.stack.slice(0, 4).map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ul>
+              )}
+              <p class="work-status">
+                {p.data.status}
+                {p.data.highlight && <> · {p.data.highlight}</>}
+              </p>
               <p class="work-links">
                 {projectLinks(p).map((l, i) => (
                   <>
@@ -127,7 +122,10 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
                     )}
                   </>
                 ))}
-                {!hasPublicSource(p) && <span class="work-private"> · code not public yet</span>}
+                {(() => {
+                  const pr = proof(p);
+                  return pr && !pr.open ? <span class="work-private"> · {pr.label.toLowerCase()}</span> : null;
+                })()}
               </p>
             </li>
           ))
@@ -202,7 +200,7 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
       </ul>
     </section>
 
-    <div class="sheet sheet--flush">
+    <div class="sheet">
       <SignificanceSim />
     </div>
   </div>
@@ -216,10 +214,8 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
     overflow-x: clip;
   }
 
-  .hero-labels {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
+  .hero-label {
+    margin: 0;
     font-family: var(--font-mono);
     font-size: 0.74rem;
     letter-spacing: 0.07em;
@@ -227,19 +223,21 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
     color: var(--accent);
   }
 
-  .hero-labels p {
-    margin: 0;
-  }
-
+  /* Phones and tablets: the name on two lines beside the photo, the thesis under both. */
   .hero-grid {
+    --photo: minmax(8.5rem, 16rem);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 16rem);
-    gap: 1rem clamp(1rem, 3vw, 2.5rem);
+    grid-template-columns: minmax(0, 1fr) var(--photo);
+    grid-template-areas:
+      'name photo'
+      'thesis thesis';
+    gap: 0 clamp(1rem, 3vw, 2.5rem);
     align-items: end;
-    margin-top: clamp(0.8rem, 2vw, 1.4rem);
+    margin-top: clamp(0.8rem, 2vw, 1.2rem);
   }
 
   .hero-name {
+    grid-area: name;
     margin: 0;
     font-size: clamp(4rem, 17.5vw, 12.5rem);
     line-height: 0.86;
@@ -256,6 +254,7 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
   }
 
   .hero-photo {
+    grid-area: photo;
     margin: 0;
     align-self: start;
   }
@@ -271,30 +270,66 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
   .hero-photo figcaption {
     margin-top: 0.4rem;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--muted);
+  }
+
+  .hero-thesis {
+    grid-area: thesis;
+    margin: clamp(1rem, 2.5vw, 1.4rem) 0 0;
+    padding-top: clamp(0.8rem, 2vw, 1.1rem);
+    border-top: 6px solid var(--accent);
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    line-height: 1.22;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  /* Wide screens: the name on one line, sized to fill its column; the photo beside the name
+     and thesis, its top level with the name and its foot level with the thesis. */
+  @media (min-width: 900px) {
+    .hero-grid {
+      --photo: clamp(11rem, 17vw, 15rem);
+      --gap: clamp(1.5rem, 3vw, 2.5rem);
+      container-type: inline-size;
+      grid-template-columns: minmax(0, 1fr) var(--photo);
+      grid-template-areas:
+        'name photo'
+        'thesis photo';
+      grid-template-rows: auto 1fr;
+      column-gap: var(--gap);
+    }
+
+    .hero-name {
+      align-self: start;
+      /* "NISSAN DUTTA" is about 5.2em wide in Anton; 5.7 leaves a margin. */
+      font-size: min(11rem, calc((100cqi - var(--photo) - var(--gap)) / 5.7));
+      white-space: nowrap;
+    }
+
+    .hero-name span {
+      display: inline;
+    }
+
+    .hero-thesis {
+      align-self: end;
+    }
   }
 
   .hero-foot {
     display: grid;
     grid-template-columns: minmax(0, 1.7fr) minmax(12rem, 1fr);
     gap: 1.25rem clamp(1.5rem, 5vw, 4rem);
-    margin-top: clamp(1rem, 2.5vw, 1.6rem);
-    padding-top: clamp(1rem, 2.5vw, 1.5rem);
-    border-top: 6px solid var(--accent);
+    margin-top: clamp(1.2rem, 2.5vw, 1.8rem);
+    padding-top: clamp(1rem, 2.5vw, 1.4rem);
+    border-top: 1px solid var(--ink);
   }
 
-  .hero-thesis {
-    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
-    line-height: 1.22;
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-    margin: 0 0 0.8rem;
-  }
-
-  .hero-text p:last-child {
-    margin-bottom: 0;
+  .hero-text {
+    margin: 0;
   }
 
   .hero-links {
@@ -526,7 +561,7 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
 
   @media (max-width: 760px) {
     .hero-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(6rem, 30%);
+      --photo: minmax(6rem, 30%);
     }
 
     .hero-foot {
@@ -541,12 +576,6 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
     .news li,
     .posts li {
       grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .hero-labels p + p {
-      display: none;
     }
   }
 

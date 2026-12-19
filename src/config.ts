@@ -55,7 +55,7 @@ export const cv: {
   folder?: string;
 } = {
   primary: {
-    label: 'Resume — CERN & systems engineering (PDF)',
+    label: 'CERN & systems engineering résumé (PDF)',
     ...file('1RUd28SI9FJsYcEmJIG4rb7dK6k0EICcY'),
   },
   others: [],
@@ -65,8 +65,20 @@ export const cv: {
 export const nav = [
   { href: '/work/', label: 'Work' },
   { href: '/writing/', label: 'Writing' },
+  { href: '/awards/', label: 'Awards' },
   { href: '/about/', label: 'About' },
 ];
+
+/** Numbered tabs, as on the printed page: home first, then the sections, then the CV. */
+export const tabs = [{ href: '/', label: 'Home' }, ...nav, { href: '/cv/', label: 'CV' }];
+
+/** A page's position among the tabs, as "04 / 06". Undefined for a page that isn't a tab. */
+export function tabPosition(href: string): string | undefined {
+  const i = tabs.findIndex((t) => t.href === href);
+  if (i < 0) return undefined;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(i + 1)} / ${pad(tabs.length)}`;
+}
 
 // The "Now" section on the home page. Update the month when you change it.
 export const now = {
@@ -84,7 +96,7 @@ export const now = {
     },
     {
       title: 'Studying at Goucher College',
-      text: 'A Davis-UWC Scholar in Towson, Maryland, studying physics, engineering science and computer science.',
+      text: 'A Davis-UWC Scholar in Towson, Maryland, with coursework in physics, engineering science and computer science.',
       href: '/about/',
     },
   ],

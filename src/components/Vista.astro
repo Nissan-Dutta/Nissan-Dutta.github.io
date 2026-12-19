@@ -10,8 +10,8 @@ import { VIEWBOX } from './skylines/kit';
 interface Props {
   /** Position among the page's vistas, from 0. */
   index: number;
-  /** Taller vistas leave more room for the sky. */
-  size?: 'tall' | 'normal';
+  /** The first vista is short, so the hero below it fits on the first screen. */
+  size?: 'short' | 'normal';
 }
 
 const { index, size = 'normal' } = Astro.props;

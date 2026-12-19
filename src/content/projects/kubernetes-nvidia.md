@@ -1,10 +1,10 @@
 ---
-title: nvidia-k8s-demo
-subtitle: GPU cluster and container orchestration demos
+title: Kubernetes GPU demos
+subtitle: Container orchestration for NVIDIA GPU nodes
 category: infra
-status: Public repository
+status: Shipped
 summary: Kubernetes deployment and workload orchestration demos for NVIDIA GPU environments.
-stack: [Python, Kubernetes, NVIDIA GPU scheduling]
+stack: [Python, Kubernetes, NVIDIA GPUs]
 links:
   - label: Repository
     href: https://github.com/Nissan-Dutta/Kubernetes
@@ -12,14 +12,4 @@ links:
 order: 9
 ---
 
-## The problem
-
-Deploying reproducible ML inference workloads across containerized GPU nodes needs clean device-plugin scheduling and tidy manifests.
-
-## Approach
-
-Streamlined Python and Kubernetes configuration templates for GPU-backed inference workloads.
-
-## Result
-
-A public repository, pinned on my GitHub profile: [github.com/Nissan-Dutta/Kubernetes](https://github.com/Nissan-Dutta/Kubernetes).
+Deploying reproducible ML inference workloads across containerized GPU nodes needs clean device-plugin scheduling and tidy manifests. This repository collects the Python and Kubernetes configuration templates I streamlined for GPU-backed inference workloads.

@@ -433,10 +433,6 @@
   -webkit-backdrop-filter: blur(6px);
 }
 
-.sheet--flush {
-  padding: 0;
-}
-
 .vista[hidden] + .sheet,
 .sheet + .sheet {
   margin-top: clamp(1rem, 3vw, 1.75rem);
@@ -454,8 +450,9 @@
   display: none;
 }
 
-.vista--tall {
-  height: clamp(230px, 46vh, 500px);
+/* The first window: short enough that the name, thesis and photo below it fit on the first screen. */
+.vista--short {
+  height: clamp(190px, 28vh, 320px);
 }
 
 .vista > .skyline {
@@ -517,12 +514,13 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
   position: relative;
 }
 
+/* A fixed width, so the bar doesn't shift when the weather or the place name changes. */
 .ps-button {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 40px;
-  max-width: min(52vw, 26rem);
+  width: min(40vw, 23rem);
   padding: 0 0.7rem;
   border: 1.5px solid var(--ink);
   background: var(--paper);
@@ -554,11 +552,14 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
 }
 
 .ps-name {
+  flex: none;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .ps-meta {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -573,6 +574,7 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
 
 .ps-chevron {
   flex: none;
+  margin-left: auto;
   transition: rotate 0.2s ease;
 }
 
@@ -678,6 +680,18 @@ html[data-place]:not([data-place='maastricht']) .vista > .skyline[data-inline] {
 }
 
 @media (max-width: 640px) {
+  .ps-button {
+    width: auto;
+    max-width: 52vw;
+  }
+
+  .ps-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .ps-meta {
     display: none;
   }

@@ -132,8 +132,8 @@ export function initWorld(): void {
   /** "12°C · Light rain · 15:30" for a place. */
   function summary(p: WorldPlace, now: Date): string {
     const st = stateFor(p, now);
-    // Say "loading" or "unavailable" once, for the place on screen, not on every row.
-    const showLabel = !!weather[p.id] || p === place;
+    // Until weather arrives, or when it can't be fetched, show only the local time.
+    const showLabel = !!weather[p.id];
     return [degrees(st.temp), showLabel ? st.look.label : '', localTime(now, p.tz)].filter(Boolean).join(' · ');
   }
 

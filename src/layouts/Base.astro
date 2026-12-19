@@ -1,6 +1,4 @@
 ---
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/inter';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
@@ -10,7 +8,7 @@ import '../styles/global.css';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import antonLatin from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
 import { createHash } from 'node:crypto';
-import { site, links, nav, socials } from '../config';
+import { site, links, socials, tabs } from '../config';
 import SocialIcon from '../components/SocialIcon.astro';
 import World from '../components/World.astro';
 import PlaceSwitch from '../components/PlaceSwitch.astro';
@@ -30,14 +28,17 @@ const { title, description = site.description, image = '/og.png', type = 'websit
 const fullTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 const ogImage = new URL(image, Astro.site ?? site.url).href;
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+// Compare paths without the site's base (the pull-request preview is served from a sub-path).
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const rawPath = Astro.url.pathname;
+const localPath = basePath && rawPath.startsWith(basePath) ? rawPath.slice(basePath.length) : rawPath;
+const path = localPath.replace(/\/$/, '') || '/';
 const isActive = (href: string) => {
   const base = href.replace(/\/$/, '');
   return path === base || path.startsWith(`${base}/`);
 };
 const year = new Date().getFullYear();
 // Numbered tabs, as on the printed page: home first, then the sections.
-const tabs = [{ href: '/', label: 'Home' }, ...nav, { href: '/cv/', label: 'CV' }];
 const isTab = (href: string) => (href === '/' ? path === '/' : isActive(href));
 
 // Runs before first paint so the saved or system theme, and the saved background
@@ -91,7 +92,7 @@ Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(themeScript).d
             <a class="top-link" href="/cv/">CV<span aria-hidden="true"> ↗</span></a>
             <a class="top-link" href={`mailto:${site.email}`}>Email<span aria-hidden="true"> ↗</span></a>
             {world && <PlaceSwitch />}
-            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Night: switch to dark theme">
               <span class="theme-label" aria-hidden="true"><span class="tl-light">Night</span><span class="tl-dark">Day</span></span>
               <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                 <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
@@ -160,9 +161,16 @@ Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(themeScript).d
           }
         </ol>
         <p class="footer-meta">
-          © {year} Nissan Dutta. Built with Astro and hosted on GitHub Pages. Live weather by
-          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>
-          (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).
+          © {year} Nissan Dutta. Built with Astro and hosted on GitHub Pages.
+          {
+            world && (
+              <>
+                Live weather by
+                <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>
+                (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).
+              </>
+            )
+          }
         </p>
       </div>
     </footer>
@@ -172,7 +180,8 @@ Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(themeScript).d
       const root = document.documentElement;
 
       const label = (theme: string) =>
-        button?.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+        // The name starts with the word the button shows ("Night" or "Day"), so voice control can use it.
+        button?.setAttribute('aria-label', theme === 'dark' ? 'Day: switch to light theme' : 'Night: switch to dark theme');
 
       label(root.dataset.theme ?? 'light');
       button?.addEventListener('click', () => {
@@ -267,6 +276,12 @@ Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(themeScript).d
     color: var(--paper);
   }
 
+  /* Room for the longer word, so the bar doesn't shift when the theme changes. */
+  .theme-label {
+    display: inline-block;
+    min-width: 5ch;
+  }
+
   .tl-dark,
   .icon-sun {
     display: none;
@@ -288,21 +303,26 @@ Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(themeScript).d
     padding-top: 0.9rem;
   }
 
+  /* One column per tab, however many config.ts lists; on a phone they wrap into rows of three. */
   .tabs {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     list-style: none;
     margin: 0;
     padding: 0;
-    border: 2px solid var(--ink);
-    background: var(--paper);
-  }
-
-  .tabs li + li {
+    border-top: 2px solid var(--ink);
     border-left: 2px solid var(--ink);
   }
 
+  .tabs li {
+    border-right: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper);
+  }
+
   .tabs a {
+    height: 100%;
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
@@ -352,14 +372,22 @@ Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(themeScript).d
       padding: 0 0.6rem;
     }
 
+    .tabs {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .tabs a {
-      min-height: 3.2rem;
-      padding: 0.45rem 0.4rem;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.4rem;
+      min-height: 2.75rem;
+      padding: 0.7rem 0.55rem;
     }
 
     .tab-label {
-      font-size: 0.68rem;
-      letter-spacing: 0;
+      font-size: 0.72rem;
+      letter-spacing: 0.01em;
     }
   }
 
@@ -435,6 +463,11 @@ Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(themeScript).d
   .footer-links a :global(.social-icon) {
     border-radius: 5px;
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+
+  /* On dark paper the black GitHub and X tiles need a light ring to show their edge. */
+  :global(html[data-theme='dark']) .footer-links a :global(.social-icon) {
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 70%, transparent);
   }
 
   .footer-arrow {

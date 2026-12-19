@@ -2,7 +2,10 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { categoryLabels, formatDate, getPosts, getProjects, type Project } from '../../lib/content';
+import { proof, shownLinks } from '../../lib/proof';
+import '../../styles/prose.css';
 
+// Same order as the list on /work/ (getProjects sorts by `order`), so Previous and Next follow it.
 export async function getStaticPaths() {
   const projects = await getProjects();
   return projects.map((project, i) => ({
@@ -21,6 +24,10 @@ const { project, prev, next } = Astro.props;
 const d = project.data;
 const { Content } = await render(project);
 const related = (await getPosts()).filter((p) => p.data.related.includes(project.id));
+const links = shownLinks(project);
+const check = proof(project);
+// Short, code-like labels (a repo name, "Live verifier") stay on one line; long ones may wrap.
+const short = (label: string) => label.length <= 24;
 ---
 
 <Base title={`${d.title}: ${d.subtitle}`} description={d.summary} type="article">
@@ -57,31 +64,45 @@ const related = (await getPosts()).filter((p) => p.data.related.includes(project
           }
           <div>
             <dt>Status</dt>
-            <dd>{d.status}</dd>
-          </div>
-          <div>
-            <dt>Stack</dt>
             <dd>
-              <ul class="tags">{d.stack.map((s) => <li class="tag">{s}</li>)}</ul>
+              {d.status}
+              {d.highlight && <span class="fact-note">{d.highlight}</span>}
             </dd>
           </div>
           {
-            d.links.length > 0 && (
+            d.stack.length > 0 && (
+              <div>
+                <dt>Stack</dt>
+                <dd>
+                  <ul class="tags">{d.stack.map((s) => <li class="tag">{s}</li>)}</ul>
+                </dd>
+              </div>
+            )
+          }
+          {
+            links.length > 0 && (
               <div>
                 <dt>Links</dt>
                 <dd>
                   <ul class="fact-links">
-                    {d.links.map((l) => (
+                    {links.map((l) => (
                       <li>
-                        <a href={l.href} target="_blank" rel="noopener noreferrer">
+                        <a href={l.href} target="_blank" rel="noopener noreferrer" class:list={{ nowrap: short(l.label) }}>
                           {l.label}
                           <span aria-hidden="true"> ↗</span>
                         </a>
-                        {l.kind === 'profile' && <span class="fact-note">Direct repository link coming soon</span>}
                       </li>
                     ))}
                   </ul>
                 </dd>
+              </div>
+            )
+          }
+          {
+            check && !check.open && (
+              <div>
+                <dt>{d.status === 'Study' ? 'Notes' : 'Code'}</dt>
+                <dd>Private</dd>
               </div>
             )
           }
@@ -114,34 +135,34 @@ const related = (await getPosts()).filter((p) => p.data.related.includes(project
     </div>
 
     <div class="wrap">
-    <nav class="pager" aria-label="More projects">
-      {
-        prev ? (
-          <a class="pager-link" href={`/work/${prev.id}/`} rel="prev">
-            <span class="pager-dir">← Previous</span>
-            <span class="pager-title">{prev.data.title}</span>
-          </a>
-        ) : (
-          <a class="pager-link" href="/work/">
-            <span class="pager-dir">← Back to</span>
-            <span class="pager-title">All work</span>
-          </a>
-        )
-      }
-      {
-        next ? (
-          <a class="pager-link pager-next" href={`/work/${next.id}/`} rel="next">
-            <span class="pager-dir">Next →</span>
-            <span class="pager-title">{next.data.title}</span>
-          </a>
-        ) : (
-          <a class="pager-link pager-next" href="/work/">
-            <span class="pager-dir">Back to →</span>
-            <span class="pager-title">All work</span>
-          </a>
-        )
-      }
-    </nav>
+      <nav class="pager" aria-label="More projects">
+        {
+          prev ? (
+            <a class="pager-link" href={`/work/${prev.id}/`} rel="prev">
+              <span class="pager-dir">← Previous</span>
+              <span class="pager-title">{prev.data.title}</span>
+            </a>
+          ) : (
+            <a class="pager-link" href="/work/">
+              <span class="pager-dir">Start of the list</span>
+              <span class="pager-title">← All work</span>
+            </a>
+          )
+        }
+        {
+          next ? (
+            <a class="pager-link pager-next" href={`/work/${next.id}/`} rel="next">
+              <span class="pager-dir">Next →</span>
+              <span class="pager-title">{next.data.title}</span>
+            </a>
+          ) : (
+            <a class="pager-link pager-next" href="/work/">
+              <span class="pager-dir">End of the list</span>
+              <span class="pager-title">All work ↑</span>
+            </a>
+          )
+        }
+      </nav>
     </div>
   </article>
 </Base>
@@ -192,8 +213,22 @@ const related = (await getPosts()).filter((p) => p.data.related.includes(project
 
   .fact-note {
     display: block;
+    margin-top: 0.15rem;
     font-size: 0.8rem;
     color: var(--muted);
+  }
+
+  .fact-links .nowrap {
+    white-space: nowrap;
+  }
+
+  /* Square stack tags, the same shape as the home cards and the /work/ list. */
+  .facts .tag {
+    border-radius: 0;
+    border-color: var(--ink);
+    color: var(--ink-2);
+    padding: 0.3rem 0.45rem;
+    font-size: 0.68rem;
   }
 
   .case-body {
@@ -234,8 +269,15 @@ const related = (await getPosts()).filter((p) => p.data.related.includes(project
     border-top: 1px solid var(--rule);
   }
 
+  /* The same quiet heading as the h2s in the case study above it. */
   .related h2 {
+    font-family: var(--font-sans);
+    font-weight: 750;
     font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: var(--ink);
   }
 
   .related ul {
@@ -292,9 +334,26 @@ const related = (await getPosts()).filter((p) => p.data.related.includes(project
   }
 
   .pager-title {
-    font-family: var(--font-serif);
-    font-size: 1.4rem;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
     color: var(--ink);
+    /* Project names are hyphenated handles: keep each on one line. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pager-link:hover .pager-title {
+    color: var(--accent);
+  }
+
+  @media (max-width: 560px) {
+    .pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (max-width: 900px) {

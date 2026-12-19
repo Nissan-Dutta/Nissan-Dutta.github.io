@@ -1,5 +1,6 @@
-// Experience, education, honors and skills for the About page.
+// Experience, education and skills for the About and CV pages.
 // Newest first. `link` points to a case study on this site, when there is one.
+// Honors, scholarships and grants live in ./awards.ts (shared by the Awards, About and CV pages).
 
 export interface Role {
   role: string;
@@ -38,7 +39,7 @@ export const experience: Role[] = [
     period: 'Sep 2023 – May 2024',
     place: 'Maastricht, Netherlands',
     points: [
-      'Led a six-person international team across the Netherlands, India, Egypt and Uganda; won one of only two Netherlands places in CERN’s global competition.',
+      'Led a six-person international team across the Netherlands, India, Egypt and Uganda; the team was one of two selected from the Netherlands in CERN’s global competition.',
       'Designed a multi-wire proportional chamber for particle detection, and wrote the 20-page technical proposal and the safety interlock and fail-safe validation protocols.',
     ],
     link: '/work/cern-mwpc/',
@@ -86,19 +87,6 @@ export const education: School[] = [
     award: 'International Baccalaureate (IB) Diploma',
     period: 'May 2024',
   },
-];
-
-export interface Honor {
-  title: string;
-  detail: string;
-}
-
-export const honors: Honor[] = [
-  { title: 'Davis-UWC Dare to Dream Scholar', detail: 'Top scorer in Bangladesh’s national selection' },
-  { title: 'CERN Beamline for Schools, 2023', detail: 'One of two teams selected from the Netherlands' },
-  { title: 'National Earth Science Olympiad, Bangladesh', detail: '7th nationally; regional champion' },
-  { title: 'Asia Kakehashi Scholar', detail: 'Japan Cabinet Office and AFS' },
-  { title: 'Duke of Edinburgh’s International Award', detail: 'Gold' },
 ];
 
 export interface SkillGroup {

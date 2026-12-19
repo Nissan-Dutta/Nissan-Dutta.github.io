@@ -31,7 +31,7 @@ jobs:
         run: |
           find dist -name '*.html' -print0 | xargs -0 sed -i -E \
             -e "s#(href|src|srcset)=\"/(nissan|og|favicon)#\1=\"${BASE}/\2#g" \
-            -e "s#href=\"/(work|writing|about|cv)/\"#href=\"${BASE}/\1/index.html\"#g" \
+            -e "s#href=\"/(work|writing|about|cv|awards)/([a-z0-9-]+/)?\"#href=\"${BASE}/\1/\2index.html\"#g" \
             -e "s#href=\"/\"#href=\"${BASE}/index.html\"#g" \
             -e "s#img-src 'self' data:#img-src 'self' data: https://raw.githubusercontent.com#"
       - name: Publish to the pr-preview branch

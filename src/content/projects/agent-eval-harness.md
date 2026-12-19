@@ -2,14 +2,11 @@
 title: agent-eval-harness
 subtitle: A model-agnostic evaluation harness for multi-step agents
 category: eval
-status: Claude Code plugin · v0.2.0
-summary: An open-source harness for evaluating multi-step AI agents, with k-sample runs, pass@k metrics, calibrated LLM-as-judge scoring and grading of the full trajectory.
-result: Ships as an installable Claude Code plugin (v0.2.0) and runs fully offline, with no API keys required, for deterministic CI.
-stack: [Python, pass@k, LLM-as-judge, Trajectory grading, GitHub Actions]
-links:
-  - label: GitHub profile (@Nissan-Dutta)
-    href: https://github.com/Nissan-Dutta
-    kind: profile
+status: Shipped
+highlight: Claude Code plugin, v0.2.0
+summary: A harness for evaluating multi-step AI agents, with k-sample runs, pass@k metrics, calibrated LLM-as-judge scoring and grading of the full trajectory.
+result: Runs fully offline, with no API keys required, so evaluation runs in CI stay deterministic.
+stack: [Python, GitHub Actions, Claude Code]
 featured: true
 order: 2
 ---
@@ -24,7 +21,3 @@ Grading only the final output of an agent hides brittle tool-calling trajectorie
 - **Trajectory grading.** Step-by-step scorers grade the path the agent took, including its tool calls, not just where it ended.
 - **Calibrated judges.** `judge.py` comes with a dedicated calibration script, so LLM-as-judge scores can be checked before they are trusted.
 - **A regression gate.** An offline-capable GitHub Actions workflow fails the build on evaluation regressions.
-
-## Result
-
-Released as an installable Claude Code plugin (v0.2.0). It runs entirely offline with no mandatory API keys, which keeps CI runs deterministic.

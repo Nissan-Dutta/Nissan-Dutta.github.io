@@ -2,6 +2,7 @@
 // A static figure of the simulator's plot for fixed inputs, computed at build time.
 import CiPlot from '../CiPlot.astro';
 import { compare } from '../../scripts/sim/stats';
+import { range } from '../../scripts/sim/view';
 
 interface Props {
   n: number;
@@ -18,6 +19,50 @@ const result = compare({ n, pA, pB, rho });
 <figure class="fig">
   <div class="fig-frame">
     <CiPlot result={result} />
+    {/* On a phone the plot drops its interval labels (global.css); this figure has no readout above it, so it gives them here. */}
+    <dl class="fig-ranges">
+      <div>
+        <dt>Unpaired 95% CI</dt>
+        <dd>{range(result.ciUnpaired)} points</dd>
+      </div>
+      <div>
+        <dt>Paired 95% CI</dt>
+        <dd>{range(result.ciPaired)} points</dd>
+      </div>
+    </dl>
   </div>
   <figcaption><b>Fig. {number}</b><slot /></figcaption>
 </figure>
+
+<style>
+  .fig-ranges {
+    display: none;
+    margin: 0.9rem 0 0;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .fig-ranges div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+  }
+
+  .fig-ranges dt {
+    color: var(--muted);
+  }
+
+  .fig-ranges dd {
+    margin: 0;
+    color: var(--ink);
+  }
+
+  /* Matches the width at which global.css hides the labels inside the plot. */
+  @container (max-width: 440px) {
+    .fig-ranges {
+      display: grid;
+    }
+  }
+</style>

@@ -22,7 +22,8 @@
   --card-shadow: none;
 
   --font-display: 'Anton', 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
-  --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  /* No serif web font is loaded; this is a system fallback for any old reference. */
+  --font-serif: 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
@@ -181,7 +182,7 @@ kbd,
 code {
   background: var(--paper-3);
   padding: 0.1em 0.35em;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 hr {
@@ -203,7 +204,7 @@ ol {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .sr-only {
@@ -226,7 +227,7 @@ ol {
   background: var(--ink);
   color: var(--paper);
   padding: 0.5rem 0.9rem;
-  border-radius: 6px;
+  border-radius: 0;
   text-decoration: none;
   transition: top 0.2s;
 }
@@ -307,7 +308,7 @@ ol {
   gap: 0.5rem;
   min-height: 44px;
   padding: 0.6rem 1.1rem;
-  border-radius: 999px;
+  border-radius: 0;
   border: 1px solid var(--ink);
   background: var(--ink);
   color: var(--paper);
@@ -375,7 +376,7 @@ html[data-theme='dark'] .btn-ghost:hover {
   line-height: 1;
   padding: 0.4rem 0.55rem;
   border: 1px solid var(--rule-strong);
-  border-radius: 999px;
+  border-radius: 0;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -426,9 +427,11 @@ figcaption {
   padding-left: 1.2rem;
   border-left: 2px solid var(--accent);
   color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  line-height: 1.4;
+  font-family: var(--font-sans);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -452,7 +455,7 @@ figcaption {
   min-height: 36px;
   padding: 0.35rem 0.85rem;
   border: 1px solid var(--rule-strong);
-  border-radius: 999px;
+  border-radius: 0;
   background: transparent;
   color: var(--ink-2);
   font: 500 0.88rem/1.2 var(--font-sans);

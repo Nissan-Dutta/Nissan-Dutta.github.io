@@ -1,7 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import { cv, links, site } from '../config';
-import { education, experience, honors, skills } from '../data/cv';
+import { cv, site, tabPosition } from '../config';
+import { education, experience, skills } from '../data/cv';
+import { allAwards } from '../data/awards';
+import { pad } from '../lib/content';
+
+const honors = allAwards();
+const position = tabPosition('/about/');
+// Section numbers follow the order below, so adding or moving a section renumbers the rest.
+const order = ['bio', 'exp', 'edu', 'honors', 'skills', 'cv'];
+const num = (id: string) => pad(order.indexOf(id) + 1);
 ---
 
 <Base
@@ -11,7 +19,7 @@ import { education, experience, honors, skills } from '../data/cv';
   <header class="page-intro">
     <div class="wrap about-intro">
       <div>
-        <p class="kicker">About</p>
+        <p class="kicker">{position ? `${position} · About` : 'About'}</p>
         <h1>Nissan Dutta</h1>
         <p class="lede">
           I’m Nissan, from Bangladesh. I build statistical tools that check whether AI results are real, and I study
@@ -43,28 +51,33 @@ import { education, experience, honors, skills } from '../data/cv';
   </header>
 
   <section class="section" aria-labelledby="bio-title">
-    <div class="wrap about-cols">
-      <h2 id="bio-title" class="col-label">In short</h2>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-kicker">{num('bio')} / Bio</p>
+        <h2 id="bio-title">In short</h2>
+      </div>
       <div class="prose">
         <p>
-          I build statistical tooling for LLM evaluation. With Bhone Myint Myat, a mathematician at the University of
-          Chicago, I’m co-developing EvalCI, a significance-testing layer for evaluation results, and I built an
-          open-source <a href="/work/agent-eval-harness/">harness</a> that fails CI builds on evaluation regressions.
-          The thread through my work is one question: is a measured difference larger than the noise? I would
-          rather publish a smaller claim with an honest error bar than a big one I can’t back up.
+          With Bhone Myint Myat (University of Chicago), I’m co-developing EvalCI, a significance-testing layer for
+          evaluation results, and I built a <a href="/work/agent-eval-harness/">harness</a> that fails CI builds on
+          evaluation regressions. The thread through my work is one question: is a measured difference larger than
+          the noise? I would rather publish a smaller claim with an honest error bar than a big one I can’t back up.
         </p>
         <p>
-          Before that, I worked in experimental physics. At UWC Maastricht I led a six-person international team in
-          CERN’s Beamline for Schools competition, designed the team’s multi-wire proportional chamber, and wrote its
-          proposal and safety protocols. I also study how LLM inference engines work, from the source.
+          Before that, I did experimental physics at school. At UWC Maastricht I led a six-person international team
+          in CERN’s Beamline for Schools competition, one of two teams selected from the Netherlands. I designed the
+          team’s multi-wire proportional chamber and wrote its proposal and safety protocols.
         </p>
       </div>
     </div>
   </section>
 
   <section class="section" aria-labelledby="exp-title">
-    <div class="wrap about-cols">
-      <h2 id="exp-title" class="col-label">Experience</h2>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-kicker">{num('exp')} / Roles</p>
+        <h2 id="exp-title">Experience</h2>
+      </div>
       <ol class="timeline">
         {
           experience.map((job) => (
@@ -89,8 +102,11 @@ import { education, experience, honors, skills } from '../data/cv';
   </section>
 
   <section class="section" aria-labelledby="edu-title">
-    <div class="wrap about-cols">
-      <h2 id="edu-title" class="col-label">Education</h2>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-kicker">{num('edu')} / Schools</p>
+        <h2 id="edu-title">Education</h2>
+      </div>
       <ul class="entries">
         {
           education.map((school) => (
@@ -110,24 +126,36 @@ import { education, experience, honors, skills } from '../data/cv';
   </section>
 
   <section class="section" aria-labelledby="honors-title">
-    <div class="wrap about-cols">
-      <h2 id="honors-title" class="col-label">Honors</h2>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-kicker">{num('honors')} / Awards</p>
+        <h2 id="honors-title">Honors</h2>
+      </div>
       <ul class="honors">
         {
           honors.map((h) => (
             <li>
-              <strong>{h.title}</strong>
-              <span>{h.detail}</span>
+              <strong>
+                {h.title}
+                {h.amount && <> · {h.amount}</>}
+              </strong>
+              {(h.detail || h.org) && <span>{[h.year, h.detail ?? h.org].filter(Boolean).join(' · ')}</span>}
             </li>
           ))
         }
       </ul>
+      <p class="honors-more">
+        <a class="text-link" href="/awards/">All awards, with who granted them<span aria-hidden="true"> →</span></a>
+      </p>
     </div>
   </section>
 
   <section class="section" aria-labelledby="skills-title">
-    <div class="wrap about-cols">
-      <h2 id="skills-title" class="col-label">Skills</h2>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-kicker">{num('skills')} / Tools</p>
+        <h2 id="skills-title">Skills</h2>
+      </div>
       <div class="skills">
         {
           skills.map((group) => (
@@ -146,57 +174,52 @@ import { education, experience, honors, skills } from '../data/cv';
   </section>
 
   <section class="section cv-section" id="cv" aria-labelledby="cv-title">
-    <div class="wrap about-cols">
-      <h2 id="cv-title" class="col-label">CV</h2>
-      <div>
-        <p class="cv-lead">
-          The CV page is built from the same data as this page, and prints to a PDF.
-        </p>
-        <div class="cv-primary">
-          <a class="btn" href="/cv/">Read the CV</a>
-          <a class="btn btn-ghost" href={cv.primary.pdf} target="_blank" rel="noopener noreferrer">
-            Older résumé PDF <span aria-hidden="true">↓</span>
-          </a>
-        </div>
-        <p class="cv-label">{cv.primary.label}</p>
-        {
-          (cv.others.length > 0 || cv.folder) && (
-            <ul class="cv-others">
-              {cv.others.map((doc) => (
-                <li>
-                  <span>{doc.label}</span>
-                  <a href={doc.view} target="_blank" rel="noopener noreferrer">
-                    View<span aria-hidden="true"> ↗</span>
-                  </a>
-                  <a href={doc.pdf} target="_blank" rel="noopener noreferrer">
-                    PDF<span aria-hidden="true"> ↓</span>
-                  </a>
-                </li>
-              ))}
-              {cv.folder && (
-                <li>
-                  <span>Every version, in one Drive folder</span>
-                  <a href={cv.folder} target="_blank" rel="noopener noreferrer">
-                    Open folder<span aria-hidden="true"> ↗</span>
-                  </a>
-                </li>
-              )}
-            </ul>
-          )
-        }
-        <ul class="elsewhere">
-          <li><a href={links.github} target="_blank" rel="noopener noreferrer">GitHub @Nissan-Dutta</a></li>
-          <li><a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-        </ul>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-kicker">{num('cv')} / Documents</p>
+        <h2 id="cv-title">CV</h2>
       </div>
+      <p class="cv-lead">The CV page is built from the same data as this page, and prints to a PDF.</p>
+      <div class="cv-primary">
+        <a class="btn" href="/cv/">Read the CV</a>
+        <a class="btn btn-ghost" href={cv.primary.view} target="_blank" rel="noopener noreferrer">
+          {cv.primary.label}<span aria-hidden="true"> ↗</span>
+        </a>
+      </div>
+      {
+        (cv.others.length > 0 || cv.folder) && (
+          <ul class="cv-others">
+            {cv.others.map((doc) => (
+              <li>
+                <span>{doc.label}</span>
+                <a href={doc.view} target="_blank" rel="noopener noreferrer">
+                  View<span aria-hidden="true"> ↗</span>
+                </a>
+              </li>
+            ))}
+            {cv.folder && (
+              <li>
+                <span>Every version, in one Drive folder</span>
+                <a href={cv.folder} target="_blank" rel="noopener noreferrer">
+                  Open folder<span aria-hidden="true"> ↗</span>
+                </a>
+              </li>
+            )}
+          </ul>
+        )
+      }
     </div>
   </section>
 </Base>
 
 <style>
-  /* Denser than the home page: six short sections in a row. */
+  /* Denser than the home page: six short sections in a row, each under a 2px rule. */
   .section {
-    padding-block: clamp(2.5rem, 5vw, 3.75rem);
+    padding-block: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .section + .section {
+    border-top: 0;
   }
 
   .about-side {
@@ -211,7 +234,7 @@ import { education, experience, honors, skills } from '../data/cv';
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: var(--radius);
-    border: 1px solid var(--rule-strong);
+    border: 2px solid var(--rule-strong);
     box-shadow: var(--card-shadow);
   }
 
@@ -219,7 +242,7 @@ import { education, experience, honors, skills } from '../data/cv';
     display: grid;
     grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
     gap: 2rem clamp(2rem, 6vw, 5rem);
-    align-items: end;
+    align-items: start;
   }
 
   .about-facts {
@@ -229,9 +252,9 @@ import { education, experience, honors, skills } from '../data/cv';
   }
 
   .about-facts dt,
-  .col-label {
+  .sec-kicker {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
@@ -242,16 +265,19 @@ import { education, experience, honors, skills } from '../data/cv';
     color: var(--ink);
   }
 
-  .about-cols {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-    gap: 1rem clamp(2rem, 6vw, 5rem);
+  /* Section heads: rule, numbered mono kicker, then the title in display capitals. */
+  .sec-head {
+    border-top: 2px solid var(--ink);
+    padding-top: 0.9rem;
+    margin-bottom: 1.75rem;
   }
 
-  .col-label {
-    margin: 0.45rem 0 0;
-    font-weight: 400;
-    line-height: 1.4;
+  .sec-kicker {
+    margin: 0 0 0.6rem;
+  }
+
+  .sec-head h2 {
+    margin: 0;
   }
 
   .prose p:last-child {
@@ -262,11 +288,12 @@ import { education, experience, honors, skills } from '../data/cv';
     list-style: none;
     padding: 0;
     margin: 0;
+    max-width: 62rem;
   }
 
   .timeline > li {
     display: grid;
-    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
     gap: 0.25rem 2rem;
     padding-block: 1.4rem;
     border-top: 1px solid var(--rule);
@@ -285,7 +312,7 @@ import { education, experience, honors, skills } from '../data/cv';
   }
 
   .tl-role {
-    font-size: 1.45rem;
+    font-size: 1.3rem;
     margin: 0 0 0.15rem;
   }
 
@@ -298,6 +325,8 @@ import { education, experience, honors, skills } from '../data/cv';
   .timeline ul {
     margin: 0;
     padding-left: 1.1em;
+    list-style-type: disc;
+    max-width: 68ch;
   }
 
   .timeline ul li + li {
@@ -310,10 +339,11 @@ import { education, experience, honors, skills } from '../data/cv';
     margin: 0;
     display: grid;
     gap: 1.75rem;
+    max-width: 62rem;
   }
 
   .entries h3 {
-    font-size: 1.45rem;
+    font-size: 1.3rem;
     margin: 0 0 0.15rem;
   }
 
@@ -344,6 +374,7 @@ import { education, experience, honors, skills } from '../data/cv';
 
   .honors li {
     display: grid;
+    align-content: start;
     gap: 0.15rem;
     padding-top: 0.9rem;
     border-top: 1px solid var(--rule);
@@ -354,6 +385,10 @@ import { education, experience, honors, skills } from '../data/cv';
     color: var(--muted);
   }
 
+  .honors-more {
+    margin: 1.5rem 0 0;
+  }
+
   .skills {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
@@ -361,7 +396,7 @@ import { education, experience, honors, skills } from '../data/cv';
   }
 
   .skills h3 {
-    font-size: 1.3rem;
+    font-size: 1.15rem;
     margin: 0 0 0.7rem;
   }
 
@@ -379,16 +414,10 @@ import { education, experience, honors, skills } from '../data/cv';
     gap: 0.6rem;
   }
 
-  .cv-label {
-    margin: 0.6rem 0 1.75rem;
-    font-size: 0.88rem;
-    color: var(--muted);
-  }
-
   .cv-others {
     list-style: none;
     padding: 0;
-    margin: 0 0 1.75rem;
+    margin: 1.75rem 0 0;
     max-width: 44rem;
   }
 
@@ -406,18 +435,8 @@ import { education, experience, honors, skills } from '../data/cv';
     color: var(--ink);
   }
 
-  .elsewhere {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.4rem;
-  }
-
   @media (max-width: 860px) {
-    .about-intro,
-    .about-cols {
+    .about-intro {
       grid-template-columns: minmax(0, 1fr);
     }
 
