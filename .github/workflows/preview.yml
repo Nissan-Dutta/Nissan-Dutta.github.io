@@ -1,6 +1,6 @@
 # Temporary, for reviewing this redesign: builds the pull request with a base path
 # and publishes the static files to the `pr-preview` branch, which can be viewed at
-# https://raw.githack.com/Nissan-Dutta/nissan-dutta.github.io/pr-preview/index.html
+# https://raw.githack.com/Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/index.html
 # Remove before merging.
 name: PR preview
 on:
@@ -23,11 +23,11 @@ jobs:
       - run: npm ci
       - name: Build with the preview base path
         env:
-          PREVIEW_BASE: /Nissan-Dutta/nissan-dutta.github.io/pr-preview/
+          PREVIEW_BASE: /Nissan-Dutta/Nissan-Dutta.github.io/pr-preview/
         run: npm run build
       - name: Point root-relative links at the preview folder
         env:
-          BASE: /Nissan-Dutta/nissan-dutta.github.io/pr-preview
+          BASE: /Nissan-Dutta/Nissan-Dutta.github.io/pr-preview
         run: |
           find dist -name '*.html' -print0 | xargs -0 sed -i -E \
             -e "s#(href|src|srcset)=\"/(nissan|og|favicon)#\1=\"${BASE}/\2#g" \
