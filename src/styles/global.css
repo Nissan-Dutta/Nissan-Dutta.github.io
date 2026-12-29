@@ -1,22 +1,22 @@
 /* ==========================================================================
    Design tokens — "printed lab report"
-   Warm paper and black ink, one deep emerald accent, a tall condensed display
+   White paper and black ink, one deep maroon accent, a tall condensed display
    face for names and headings, mono for labels and dates, hard rules and boxes.
    ========================================================================== */
 
 :root {
   color-scheme: light;
-  --paper: #f4f2ec;
-  --paper-2: #ece9e1;
-  --paper-3: #e3dfd5;
+  --paper: #ffffff;
+  --paper-2: #f6f3f1;
+  --paper-3: #ede7e4;
   --ink: #121315;
   --ink-2: #2e3035;
   --muted: #5d6068;
-  --rule: #d6d1c6;
+  --rule: #e0d9d5;
   --rule-strong: #121315;
-  --accent: #0b5d45;
-  --on-accent: #f4f2ec;
-  --accent-soft: #dcebe4;
+  --accent: #7a1f2b;
+  --on-accent: #ffffff;
+  --accent-soft: #f4e4e6;
   --warn: #9a5b00;
   --danger: #b42318;
   --card-shadow: none;
@@ -45,9 +45,9 @@ html[data-theme='dark'] {
   --rule: #2c2f35;
   /* Ruled lines and frames: pure white on near-black glares, so they sit a step back from the text. */
   --rule-strong: color-mix(in srgb, #efece4 68%, #111214);
-  --accent: #5fd3a6;
-  --on-accent: #0c1512;
-  --accent-soft: #15302a;
+  --accent: #e7a1aa;
+  --on-accent: #1c0b0e;
+  --accent-soft: #35181d;
   --warn: #f0b44c;
   --danger: #ff7a6e;
   --card-shadow: none;
@@ -326,7 +326,7 @@ ol {
 }
 
 html[data-theme='dark'] .btn:hover {
-  color: #08140f;
+  color: var(--on-accent);
 }
 
 .btn:active {
