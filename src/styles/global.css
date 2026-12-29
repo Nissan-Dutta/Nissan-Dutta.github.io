@@ -45,9 +45,9 @@ html[data-theme='dark'] {
   --rule: #2c2f35;
   /* Ruled lines and frames: pure white on near-black glares, so they sit a step back from the text. */
   --rule-strong: color-mix(in srgb, #efece4 68%, #111214);
-  --accent: #e7a1aa;
+  --accent: #d46a79;
   --on-accent: #1c0b0e;
-  --accent-soft: #35181d;
+  --accent-soft: #3a1b21;
   --warn: #f0b44c;
   --danger: #ff7a6e;
   --card-shadow: none;
