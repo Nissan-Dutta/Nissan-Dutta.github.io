@@ -1,0 +1,35 @@
+---
+// The small control at the top of the page that changes the place shown in
+// the background. A disclosure: a button that opens a list of places.
+import { places } from '../data/places';
+
+const first = places[0];
+---
+
+<div class="place-switch" data-place-switch>
+  <button type="button" class="ps-button" data-ps-toggle aria-expanded="false" aria-controls="place-list">
+    <span class="ps-icon" data-ps-icon aria-hidden="true"></span>
+    <span class="ps-name"><span class="sr-only">Background place: </span><span data-ps-name>{first.name}</span></span>
+    <span class="ps-meta" data-ps-meta></span>
+    <svg class="ps-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+  </button>
+  <div class="ps-panel" id="place-list" data-ps-panel hidden>
+    <p class="ps-title">Places I have lived in and visited</p>
+    <ul class="ps-list">
+      {
+        places.map((p, i) => (
+          <li>
+            <button type="button" class="ps-option" data-ps-option={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="ps-option-num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="ps-option-name">{p.name}</span>
+              <span class="ps-option-country">{p.country}</span>
+              <span class="ps-option-meta" data-ps-option-meta></span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="ps-foot">Live weather and local time. Drawings made for this site.</p>
+  </div>
+  <p class="sr-only" data-ps-live aria-live="polite" aria-atomic="true"></p>
+</div>

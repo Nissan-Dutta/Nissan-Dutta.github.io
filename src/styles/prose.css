@@ -1,0 +1,215 @@
+/*
+ * Long-form styles for .prose: code blocks, tables, footnotes, rules, quotes,
+ * figures and reference lists. Imported by the writing pages (and any other
+ * page that renders Markdown). Square corners; colours come from global.css,
+ * so light and dark themes both work.
+ */
+
+/* Lists: a little more air between items than the global default. */
+.prose :is(ul, ol) {
+  margin: 0 0 1.25em;
+}
+
+.prose li + li {
+  margin-top: 0.55em;
+}
+
+.prose li > :is(ul, ol) {
+  margin: 0.45em 0 0;
+}
+
+/* Keep slug-like names (bangla-bench, nanochat-navigator) on one line. */
+.prose .nobreak {
+  white-space: nowrap;
+}
+
+/* Code blocks */
+.prose pre {
+  margin: 1.75rem 0;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--ink);
+  tab-size: 2;
+}
+
+/* Inside a block, code is plain text, not the inline pill. */
+.prose pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+.prose pre:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Tables */
+.prose table {
+  width: 100%;
+  margin: 1.75rem 0;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th,
+.prose td {
+  padding: 0.55rem 0.9rem 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th:last-child,
+.prose td:last-child {
+  padding-right: 0;
+}
+
+.prose thead th {
+  border-bottom: 2px solid var(--rule-strong);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.prose td code {
+  white-space: nowrap;
+}
+
+/* On a phone a wide table scrolls sideways instead of squeezing the page. */
+@media (max-width: 720px) {
+  .prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Rules */
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2.75rem 0;
+}
+
+/* Quotes: the global serif pull-quote, with its source set small. */
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prose blockquote cite,
+.prose blockquote footer {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* Plain figures (images in posts); numbered .fig figures keep their own frame. */
+.prose figure:not(.fig) {
+  margin: 2rem 0;
+}
+
+.prose figure:not(.fig) img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.prose figure:not(.fig) figcaption {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/* Footnotes (GitHub-style, as Astro renders them) */
+.prose sup a[data-footnote-ref] {
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  text-decoration: none;
+  padding-inline: 0.1em;
+}
+
+.prose .footnotes {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.prose .footnotes ol {
+  padding-left: 1.4em;
+}
+
+.prose .footnotes li + li {
+  margin-top: 0.4em;
+}
+
+.prose .footnotes p {
+  margin: 0;
+}
+
+.prose .data-footnote-backref {
+  margin-left: 0.3em;
+  font-family: var(--font-mono);
+  text-decoration: none;
+}
+
+/* Reference lists: numbered, hanging indent, set smaller than the text. */
+.prose .refs ol {
+  list-style: none;
+  counter-reset: ref;
+  padding: 0;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.prose .refs li {
+  counter-increment: ref;
+  position: relative;
+  padding-left: 2.25rem;
+}
+
+.prose .refs li + li {
+  margin-top: 0.7em;
+}
+
+.prose .refs li::before {
+  content: '[' counter(ref) ']';
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.prose .refs a {
+  overflow-wrap: anywhere;
+}

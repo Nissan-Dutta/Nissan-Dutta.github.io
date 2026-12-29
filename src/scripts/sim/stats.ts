@@ -136,6 +136,6 @@ export interface Preset extends Comparison {
 
 export const presets: Preset[] = [
   { id: 'noise', label: '250-item noise trap', n: 250, pA: 0.76, pB: 0.78, rho: 0.65 },
-  { id: 'paired', label: 'Paired gain', n: 600, pA: 0.76, pB: 0.79, rho: 0.8 },
-  { id: 'proteingym', label: 'ProteinGym-style rank', n: 1200, pA: 0.685, pB: 0.71, rho: 0.75 },
+  { id: 'paired', label: '600-item paired gain', n: 600, pA: 0.76, pB: 0.79, rho: 0.8 },
+  { id: 'large', label: '1,200-item paired gain', n: 1200, pA: 0.685, pB: 0.71, rho: 0.75 },
 ];

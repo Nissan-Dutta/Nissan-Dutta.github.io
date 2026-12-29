@@ -1,64 +1,84 @@
 ---
-// A plain, printable CV built from the same data as the About page, so the two never disagree.
+// A plain, printable CV. Roles, education and skills come from src/data/cv.ts (the About page lists the
+// same roles one line each); honors from src/data/awards.ts.
 // "Save as PDF" uses the browser's own print dialog; print styles hide the site chrome.
 import Base from '../layouts/Base.astro';
-import { links, site } from '../config';
-import { education, experience, honors, skills } from '../data/cv';
+import { links, now, site } from '../config';
+import { education, experience, skills } from '../data/cv';
+import { allAwards } from '../data/awards';
 import { formatDate, getPosts, getProjects } from '../lib/content';
 
 const projects = (await getProjects()).filter((p) => p.data.featured);
 const posts = await getPosts();
-const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const honors = allAwards();
+const host = (url: string) =>
+  url
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/$/, '');
+/** Every date range on the CV in years only, as in src/data/cv.ts: 'Sep 2023 – May 2024' becomes '2023 – 2024'. */
+const years = (period: string) =>
+  period.replace(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(?=\d{4})/g, '');
+/** Honors as one line each: title · amount, then year · detail, then who gave it, all with the same separator. */
+const honorLine = (h: (typeof honors)[number]) => ({
+  title: h.amount ? `${h.title} · ${h.amount}` : h.title,
+  main: [h.year, h.detail].filter(Boolean).join(' · '),
+  org: h.org,
+});
 ---
 
 <Base title="CV" description="Nissan Dutta's CV: statistical LLM evaluation, inference systems and physics.">
-  <article class="cv">
-    <header class="cv-head">
-      <div>
+  <div class="wrap cv-wrap">
+    <article class="cv">
+      <header class="cv-head">
         <h1>Nissan Dutta</h1>
         <p class="cv-role">Statistical LLM evaluation · Inference systems · Physical AI</p>
-      </div>
-      <p class="cv-contact">
-        <a href={`mailto:${site.email}`}>{site.email}</a><br />
-        <a href={site.url}>{host(site.url)}</a><br />
-        <a href={links.github}>{host(links.github)}</a><br />
-        <a href={links.linkedin}>{host(links.linkedin)}</a>
-      </p>
-    </header>
+        {site.location && <p class="cv-loc">{site.location}</p>}
+      </header>
 
-    <p class="cv-print">
-      <button type="button" class="btn btn-ghost" data-print>Save as PDF</button>
-    </p>
+      {/* On wide screens this sits in the right-hand column and stays in view; in print it is the contact block. */}
+      <aside class="cv-side" aria-label="Contact">
+        <ul class="cv-contact">
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={site.url}>{host(site.url)}</a></li>
+          <li><a href={links.github}>{host(links.github)}</a></li>
+          <li><a href={links.linkedin}>{host(links.linkedin)}</a></li>
+        </ul>
+        <p class="cv-print">
+          <button type="button" class="btn btn-ghost" data-print>Save as PDF</button>
+        </p>
+      </aside>
 
-    <section>
-      <h2>Research interests</h2>
-      <p>Statistical evaluation of AI systems, evaluation reliability, LLM inference systems, physics and machine learning.</p>
-    </section>
+      <section>
+        <h2>Research interests</h2>
+        <p>Statistical evaluation of AI systems, evaluation reliability, LLM inference systems, physics and machine learning.</p>
+      </section>
 
-    <section>
-      <h2>Education</h2>
-      {
-        education.map((s) => (
-          <div class="row">
-            <p class="when">{s.period ?? ''}</p>
-            <div>
-              <p class="what"><strong>{s.name}</strong>, {s.place}</p>
+      <section>
+        <h2>Education</h2>
+        {
+          education.map((s) => (
+            <div class="row">
+              <p class="what">
+                <span><strong>{s.name}</strong>, {s.place}</span>
+                {s.period && <span class="when">{years(s.period)}</span>}
+              </p>
               <p>{s.award}</p>
               {s.detail && <p class="detail">{s.detail}</p>}
             </div>
-          </div>
-        ))
-      }
-    </section>
+          ))
+        }
+      </section>
 
-    <section>
-      <h2>Experience</h2>
-      {
-        experience.map((r) => (
-          <div class="row">
-            <p class="when">{r.period}</p>
-            <div>
-              <p class="what"><strong>{r.org}</strong>, {r.role}</p>
+      <section>
+        <h2>Experience</h2>
+        {
+          experience.map((r) => (
+            <div class="row">
+              <p class="what">
+                <span><strong>{r.org}</strong>, {r.role}</span>
+                {r.period && <span class="when">{years(r.period)}</span>}
+              </p>
               <p class="detail">{r.place}</p>
               <ul>
                 {r.points.map((pt) => (
@@ -66,77 +86,84 @@ const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
                 ))}
               </ul>
             </div>
-          </div>
-        ))
-      }
-    </section>
+          ))
+        }
+      </section>
 
-    <section>
-      <h2>Selected projects</h2>
-      {
-        projects.map((p) => {
-          const code = p.data.links.find((l) => l.kind === 'code');
-          const doc = p.data.links.find((l) => l.kind === 'doc');
-          return (
-            <div class="row">
-              <p class="when">{p.data.period ?? ''}</p>
-              <div>
+      <section>
+        <h2>Selected projects</h2>
+        {
+          projects.map((p) => {
+            const code = p.data.links.find((l) => l.kind === 'code');
+            const doc = p.data.links.find((l) => l.kind === 'doc' || l.kind === 'demo' || l.kind === 'other');
+            return (
+              <div class="row">
                 <p class="what">
-                  <strong>{p.data.title}</strong>, {p.data.subtitle}
+                  <span><strong>{p.data.title}</strong>, {p.data.subtitle}</span>
+                  {p.data.period && <span class="when">{years(p.data.period)}</span>}
                 </p>
                 <p>{p.data.result ?? p.data.summary}</p>
-                <p class="detail">
-                  {code ? <a href={code.href}>{host(code.href)}</a> : doc ? <a href={doc.href}>{doc.label}</a> : 'Code not public yet'}
-                </p>
+                {(code || doc) && (
+                  <p class="detail">
+                    {code ? (
+                      <a href={code.href}>{host(code.href)}</a>
+                    ) : (
+                      doc && <a href={doc.href} data-print-href>{doc.label}</a>
+                    )}
+                  </p>
+                )}
               </div>
+            );
+          })
+        }
+      </section>
+
+      <section>
+        <h2>Writing</h2>
+        {
+          posts.map((post) => (
+            <div class="row">
+              <p class="what">
+                <a href={`/writing/${post.id}/`}>{post.data.title}</a>
+                <span class="when">
+                  <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, 'month')}</time>
+                </span>
+              </p>
             </div>
-          );
-        })
-      }
-    </section>
-
-    <section>
-      <h2>Writing</h2>
-      {
-        posts.map((post) => (
-          <div class="row">
-            <p class="when">{formatDate(post.data.date, 'short')}</p>
-            <p class="what">
-              <a href={`/writing/${post.id}/`}>{post.data.title}</a>
-            </p>
-          </div>
-        ))
-      }
-    </section>
-
-    <section>
-      <h2>Honors</h2>
-      <ul class="plain">
-        {
-          honors.map((h) => (
-            <li>
-              <strong>{h.title}</strong>. {h.detail}
-            </li>
           ))
         }
-      </ul>
-    </section>
+      </section>
 
-    <section>
-      <h2>Skills</h2>
-      <ul class="plain">
-        {
-          skills.map((g) => (
-            <li>
-              <strong>{g.area}:</strong> {g.items.join(', ')}
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+      <section>
+        <h2>Honors</h2>
+        <ul class="plain">
+          {
+            honors.map(honorLine).map((h) => (
+              <li>
+                {/* Kept on one line: a line break here would put a space before the separator. */}
+                <strong>{h.title}</strong>{h.main && <span>{` · ${h.main}`}</span>}{h.org && <span class="detail">{` · ${h.org}`}</span>}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
 
-    <p class="updated">Last updated December 2026</p>
-  </article>
+      <section>
+        <h2>Skills</h2>
+        <ul class="plain">
+          {
+            skills.map((g) => (
+              <li>
+                <strong>{g.area}:</strong> {g.items.join(', ')}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <p class="updated">Last updated {now.updated}</p>
+    </article>
+  </div>
 </Base>
 
 <script>
@@ -144,21 +171,55 @@ const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
 </script>
 
 <style>
+  /* One readable column, with contact and Save as PDF in a narrow right-hand column on wide
+     screens (stacked under the name on smaller ones). Sizes inside are in em so print
+     (10pt body) scales every part together. */
   .cv {
-    max-width: calc(46rem + 2 * var(--gutter));
-    margin-inline: auto;
-    padding: clamp(2.5rem, 6vw, 4rem) var(--gutter) 3rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 46rem;
+    padding-block: clamp(2.5rem, 6vw, 4rem) 3rem;
     font-size: 0.97rem;
   }
 
   .cv-head {
+    padding-bottom: 1em;
+    border-bottom: 2px solid var(--rule-strong);
+  }
+
+  .cv-side {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    align-items: end;
-    gap: 1rem 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 2px solid var(--ink);
+    gap: 0.75rem 2rem;
+    padding-top: 1rem;
+  }
+
+  @media (min-width: 1000px) {
+    .cv {
+      grid-template-columns: minmax(0, 46rem) minmax(13rem, 16rem);
+      justify-content: space-between;
+      column-gap: clamp(2.5rem, 5vw, 4rem);
+      max-width: none;
+    }
+
+    .cv > * {
+      grid-column: 1;
+    }
+
+    /* Spans the column's rows so it can stay in view while the CV scrolls. */
+    .cv > .cv-side {
+      grid-column: 2;
+      grid-row: 1 / span 12;
+      align-self: start;
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+      display: grid;
+      gap: 1.25rem;
+      padding-top: 0.6rem;
+      border-top: 2px solid var(--rule-strong);
+    }
   }
 
   .cv h1 {
@@ -167,32 +228,43 @@ const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
   }
 
   .cv-role {
-    margin: 0.3rem 0 0;
+    margin: 0.3em 0 0;
     color: var(--ink);
   }
 
-  .cv-contact {
+  .cv-loc {
+    margin: 0.15em 0 0;
+    color: var(--muted);
+    font-size: 0.92em;
+  }
+
+  .cv ul.cv-contact {
+    list-style: none;
+    padding: 0;
     margin: 0;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
-    line-height: 1.6;
-    text-align: right;
+    font-size: 0.82em;
+    line-height: 1.7;
+  }
+
+  .cv .cv-contact li {
+    margin: 0;
   }
 
   .cv-print {
-    margin: 1rem 0 0;
+    margin: 0;
   }
 
   .cv h2 {
     font-family: var(--font-sans);
-    font-size: 0.8rem;
+    font-size: 0.82em;
     font-weight: 650;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--ink);
-    margin: 1.75rem 0 0.6rem;
-    padding-bottom: 0.25rem;
-    border-bottom: 1px solid var(--rule-strong);
+    margin: 1.9em 0 0.6em;
+    padding-bottom: 0.3em;
+    border-bottom: 2px solid var(--rule-strong);
   }
 
   .cv p {
@@ -200,32 +272,38 @@ const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
   }
 
   .row {
-    display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    gap: 0 1rem;
-    padding-block: 0.35rem;
+    padding-block: 0.4em;
     break-inside: avoid;
   }
 
-  .when {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--muted);
-    padding-top: 0.2rem;
+  /* Title on the left, dates in a fixed right-hand column, so every date lines up however
+     long the title is. On phones the date goes on its own line under the title, every time. */
+  .what {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8.5rem;
+    align-items: baseline;
+    gap: 0 1em;
+    color: var(--ink);
   }
 
-  .what {
-    color: var(--ink);
+  .when {
+    grid-column: 2;
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
   }
 
   .detail {
     color: var(--muted);
-    font-size: 0.92rem;
+    font-size: 0.94em;
   }
 
   .cv ul {
-    margin: 0.25rem 0 0;
-    padding-left: 1.1rem;
+    margin: 0.25em 0 0;
+    padding-left: 1.1em;
+    list-style-type: disc;
   }
 
   .cv ul.plain {
@@ -234,30 +312,88 @@ const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
   }
 
   .cv li {
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.25em;
   }
 
   .updated {
-    margin-top: 2rem !important;
-    font-size: 0.8rem;
+    margin-top: 2em !important;
+    font-size: 0.82em;
     color: var(--muted);
   }
 
   @media (max-width: 560px) {
-    .row {
+    .what {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .cv-contact {
+    .when {
+      grid-column: 1;
       text-align: left;
     }
   }
 
+  @page {
+    size: A4;
+    margin: 16mm 15mm;
+  }
+
   @media print {
+    .cv-wrap {
+      padding: 0;
+      max-width: none;
+    }
+
+    /* Name on the left, contact on the right, both above one rule; then the sections full width. */
     .cv {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 2em;
       padding: 0;
       max-width: none;
       font-size: 10pt;
+    }
+
+    .cv > * {
+      grid-column: 1 / -1;
+    }
+
+    .cv > .cv-head {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .cv > .cv-side {
+      grid-column: 2;
+      grid-row: 1;
+      position: static;
+      display: block;
+      padding: 0 0 1em;
+      border-top: 0;
+      border-bottom: 2px solid var(--rule-strong);
+      text-align: right;
+    }
+
+    .what {
+      grid-template-columns: minmax(0, 1fr) 8.5rem;
+    }
+
+    .when {
+      grid-column: 2;
+      text-align: right;
+    }
+
+    .cv h1 {
+      font-size: 24pt;
+    }
+
+    .cv h2 {
+      break-after: avoid;
+    }
+
+    .cv-head,
+    .row,
+    .cv li {
+      break-inside: avoid;
     }
 
     .cv-print {
@@ -267,6 +403,19 @@ const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')
     .cv a {
       color: inherit;
       text-decoration: none;
+    }
+
+    /* Links whose text isn't their address get the address printed after them. */
+    .cv a[data-print-href]::after {
+      content: ' (' attr(href) ')';
+      word-break: break-all;
+    }
+
+    .when,
+    .detail,
+    .cv-loc,
+    .updated {
+      color: #333;
     }
   }
 </style>

@@ -60,7 +60,10 @@ export function sanfrancisco(): string {
   s.add('l', truss, line([[deck0, 332], [deck1, 332]]));
   // Anchorages where the main cables come down, and the piers of the approach spans
   s.add('n a-bridge', rect(24, 290, 34, 34), rect(1622, 290, 34, 34));
-  s.add('n', rect(-200, 324, 18, 18), rect(1760, 324, 18, 24), rect(deck1 - 10, deckY - 6, 70, 36));
+  s.add('n', rect(-200, 324, 18, 18), rect(1760, 324, 18, 24));
+  // The deck runs into the shore on the city side: a low headland in the hills' colour hides its end
+  // (no separate abutment block, which read as a stray white box).
+  s.add('m', smooth([[1850, 342], [1880, 322], [1905, 306], [1960, 298], [2080, 296], [2200, 302], [2280, 342]], 342));
 
   // Towers: two legs with portal struts and a stepped top
   for (const cx of [560, 1100]) {

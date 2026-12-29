@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { formatDate, getPosts, readingTime } from '../../lib/content';
 
+// Newest first; posts on the same day are ordered by title (see getPosts), so the order is stable.
 const posts = await getPosts();
 ---
 
@@ -28,7 +29,7 @@ const posts = await getPosts();
             <li>
               <article class="post-row">
                 <p class="post-meta">
-                  <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
+                  <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, 'month')}</time>
                   <span>{readingTime(post.body)} min read</span>
                 </p>
                 <div>
@@ -71,6 +72,8 @@ const posts = await getPosts();
   .post-row {
     display: grid;
     grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    /* The meta column's first line sits on the title's first baseline. */
+    align-items: first baseline;
     gap: 0.5rem 2.5rem;
     padding-block: 2rem;
   }
@@ -79,7 +82,7 @@ const posts = await getPosts();
     display: grid;
     align-content: start;
     gap: 0.2rem;
-    margin: 0.5rem 0 0;
+    margin: 0;
     font-family: var(--font-mono);
     font-size: 0.75rem;
     letter-spacing: 0.04em;
@@ -111,8 +114,9 @@ const posts = await getPosts();
 
     .post-meta {
       display: flex;
-      gap: 1rem;
-      margin: 0;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      margin: 0 0 0.4rem;
     }
   }
 </style>

@@ -1,7 +1,7 @@
 // A small drawing kit for the hero skylines. Every city is drawn in the same
 // 1600 × 400 viewBox from simple shapes, so the style stays consistent.
 // Shapes are SVG path strings; a Sketch collects them by paint order and CSS
-// class (see hero.css for what each class looks like by day and by night).
+// class (see world.css for what each class looks like by day and by night).
 
 export const W = 1600;
 export const H = 400;

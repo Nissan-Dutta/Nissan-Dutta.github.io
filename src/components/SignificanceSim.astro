@@ -3,7 +3,7 @@
 // rendered here at build time, so the section reads correctly without JavaScript.
 import CiPlot from './CiPlot.astro';
 import { compare, formatP, points, presets } from '../scripts/sim/stats';
-import { discordance, narrative, range, verdictLabels } from '../scripts/sim/view';
+import { discordance, lede, narrative, range, verdictLabels } from '../scripts/sim/view';
 
 const start = presets[0];
 const r = compare(start);
@@ -17,99 +17,91 @@ const fields = [
 ];
 ---
 
-<section class="section sim-section" id="simulator" aria-labelledby="sim-title">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <p class="kicker">Interactive · EvalCI</p>
-        <h2 id="sim-title">Is that gain real?</h2>
-      </div>
-      <p class="lede sim-lede">
-        A new checkpoint scores 78.0% on 250 benchmark items, up from 76.0%. Improvement or noise? Move the sliders to
-        see what a paired significance test says.
+<section class="sim-section" id="simulator" aria-labelledby="sim-title" data-sim>
+  <div class="sim-head">
+    <div>
+      <p class="kicker">Interactive · EvalCI</p>
+      <h2 id="sim-title">Is that gain real?</h2>
+    </div>
+    <p class="sim-lede" data-out="lede">{lede(start)}</p>
+  </div>
+
+  <div class="sim-presets" role="group" aria-label="Example scenarios">
+    <span class="sim-presets-label">Scenarios</span>
+    {
+      presets.map((p) => (
+        <button type="button" class="chip" data-preset={p.id} aria-pressed={p.id === start.id ? 'true' : 'false'}>
+          {p.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="sim-grid">
+    <div class="sim-controls">
+      {
+        fields.map((f) => (
+          <div class="field">
+            <div class="field-row">
+              <label for={f.id}>{f.label}</label>
+              <output for={f.id} data-out={f.key}>
+                {f.shown}
+              </output>
+            </div>
+            <input id={f.id} type="range" min={f.min} max={f.max} step={f.step} value={f.value} data-in={f.key} />
+          </div>
+        ))
+      }
+      <p class="field-note">
+        How often the two models get the same items right. Higher ρ narrows the paired interval.
+        <span data-out="cap" hidden></span>
       </p>
     </div>
 
-    <div class="sim card" data-sim>
-      <div class="sim-presets" role="group" aria-label="Example scenarios">
-        <span class="sim-presets-label">Scenarios</span>
-        {
-          presets.map((p) => (
-            <button type="button" class="chip" data-preset={p.id} aria-pressed={p.id === start.id ? 'true' : 'false'}>
-              {p.label}
-            </button>
-          ))
-        }
-      </div>
-
-      <div class="sim-grid">
-        <div class="sim-controls">
-          {
-            fields.map((f) => (
-              <div class="field">
-                <div class="field-row">
-                  <label for={f.id}>{f.label}</label>
-                  <output for={f.id} data-out={f.key}>
-                    {f.shown}
-                  </output>
-                </div>
-                <input id={f.id} type="range" min={f.min} max={f.max} step={f.step} value={f.value} data-in={f.key} />
-              </div>
-            ))
-          }
-          <p class="field-note">
-            How often the two models get the same items right. Higher ρ narrows the paired interval.
-            <span data-out="cap" hidden></span>
-          </p>
+    <div class="sim-output">
+      <dl class="sim-stats">
+        <div>
+          <dt>Difference</dt>
+          <dd data-out="delta">{points(r.delta)} pts</dd>
         </div>
-
-        <div class="sim-output">
-          <dl class="sim-stats">
-            <div>
-              <dt>Difference</dt>
-              <dd data-out="delta">{points(r.delta)} pts</dd>
-            </div>
-            <div>
-              <dt>95% paired interval</dt>
-              <dd data-out="ci">{range(r.ciPaired)}</dd>
-            </div>
-            <div>
-              <dt>Paired test</dt>
-              <dd data-out="p">{formatP(r.p)}</dd>
-            </div>
-            <div>
-              <dt>Release gate</dt>
-              <dd class="verdict" data-out="verdict" data-verdict={r.verdict}>{verdictLabels[r.verdict]}</dd>
-            </div>
-          </dl>
-
-          <figure class="sim-figure">
-            <CiPlot result={r} />
-            <figcaption>
-              95% confidence intervals for the difference in accuracy, in percentage points. The dashed line marks
-              no difference.
-            </figcaption>
-          </figure>
-
-          <p class="sim-narrative" data-out="narrative">{narrative(r, start.n)}</p>
-          <p class="sim-discordance" data-out="discordance">{discordance(r)}</p>
-          <p class="sr-only" aria-live="polite" data-out="live"></p>
+        <div>
+          <dt>95% paired interval</dt>
+          <dd data-out="ci">{range(r.ciPaired)}</dd>
         </div>
+        <div>
+          <dt>Paired test</dt>
+          <dd data-out="p">{formatP(r.p)}</dd>
+        </div>
+        <div>
+          <dt>Release gate</dt>
+          <dd class="verdict" data-out="verdict" data-verdict={r.verdict}>{verdictLabels[r.verdict]}</dd>
+        </div>
+      </dl>
 
-        <p class="sim-method">
-          Method: a normal-approximation paired test, the large-sample form of McNemar's test, with Wald intervals.
-          Power is for a two-sided test at α&nbsp;=&nbsp;0.05. EvalCI adds bootstrap intervals and cluster-robust
-          standard errors for correlated items.
-        </p>
-      </div>
+      <figure class="sim-figure">
+        <CiPlot result={r} />
+        <figcaption>
+          95% confidence intervals for the difference in accuracy, in percentage points. The dashed line marks
+          no difference.
+        </figcaption>
+      </figure>
 
+      <p class="sim-narrative" data-out="narrative">{narrative(r, start.n)}</p>
+      <p class="sim-discordance" data-out="discordance">{discordance(r)}</p>
+      <p class="sr-only" aria-live="polite" data-out="live"></p>
     </div>
+
+    <p class="sim-method">
+      Method: a normal-approximation paired test, the large-sample form of McNemar's test, with Wald intervals.
+      Power is for a two-sided test at α&nbsp;=&nbsp;0.05. EvalCI adds bootstrap intervals and cluster-robust
+      standard errors for correlated items.
+    </p>
   </div>
 </section>
 
 <script>
   import { compare, formatP, points, presets, type Comparison } from '../scripts/sim/stats';
-  import { discordance, geometry, narrative, range, verdictLabels } from '../scripts/sim/view';
+  import { discordance, geometry, lede, narrative, range, verdictLabels } from '../scripts/sim/view';
 
   type Key = keyof Comparison;
   const keys: Key[] = ['n', 'pA', 'pB', 'rho'];
@@ -162,6 +154,7 @@ const fields = [
       const verdict = out('verdict');
       verdict.textContent = verdictLabels[r.verdict];
       verdict.dataset.verdict = r.verdict;
+      out('lede').textContent = lede(c);
       out('narrative').textContent = narrative(r, c.n);
       out('discordance').textContent = discordance(r);
 
@@ -221,13 +214,25 @@ const fields = [
 </script>
 
 <style>
+  /* Sits inside an ink-ruled sheet on the home page: square corners, ink rules, no inner card. */
+  .sim-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .sim-head h2 {
+    margin: 0;
+  }
+
   .sim-lede {
     margin: 0;
     max-width: 46ch;
-  }
-
-  .sim {
-    padding: clamp(1.25rem, 3vw, 2.25rem);
+    font-size: 1.1rem;
+    color: var(--ink-2);
   }
 
   .sim-presets {
@@ -235,9 +240,10 @@ const fields = [
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    padding-bottom: 1.25rem;
+    padding: 1rem 0;
     margin-bottom: 1.5rem;
-    border-bottom: 1px solid var(--rule);
+    border-top: 2px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
   }
 
   .sim-presets-label {
@@ -247,6 +253,19 @@ const fields = [
     text-transform: uppercase;
     color: var(--muted);
     margin-right: 0.35rem;
+  }
+
+  .sim-presets .chip {
+    border: 1.5px solid var(--rule-strong);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.02em;
+  }
+
+  .sim-presets .chip[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
   }
 
   .sim-grid {
@@ -312,18 +331,19 @@ const fields = [
     color: var(--warn);
   }
 
+  /* The four readouts as one ruled 2 × 2 table. */
   .sim-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.6rem;
     margin: 0 0 1.25rem;
+    border-top: 1.5px solid var(--rule-strong);
+    border-left: 1.5px solid var(--rule-strong);
   }
 
   .sim-stats div {
     padding: 0.7rem 0.8rem;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    background: var(--paper);
+    border-right: 1.5px solid var(--rule-strong);
+    border-bottom: 1.5px solid var(--rule-strong);
   }
 
   .sim-stats dt {
@@ -360,10 +380,8 @@ const fields = [
 
   .sim-figure {
     margin: 0;
-    padding: 1rem 1rem 0.75rem;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    background: var(--paper);
+    padding: 1rem 0 0.75rem;
+    border-bottom: 1px solid var(--rule-strong);
   }
 
   .sim-figure figcaption {
@@ -385,7 +403,7 @@ const fields = [
     grid-area: method;
     margin: 1.75rem 0 0;
     padding-top: 1.1rem;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--rule-strong);
     font-size: 0.85rem;
     color: var(--muted);
   }

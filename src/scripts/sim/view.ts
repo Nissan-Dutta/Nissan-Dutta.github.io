@@ -1,7 +1,7 @@
 // What the simulator shows: plot geometry and wording. Shared by the
 // server-rendered first frame and the browser updates, so both always agree.
 
-import { formatP, plotDomain, points, type ComparisonResult, type Verdict } from './stats';
+import { formatP, plotDomain, points, type Comparison, type ComparisonResult, type Verdict } from './stats';
 
 export const PLOT = {
   width: 480,
@@ -78,4 +78,16 @@ export function narrative(r: ComparisonResult, n: number): string {
 
 export function discordance(r: ComparisonResult): string {
   return `Expected disagreements: on about ${items(r.onlyB)} items only the candidate is right; on about ${items(r.onlyA)}, only the baseline.`;
+}
+
+const percent = (p: number) => `${(p * 100).toFixed(1)}%`;
+
+/** The section's opening line, for the scenario on the sliders. */
+export function lede({ n, pA, pB }: Comparison): string {
+  const score = `A new checkpoint scores ${percent(pB)} on ${items(n)} benchmark items`;
+  const change =
+    percent(pB) === percent(pA)
+      ? `${score}, the same as the baseline.`
+      : `${score}, ${pB > pA ? 'up' : 'down'} from ${percent(pA)}. ${pB > pA ? 'Improvement' : 'Regression'} or noise?`;
+  return `${change} Move the sliders to see what a paired significance test says.`;
 }

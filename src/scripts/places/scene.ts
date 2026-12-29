@@ -86,9 +86,14 @@ export class Scene {
   private bolt: { pts: [number, number][]; until: number } | null = null;
   private fadeTimer = 0;
 
-  constructor(root: HTMLElement, opts: { reducedMotion: boolean }) {
+  /**
+   * `horizon` fixes where the ground sits, as a percentage of the scene's height,
+   * for scenes without a skyline inside them (the full-page sky).
+   */
+  constructor(root: HTMLElement, opts: { reducedMotion: boolean; horizon?: number }) {
     this.root = root;
     this.reduced = opts.reducedMotion;
+    if (opts.horizon !== undefined) this.horizon = opts.horizon;
     const q = <T extends Element>(sel: string) => root.querySelector(sel) as T;
     this.cloudCanvas = q<HTMLCanvasElement>('[data-clouds]');
     this.fxCanvas = q<HTMLCanvasElement>('[data-fx]');

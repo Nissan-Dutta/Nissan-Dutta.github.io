@@ -6,6 +6,10 @@ import { categoryLabels, getProjects, type Category } from '../../lib/content';
 const projects = await getProjects();
 const categories = Object.keys(categoryLabels) as Category[];
 const count = (c: Category) => projects.filter((p) => p.data.category === c).length;
+// Counted from the content, so the intro stays right as case studies are added.
+const caseStudies = projects.filter((p) => p.data.caseStudy).length;
+const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const caseStudyCount = words[caseStudies] ?? String(caseStudies);
 ---
 
 <Base
@@ -18,7 +22,11 @@ const count = (c: Category) => projects.filter((p) => p.data.category === c).len
       <h1>Projects and research</h1>
       <p class="lede">
         Statistical tooling for evaluating models, infrastructure for running them, and the physics and biology where
-        they meet the real world. Case studies go deeper into four of them.
+        they meet the real world.{
+          caseStudies === 1
+            ? ' A case study goes deeper into one of them.'
+            : caseStudies > 1 && ` Case studies go deeper into ${caseStudyCount} of them.`
+        }
       </p>
     </div>
   </header>
@@ -114,5 +122,32 @@ const count = (c: Category) => projects.filter((p) => p.data.category === c).len
     font-family: var(--font-mono);
     font-size: 0.78rem;
     color: var(--muted);
+  }
+
+  /* On a phone the chips stay on one row and scroll sideways, edge to edge, rather than leaving one alone on a row. */
+  @media (max-width: 640px) {
+    .filters {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+
+    .filter-group {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 2px var(--gutter);
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+
+    .filter-group::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-group :global(.chip) {
+      flex: none;
+      padding-inline: 0.7rem;
+    }
   }
 </style>

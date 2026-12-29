@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import PlacesHero from '../components/PlacesHero.astro';
+import { proof, shownLinks } from '../lib/proof';
+import Vista from '../components/Vista.astro';
 import SignificanceSim from '../components/SignificanceSim.astro';
 import { links, site } from '../config';
 import { formatDate, getPosts, getProjects, type Project } from '../lib/content';
@@ -17,7 +18,7 @@ const person = {
   url: site.url,
   email: `mailto:${site.email}`,
   description: site.description,
-  sameAs: [links.github, links.linkedin],
+  sameAs: [links.github, links.linkedin, links.x, links.scholar, links.huggingface, links.lesswrong],
   alumniOf: [
     { '@type': 'EducationalOrganization', name: 'UWC Maastricht' },
     { '@type': 'CollegeOrUniversity', name: 'Goucher College' },
@@ -26,11 +27,8 @@ const person = {
 };
 
 // Every line here repeats something the site already shows elsewhere, with its date.
+// The year column stays a year when the month isn't known.
 const news = [
-  {
-    when: 'Dec 2026',
-    html: 'Published four research notes, on <a href="/writing/two-point-gain/">small-benchmark noise</a>, <a href="/writing/silent-failover/">silent failover</a>, <a href="/writing/inference-from-source/">inference engines</a> and <a href="/writing/physics-and-learning/">physical AI</a>.',
-  },
   {
     when: '2026',
     html: 'Started building <a href="/work/evalci/">EvalCI</a>, a significance layer for LLM evaluations, with Bhone Myint Myat (University of Chicago).',
@@ -44,47 +42,56 @@ const news = [
 
 // The links under each project: public code and documents first, then the page on this site.
 const projectLinks = (p: Project) => {
-  const out = p.data.links
-    .filter((l) => l.kind !== 'profile')
+  const out = shownLinks(p)
     .map((l) => ({ label: l.kind === 'code' ? 'code' : l.label, href: l.href, external: true }));
   out.push({ label: p.data.caseStudy ? 'case study' : 'notes', href: `/work/${p.id}/`, external: false });
   return out;
 };
-// A project with a public document (a hardware build, say) isn't missing its code.
-const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'code' || l.kind === 'doc');
 ---
 
-<Base>
-  <PlacesHero />
-
+<Base world>
   <div class="home">
-    <header class="intro" aria-labelledby="intro-name">
-      <picture class="intro-photo">
-        <source srcset="/nissan.webp" type="image/webp" />
-        <img src="/nissan.jpg" alt="Portrait of Nissan Dutta" width="600" height="600" fetchpriority="high" />
-      </picture>
-      <div class="intro-text">
-        <p class="intro-role">Evaluation · Inference · Physical AI</p>
-        <h1 id="intro-name">Nissan Dutta</h1>
-        <p class="intro-thesis">Distinguishing genuine capability gains from <em>stochastic noise</em>.</p>
-        <p>
+    <Vista index={0} size="short" />
+
+    <header class="sheet hero" aria-labelledby="intro-name">
+      <p class="hero-label">Evaluation · Inference · Physical AI</p>
+      <div class="hero-grid">
+        <h1 id="intro-name" class="hero-name"><span>Nissan</span> <span class="hero-name-2">Dutta</span></h1>
+        <figure class="hero-photo">
+          <picture>
+            <source srcset="/nissan.webp" type="image/webp" />
+            <img src="/nissan.jpg" alt="Portrait of Nissan Dutta" width="600" height="600" fetchpriority="high" />
+          </picture>
+          <figcaption>Bangladesh · Maastricht · Maryland</figcaption>
+        </figure>
+        <p class="hero-thesis">Distinguishing genuine capability gains from stochastic noise.</p>
+      </div>
+      <div class="hero-foot">
+        <p class="hero-text">
           I build tools that check whether an AI result is real, by measuring the noise before trusting the gain. I
           co-founded <a href="/work/evalci/">EvalCI</a>, which fails a release in CI when a gain is not statistically
           significant. Before that, I led a <a href="/work/cern-mwpc/">CERN Beamline for Schools</a> team at UWC
           Maastricht that designed a particle detector. I’m from Bangladesh and a Davis-UWC Scholar.
         </p>
-        <p class="contact-line">
-          <a href={`mailto:${site.email}`}>Email</a> <span aria-hidden="true">/</span>
-          <a href="/cv/">CV</a> <span aria-hidden="true">/</span>
-          <a href={links.github} target="_blank" rel="noopener noreferrer">GitHub</a> <span aria-hidden="true">/</span>
-          <a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        </p>
+        {/* The CV is tab 06 and every other account is in the footer, so only the essentials repeat here. */}
+        <ul class="hero-links" aria-label="Primary links">
+          <li><a href="#work">Selected work<span aria-hidden="true">↓</span></a></li>
+          <li><a href={`mailto:${site.email}`}>Email<span aria-hidden="true">↗</span></a></li>
+          <li class="hero-links-pair">
+            <a href={links.github} target="_blank" rel="noopener noreferrer">GitHub<span aria-hidden="true">↗</span></a>
+            <a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<span aria-hidden="true">↗</span></a>
+          </li>
+        </ul>
       </div>
     </header>
 
+    <Vista index={1} />
 
-    <section class="block" id="work" aria-labelledby="work-title">
-      <h2 id="work-title">Selected work</h2>
+    <section class="sheet" id="work" aria-labelledby="work-title">
+      <div class="sheet-head">
+        <h2 id="work-title">Selected work</h2>
+        <p class="sheet-count">{selected.length} of {projects.length} projects</p>
+      </div>
       <ol class="works">
         {
           selected.map((p) => (
@@ -94,35 +101,64 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
               </h3>
               <p class="work-sub">{p.data.subtitle}</p>
               {p.data.result && <p class="work-result">{p.data.result}</p>}
-              <ul class="work-stack" aria-label="Stack">
-                {p.data.stack.slice(0, 4).map((t) => (
-                  <li>{t}</li>
-                ))}
-              </ul>
-              <p class="work-status">{p.data.status}</p>
-              <p class="work-links">
-                {projectLinks(p).map((l, i) => (
-                  <>
-                    {i > 0 && <span aria-hidden="true"> | </span>}
-                    {l.external ? (
-                      <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-                    ) : (
-                      <a href={l.href}>{l.label}</a>
-                    )}
-                  </>
-                ))}
-                {!hasPublicSource(p) && <span class="work-private"> · code not public yet</span>}
+              {p.data.stack.length > 0 && (
+                <ul class="work-stack" aria-label="Stack">
+                  {p.data.stack.slice(0, 4).map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ul>
+              )}
+              <p class="work-status">
+                {p.data.status}
+                {p.data.highlight && <> · {p.data.highlight}</>}
               </p>
+              <div class="work-foot">
+                <p class="work-links">
+                  {projectLinks(p).map((l, i) => (
+                    <>
+                      {i > 0 && <span class="work-sep" aria-hidden="true"> · </span>}
+                      {l.external ? (
+                        <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
+                      ) : (
+                        <a href={l.href}>{l.label}</a>
+                      )}
+                    </>
+                  ))}
+                </p>
+                {(() => {
+                  const pr = proof(p);
+                  return pr && !pr.open ? <p class="work-private">{pr.label}</p> : null;
+                })()}
+              </div>
             </li>
           ))
         }
       </ol>
-      <p class="more"><a href="/work/">All {projects.length} projects →</a></p>
+      <p class="more"><a href="/work/">All {projects.length} projects<span aria-hidden="true"> →</span></a></p>
     </section>
 
-    <section class="block" aria-labelledby="interests-title">
-      <h2 id="interests-title">Research interests</h2>
-      <ul class="interests">
+    {/* Right after the work it is about: the check EvalCI runs, to try by hand. */}
+    <div class="sheet">
+      <SignificanceSim />
+    </div>
+
+    <Vista index={2} />
+
+    <section class="sheet" aria-labelledby="news-title">
+      <h2 id="news-title">Timeline</h2>
+      <ul class="news">
+        {
+          news.map((n) => (
+            <li>
+              <span class="news-when">{n.when}</span>
+              <span set:html={n.html} />
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2 id="interests-title" class="sheet-h2-next">Research interests</h2>
+      <ul class="interests" aria-labelledby="interests-title">
         <li>
           <strong>Statistical evaluation.</strong> Whether a reported gain is bigger than the noise: paired tests,
           bootstrap intervals and power analysis. <a href="/work/evalci/">EvalCI</a>, <a href="/work/genesis/">genesis</a>.
@@ -143,24 +179,11 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
       </ul>
     </section>
 
-    <section class="block" aria-labelledby="news-title">
-      <h2 id="news-title">News</h2>
-      <ul class="news">
-        {
-          news.map((n) => (
-            <li>
-              <span class="news-when">{n.when}</span>
-              <span set:html={n.html} />
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+    <Vista index={3} />
 
-
-    <section class="block" id="principles" aria-labelledby="principles-title">
+    <section class="sheet" id="principles" aria-labelledby="principles-title">
       <h2 id="principles-title">How I work</h2>
-      <p>
+      <p class="sheet-lede">
         A lot of AI work now looks finished and isn’t: confident numbers, no error bars, no code. These are the rules I
         hold my own work to.
       </p>
@@ -171,15 +194,13 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
         <li><strong>Read the source.</strong> I learn how inference engines work from their code, not from summaries of it.</li>
         <li><strong>Link it or label it.</strong> Every project here says where its code or document lives, or says plainly that it isn’t public yet. If something on this site doesn’t hold up, <a href={`mailto:${site.email}`}>email me</a> and I’ll fix it or take it down.</li>
       </ol>
-    </section>
 
-    <section class="block" aria-labelledby="writing-title">
-      <h2 id="writing-title">Writing</h2>
-      <ul class="posts">
+      <h2 id="writing-title" class="sheet-h2-next">Writing</h2>
+      <ul class="posts" aria-labelledby="writing-title">
         {
           posts.map((post) => (
             <li>
-              <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, 'short')}</time>
+              <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, 'month')}</time>
               <a href={`/writing/${post.id}/`}>{post.data.title}</a>
             </li>
           ))
@@ -188,163 +209,237 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
     </section>
   </div>
 
-  <SignificanceSim />
-
   <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} slot="head" />
 </Base>
 
 <style>
-  /* A single reading column, like an academic homepage: text first, little chrome. */
+  /* The page is a stack of paper sheets with full-width windows onto the place between them. */
   .home {
-    max-width: calc(46rem + 2 * var(--gutter));
-    margin-inline: auto;
-    padding: clamp(2.5rem, 6vw, 4.5rem) var(--gutter) clamp(2rem, 5vw, 3rem);
+    overflow-x: clip;
   }
 
-  /* Photo first, then name and thesis: the first thing a visitor sees under the scene. */
-  .intro {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1.5rem clamp(1.5rem, 4vw, 2.5rem);
-    align-items: center;
-  }
-
-  .intro-thesis {
-    font-family: var(--font-serif);
-    font-size: clamp(1.3rem, 2.4vw, 1.6rem);
-    line-height: 1.2;
-    color: var(--ink);
-    margin: 0 0 0.8rem;
-  }
-
-  .intro-thesis em {
-    color: var(--accent);
-  }
-
-  .intro h1 {
-    font-size: clamp(2.6rem, 6vw, 3.6rem);
-    line-height: 1;
-    margin: 0 0 0.45rem;
-  }
-
-  .intro-role {
+  .hero-label {
+    margin: 0;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
+    font-size: 0.74rem;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--accent);
-    margin: 0 0 0.5rem;
   }
 
-  .intro-photo img {
-    width: clamp(9rem, 22vw, 14rem);
+  /* Phones and tablets: the name on two lines beside the photo, the thesis under both. */
+  .hero-grid {
+    --photo: minmax(8.5rem, 16rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--photo);
+    grid-template-areas:
+      'name photo'
+      'thesis thesis';
+    gap: 0 clamp(1rem, 3vw, 2.5rem);
+    align-items: end;
+    margin-top: clamp(0.8rem, 2vw, 1.2rem);
+  }
+
+  .hero-name {
+    grid-area: name;
+    margin: 0;
+    font-size: clamp(4rem, 17.5vw, 12.5rem);
+    line-height: 0.86;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+
+  .hero-name span {
+    display: block;
+  }
+
+  .hero-name-2 {
+    color: var(--accent);
+  }
+
+  .hero-photo {
+    grid-area: photo;
+    margin: 0;
+    align-self: start;
+  }
+
+  .hero-photo img {
+    width: 100%;
     height: auto;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: var(--radius);
-    border: 1px solid var(--rule-strong);
-    box-shadow: var(--card-shadow);
+    border: 2px solid var(--rule-strong);
   }
 
-  .contact-line {
+  .hero-photo figcaption {
+    margin-top: 0.4rem;
     font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--muted);
-    margin: 1.25rem 0 0;
   }
 
-  .block {
-    margin-top: clamp(2.25rem, 5vw, 3.25rem);
+  .hero-thesis {
+    grid-area: thesis;
+    margin: clamp(1rem, 2.5vw, 1.4rem) 0 0;
+    padding-top: clamp(0.8rem, 2vw, 1.1rem);
+    border-top: 6px solid var(--accent);
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    line-height: 1.22;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--ink);
   }
 
-  .block h2 {
-    font-size: 1.75rem;
-    margin: 0 0 0.9rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--rule);
+  /* Wide screens: the name on one line, sized to fill its column; the photo beside the name
+     and thesis, its top level with the name and its foot level with the thesis. */
+  @media (min-width: 900px) {
+    .hero-grid {
+      --photo: clamp(11rem, 17vw, 15rem);
+      --gap: clamp(1.5rem, 3vw, 2.5rem);
+      container-type: inline-size;
+      grid-template-columns: minmax(0, 1fr) var(--photo);
+      grid-template-areas:
+        'name photo'
+        'thesis photo';
+      grid-template-rows: auto 1fr;
+      column-gap: var(--gap);
+    }
+
+    .hero-name {
+      align-self: start;
+      /* "NISSAN DUTTA" is about 5.2em wide in Anton; 5.7 leaves a margin. */
+      font-size: min(11rem, calc((100cqi - var(--photo) - var(--gap)) / 5.7));
+      white-space: nowrap;
+    }
+
+    .hero-name span {
+      display: inline;
+    }
+
+    .hero-thesis {
+      align-self: end;
+    }
   }
 
-  .interests,
-  .rules {
-    margin: 0;
-    padding-left: 1.2rem;
-  }
-
-  .interests li,
-  .rules li {
-    margin-bottom: 0.55rem;
-  }
-
-  .rules li::marker {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    color: var(--accent);
-  }
-
-  .news,
-  .posts {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .news li,
-  .posts li {
+  .hero-foot {
     display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    gap: 0 1rem;
-    padding-block: 0.3rem;
+    grid-template-columns: minmax(0, 1.7fr) minmax(12rem, 1fr);
+    gap: 1.25rem clamp(1.5rem, 5vw, 4rem);
+    margin-top: clamp(1.2rem, 2.5vw, 1.8rem);
+    padding-top: clamp(1rem, 2.5vw, 1.4rem);
+    border-top: 1px solid var(--rule-strong);
   }
 
-  .news-when,
-  .posts time {
+  .hero-text {
+    margin: 0;
+  }
+
+  .hero-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-self: start;
+  }
+
+  .hero-links a {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
     font-family: var(--font-mono);
     font-size: 0.82rem;
-    color: var(--muted);
-    padding-top: 0.2rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
   }
 
-  /* Work as blocks: one card each, readable at a glance. */
+  .hero-links a:hover {
+    border-bottom-color: var(--accent);
+  }
+
+  /* GitHub and LinkedIn share one row. */
+  .hero-links-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .sheet-count {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .sheet-h2-next {
+    margin-top: clamp(2rem, 5vw, 3rem);
+  }
+
+  .sheet-lede {
+    max-width: 62ch;
+  }
+
+  /* Work in a ruled grid. The sheet's own border is the frame, so only the rules
+     between the projects are drawn (and one under the heading). */
   .works {
+    --rule-w: 2px;
     list-style: none;
     padding: 0;
     margin: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    border-top: var(--rule-w) solid var(--rule-strong);
   }
 
   .works > li {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    padding: 1.1rem 1.2rem 1rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    background: color-mix(in srgb, var(--paper) 86%, transparent);
-    transition: border-color 0.2s, transform 0.2s;
+    gap: 0.35rem;
+    padding: 1.2rem 1.4rem 1.1rem 0;
   }
 
-  .works > li:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
+  .works > li:nth-child(even) {
+    padding: 1.2rem 0 1.1rem 1.4rem;
+    border-left: var(--rule-w) solid var(--rule-strong);
+  }
+
+  .works > li:nth-child(n + 3) {
+    border-top: var(--rule-w) solid var(--rule-strong);
   }
 
   .works h3 {
-    font-family: var(--font-sans);
-    font-size: 1.08rem;
-    font-weight: 650;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.65rem;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
     margin: 0;
   }
 
   .works h3 a {
+    color: var(--ink);
     text-decoration: none;
+  }
+
+  .works h3 a:hover {
+    color: var(--accent);
   }
 
   .work-sub {
     margin: 0;
     color: var(--ink);
-    font-size: 0.95rem;
+    font-size: 0.97rem;
+    font-weight: 550;
   }
 
   .work-result {
@@ -362,22 +457,38 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
   }
 
   .work-stack li {
-    padding: 0.05rem 0.45rem;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--rule-strong);
     font-family: var(--font-mono);
-    font-size: 0.68rem;
-    color: var(--muted);
+    font-size: 0.72rem;
+    color: var(--ink-2);
+  }
+
+  /* Links on the left, one separator between them; a plain label on the right when the code isn't public. */
+  .work-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
   }
 
   .work-links {
-    margin: auto 0 0;
-    padding-top: 0.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .work-sep {
+    color: var(--muted);
   }
 
   .work-private {
+    margin: 0;
     color: var(--muted);
   }
 
@@ -389,26 +500,120 @@ const hasPublicSource = (p: Project) => p.data.links.some((l) => l.kind === 'cod
   }
 
   .more {
-    margin: 0.75rem 0 0;
-    font-size: 0.95rem;
+    margin: 1rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
 
-  @media (max-width: 640px) {
-    .intro {
+  /* Rows with a mono date column and a rule between them. */
+  .news,
+  .posts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .news li,
+  .posts li {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 0.2rem 1.25rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .news-when,
+  .posts time {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 0.2rem;
+  }
+
+  .posts a {
+    font-weight: 600;
+  }
+
+  /* Interests as a two-column grid of short ruled entries. */
+  .interests {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .interests li {
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--rule-strong);
+    font-size: 0.98rem;
+  }
+
+  .rules {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: rule;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .rules li {
+    counter-increment: rule;
+    position: relative;
+    padding: 0.8rem 0 0.8rem 3rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .rules li::before {
+    content: counter(rule, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    padding-top: 0.2rem;
+  }
+
+  @media (max-width: 760px) {
+    .hero-grid {
+      --photo: minmax(6rem, 30%);
+    }
+
+    .hero-foot {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .intro-photo img {
-      width: 9rem;
+    .works,
+    .interests {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .works {
-      grid-template-columns: minmax(0, 1fr);
+    .works > li,
+    .works > li:nth-child(even) {
+      padding-inline: 0;
+      border-left: 0;
+    }
+
+    .works > li + li {
+      border-top: var(--rule-w) solid var(--rule-strong);
     }
 
     .news li,
     .posts li {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero-name {
+      font-size: clamp(3rem, 16.5vw, 6rem);
     }
   }
 </style>

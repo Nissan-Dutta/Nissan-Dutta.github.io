@@ -84,16 +84,20 @@ export function maastricht(): string {
   // The Maas
   s.add('wa', rect(XL, 322, XR - XL, 78));
 
-  // Sint Servaasbrug: a band of stone with seven arches (evenodd cuts the openings)
-  const x0 = 230;
-  const x1 = 1370;
+  // Sint Servaasbrug: a band of stone with arches (evenodd cuts the openings). The seven
+  // arches of the composition repeat outwards into the wings, so the bridge reaches the
+  // edges of the window at any width.
   const pier = 18;
-  const n = 7;
-  const span = (x1 - x0 - pier * (n + 1)) / n;
+  const span = (1370 - 230 - pier * 8) / 7;
+  const step = span + pier;
+  const extra = Math.ceil((230 - XL) / step);
+  const x0 = 230 - extra * step;
+  const x1 = 1370 + extra * step;
+  const n = 7 + 2 * extra;
   let bridge = rect(x0, 312, x1 - x0, 60);
   for (let i = 0; i < n; i++) {
-    const ax = x0 + pier + i * (span + pier);
-    bridge += `M${ax} 372A${span / 2} 30 0 0 1 ${ax + span} 372Z`;
+    const ax = x0 + pier + i * step;
+    bridge += `M${ax.toFixed(1)} 372A${(span / 2).toFixed(1)} 30 0 0 1 ${(ax + span).toFixed(1)} 372Z`;
   }
   s.add('n eo', bridge);
   s.add('n', rect(x0 - 6, 304, x1 - x0 + 12, 8)); // parapet
@@ -101,15 +105,15 @@ export function maastricht(): string {
   // Cutwaters at each pier
   let cut = '';
   for (let i = 0; i <= n; i++) {
-    const px = x0 + i * (span + pier);
-    cut += `M${px} 372L${px + pier / 2} 384L${px + pier} 372Z`;
+    const px = x0 + i * step;
+    cut += `M${px.toFixed(1)} 372L${(px + pier / 2).toFixed(1)} 384L${(px + pier).toFixed(1)} 372Z`;
   }
   s.add('n', cut);
   // Lamps on the parapet
   let posts = '';
   let lamps = '';
   for (let i = 1; i < n; i++) {
-    const px = x0 + i * (span + pier) + pier / 2;
+    const px = x0 + i * step + pier / 2;
     posts += line([[px, 304], [px, 280]]);
     lamps += circle(px, 278, 3.2);
   }
