@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nissan-dutta.github.io/sitemap-index.xml
